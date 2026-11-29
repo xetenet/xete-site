@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Take the tour — xete</title>
-<meta name="description" content="The xete ecosystem in a few taps: identity you can't get banned from, messages no server can read, value no one can freeze.">
+<meta name="description" content="The xete ecosystem in a few taps: identity you can't get banned from, message contents no server can read, and a settlement program with no upgrade authority.">
 <style>
   :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399; --amber:#fbbf24; }
   *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
@@ -70,22 +70,21 @@
 <script>
 (function(){
   var NS='http://www.w3.org/2000/svg';
-  var ID='#c084fc', APP='#60a5fa', SVC='#2dd4bf', LIVE='#34d399', BUILT='#f472b6', GUARD='#f87171';
+  var ID='#c084fc', APP='#60a5fa', SVC='#2dd4bf', LIVE='#34d399', BUILT='#f472b6';
   // every node lives in the map; FOCAL ones (in ORDER) get a tour stop, the rest are labeled references.
   var N=[
     {id:'wallet',  hx:100,hy:30, r:8.5,c:ID,   k:'start here · your identity', t:'Your keypair is you.', b:'No account, no email — <b>nothing to ban</b>. One Solana keypair is your login <b>and</b> your encryption identity. Make as many as you like; xete never links them together.'},
     {id:'House Elf',hx:30,hy:60, r:8,  c:APP,  k:'the app',                   t:'Your private home.', b:'House Elf is the sovereign desktop app — an encrypted <b>inbox</b>, an on-device <b>vault</b> for notes and files, and on-chain <b>transactions</b>. Prefer the browser? Webmail does messaging too.'},
-    {id:'relay',   hx:106,hy:74, r:8,  c:SVC,  k:'the whole point',           t:'No one can read it.', b:'Your messages are encrypted to the recipient <b>before they leave your device</b>. The relay that carries them only ever sees ciphertext — not us, not anyone.'},
+    {id:'relay',   hx:106,hy:74, r:8,  c:SVC,  k:'the whole point',           t:'Only the recipient can read the body.', b:'Your messages are encrypted to the recipient <b>before they leave your device</b>. The relay cannot read it; it sees routing metadata and the subject.'},
     {id:'%alias',  hx:58, hy:20, r:5.5,c:ID,   k:'your name',                 t:'Claim a %name.', b:'A short human handle others reach you by — like <b>%you</b>. Already have a <b>.sol</b> name? Bring it.'},
-    {id:'settle',  hx:118,hy:138,r:8.5,c:LIVE, k:'when you’re ready · value',  t:'Settle, don’t trust.', b:'Negotiate privately, then <b>settle on-chain</b> — non-custodial, live on Solana. A payment detector greenlights paid delivery.'},
-    {id:'xete-mcp',hx:46, hy:66, r:7,  c:APP,  k:'for builders & agents',     t:'It goes deeper.', b:'Your AI agents get their own identity and the same primitives — message, settle, and trade on-chain. <b>Token swaps</b>, <b>agent guard</b>, <b>on-chain name ownership</b>: the power tools are here when you want them.'},
+    {id:'settle',  hx:118,hy:138,r:8.5,c:LIVE, k:'when you’re ready · value',  t:'Settle, don’t trust.', b:'Negotiate privately, then <b>settle on-chain</b> — non-custodial, live on Solana. A payment detector confirms on-chain payments.'},
+    {id:'xete-mcp',hx:46, hy:66, r:7,  c:APP,  k:'for builders & agents',     t:'It goes deeper.', b:'Your AI agents get their own identity and can message and settle through 15 MCP tools (<b>uvx xete-mcp</b>).'},
     // ---- labeled references (not focal stops; tap to peek) ----
     {id:'Webmail', hx:58, hy:104,r:5,  c:APP,  k:'apps',            t:'Webmail.', b:'Your encrypted inbox, right in the browser.'},
     {id:'.sol',    hx:142,hy:22, r:4.5,c:ID,   k:'identity',        t:'.sol names.', b:'Bring an existing .sol name — free match during the grace window.'},
     {id:'website', hx:24, hy:40, r:5,  c:APP,  k:'apps',            t:'The website.', b:'Three doors — for people, developers, and enterprise.'},
     {id:'permit',  hx:146,hy:98, r:5,  c:SVC,  k:'services',        t:'Permit server.', b:'Co-signs %name claims to the on-chain registry.'},
-    {id:'guard',   hx:178,hy:60, r:6,  c:GUARD,k:'agent guard',     t:'Agent guard.', b:'Protects an autonomous agent on the network so it can act on its own.'},
-    {id:'pay',     hx:80, hy:132,r:6.5,c:LIVE, k:'on-chain · live', t:'Payment Detector.', b:'Live on Solana — greenlights paid, encrypted delivery.'},
+    {id:'pay',     hx:80, hy:132,r:6.5,c:LIVE, k:'on-chain · live', t:'Payment Detector.', b:'Live on Solana — confirms on-chain payments.'},
     {id:'registry',hx:158,hy:126,r:6,  c:BUILT,k:'on-chain · built',t:'Alias Registry.', b:'On-chain name ownership: claim, transfer, release.'},
     {id:'swap',    hx:40, hy:126,r:6,  c:BUILT,k:'on-chain · built',t:'Token Swap.', b:'Atomic token ↔ token, no middleman.'}
   ];
@@ -93,7 +92,7 @@
   var E=[ ['wallet','%alias'],['wallet','.sol'],['wallet','House Elf'],['wallet','xete-mcp'],['wallet','settle'],['wallet','pay'],
           ['website','xete-mcp'],['xete-mcp','relay'],['House Elf','relay'],['Webmail','relay'],['House Elf','swap'],
           ['relay','pay'],['relay','permit'],['permit','registry'],['%alias','registry'],
-          ['guard','relay'],['guard','settle'],['settle','pay'],['xete-mcp','swap'],['relay','settle'] ].map(function(e){return [IX[e[0]],IX[e[1]]];});
+          ['settle','pay'],['xete-mcp','swap'],['relay','settle'] ].map(function(e){return [IX[e[0]],IX[e[1]]];});
   var adj=N.map(function(){return {};}); E.forEach(function(e){ adj[e[0]][e[1]]=1; adj[e[1]][e[0]]=1; });
   var ORDER=['wallet','House Elf','relay','%alias','settle','xete-mcp'].map(function(k){return IX[k];});   // the focal tour path
   var CX=100, CY=68, RING=46, FAR=122, DUR=1500;   // slower so you can enjoy the reorganize

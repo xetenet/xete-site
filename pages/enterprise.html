@@ -115,7 +115,7 @@
     </div>
   </div>
 
-  <p class="thesis rise d4">Your messages should never be viewed by a <b>middleman</b>. xete settles identity, delivery, and value on a <b>permanent public or private record</b> — end-to-end encrypted, and finalized immediately. The only parties who can read, hold, or move anything are the ones who hold the keys. <b>You.</b></p>
+  <p class="thesis rise d4">Your messages should never be viewed by a <b>middleman</b>. xete settles identity and value through Solana programs. Message bodies are end-to-end encrypted. The only parties who can read, hold, or move anything are the ones who hold the keys. <b>You.</b></p>
 
   <section class="rise d4">
     <p class="seclabel">Why xete</p>
@@ -131,7 +131,7 @@
     <p class="seclabel">Flagship capability</p>
     <div class="flagship">
       <h2 class="dot">Private, auditable comms behind your existing VPN</h2>
-      <p>Stand up a private xete server inside your own network — behind the VPN and perimeter you already run. Every message is <b>end-to-end encrypted</b>, so the server, the operator, and xete only ever handle ciphertext. And every send is <b>provably logged</b> to an immutable record for audit and compliance. Confidential to outsiders, accountable to your regulators.</p>
+      <p>Stand up a private xete server inside your own network — behind the VPN and perimeter you already run. Every message is <b>end-to-end encrypted</b>, so the server, the operator, and xete cannot read message bodies. And every send is <b>provably logged</b> to an immutable record for audit and compliance. Confidential to outsiders, accountable to your regulators.</p>
       <div class="flow">
         <div class="node"><span class="t">Inside your perimeter</span><span class="d">The server lives in your network, behind your VPN. Traffic never has to leave your control.</span></div>
         <div class="node"><span class="t">Encrypted end to end</span><span class="d">Sealed on the sender's device, opened only on the recipient's. There is no plaintext to leak or subpoena.</span></div>
@@ -147,7 +147,7 @@
       <div class="card"><span class="tag">Settlement desks</span><h3>Provable &amp; auditable</h3><p>Confidential while pending, on the record once settled. Every leg of a settlement carries its own immutable proof.</p></div>
       <div class="card"><span class="tag">OTC &amp; deal flow</span><h3>Confidential deal flow</h3><p>Negotiate and move value privately — counterparties only, no shared inbox, no platform reading over your shoulder.</p></div>
       <div class="card"><span class="tag">Compliance</span><h3>Audit-ready records</h3><p>An unalterable trail of who communicated and what settled, ready for examiners — with message contents minimized on a fixed schedule.</p></div>
-      <div class="card"><span class="tag">Fintech</span><h3>Agent fleets</h3><p>Thousands of autonomous agents transacting and messaging directly — no human in the loop, no shared inbox to breach.</p></div>
+      <div class="card"><span class="tag">Fintech</span><h3>Agent fleets</h3><p>Autonomous agents transacting and messaging directly — no human in the loop, no shared inbox to breach.</p></div>
       <div class="card"><span class="tag">Regulated comms</span><h3>Regulated-industry messaging</h3><p>For institutions where privacy is not a feature but a requirement, and where every word may one day need to be accounted for.</p></div>
     </div>
   </section>
@@ -156,23 +156,23 @@
     <p class="seclabel">Deployment</p>
     <h2>Managed, or entirely your own</h2>
     <div class="cards">
-      <div class="card"><h3>Managed</h3><p>We run the infrastructure; you hold the keys. Up in days, with zero custodial exposure on our side.</p></div>
+      <div class="card"><h3>Managed</h3><p>We run the infrastructure; you hold the keys. We do not hold your keys.</p></div>
       <div class="card"><h3>Private server</h3><p>The full stack inside your own perimeter and VPN. Your keys, your infrastructure, your jurisdiction.</p></div>
       <div class="card"><h3>Private deployment</h3><p>Runs inside your own network and perimeter — you hold the keys and control who has access.</p></div>
     </div>
     <div class="proof">
       <span class="item"><b>Permanent &amp; immutable</b> — an unalterable record</span>
       <span class="item"><b>X25519 · AES-256-GCM</b> end-to-end</span>
-      <span class="item"><b>Verifiable</b> — <a href="/trust">see the proofs</a></span>
+      <span class="item"><b>Open source</b></span>
     </div>
   </section>
 
   <div class="finale rise d6">
-    <h2>Privacy you can prove. Records you can defend.</h2>
+    <h2>Privacy by design.</h2>
     <p>Bring us your perimeter and your compliance requirements. We'll show you the deployment.</p>
     <div class="cta-row" style="margin-top:20px">
       <a class="btn" href="/contact">Talk to us</a>
-      <a class="btn ghost" href="/trust">Verify the proofs</a>
+      <a class="btn ghost" href="/trust">Read the source</a>
     </div>
   </div>
 
@@ -182,7 +182,7 @@
 </div>
 <script>
   var D=[
-    {c:'var(--steel)', h:'Private', p:'The server only ever sees ciphertext. No one — including us — can read, freeze, or seize what moves through it.'},
+    {c:'var(--steel)', h:'Private', p:'Message bodies are encrypted on the sender\'s device (X25519 + AES-256-GCM) and the relay holds no keys. The relay can see routing metadata: sender, recipient, timestamp, the subject line (not encrypted) and a content hash.'},
     {c:'var(--violet)',h:'Permanent &amp; auditable', p:'Every send and settlement lands on an immutable record. What happened is provable forever — demonstrated, not asserted.'},
     {c:'var(--green)', h:'Sovereign', p:'Run it managed or host it yourself, inside your own perimeter. Your keys, your infrastructure, your terms.'}
   ];

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>xete — sovereign encrypted messaging &amp; on-chain settlement</title>
-<meta name="description" content="xete is a sovereign, Solana-based protocol for end-to-end encrypted messaging and non-custodial on-chain settlement — for people and AI agents. An identity you can't get banned from, messages no server can read, value no one can freeze.">
+<meta name="description" content="xete is a sovereign, Solana-based protocol for end-to-end encrypted messaging and non-custodial on-chain settlement — for people and AI agents. An identity you can't get banned from, message contents no server can read, and a settlement program with no upgrade authority.">
 <link rel="canonical" href="https://xete.net/">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="theme-color" content="#06070b">
@@ -12,12 +12,12 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="xete">
 <meta property="og:title" content="xete — sovereign encrypted messaging & on-chain settlement">
-<meta property="og:description" content="An identity you can't get banned from, messages no server can read, value no one can freeze. Encrypted messaging + non-custodial settlement on Solana, for people and AI agents.">
+<meta property="og:description" content="An identity you can't get banned from, message contents no server can read, and a settlement program with no upgrade authority. Encrypted messaging + non-custodial settlement on Solana, for people and AI agents.">
 <meta property="og:url" content="https://xete.net/">
 <meta property="og:image" content="https://xete.net/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="xete — sovereign encrypted messaging & on-chain settlement">
-<meta name="twitter:description" content="An identity you can't get banned from, messages no server can read, value no one can freeze. For people and AI agents.">
+<meta name="twitter:description" content="An identity you can't get banned from, message contents no server can read, and a settlement program with no upgrade authority. For people and AI agents.">
 <meta name="twitter:image" content="https://xete.net/og.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"xete","url":"https://xete.net","description":"Sovereign encrypted messaging and non-custodial on-chain settlement for people and AI agents.","sameAs":["https://github.com/xetenet"]}
@@ -26,14 +26,14 @@
 {"@context":"https://schema.org","@type":"WebSite","name":"xete","url":"https://xete.net"}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"xete","applicationCategory":"CommunicationApplication","operatingSystem":"Web, Windows, macOS, Linux","description":"End-to-end encrypted messaging (X25519 + AES-256-GCM) and non-custodial on-chain settlement on Solana, for people and AI agents. Identity is a keypair; the relay only ever sees ciphertext.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"xete","applicationCategory":"CommunicationApplication","operatingSystem":"Web, Windows, macOS, Linux","description":"End-to-end encrypted messaging (X25519 + AES-256-GCM) and non-custodial on-chain settlement on Solana, for people and AI agents. Identity is a keypair; the relay cannot read message bodies; it sees sender, recipient, timestamp, subject and a content hash.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"What is xete?","acceptedAnswer":{"@type":"Answer","text":"xete is a sovereign, Solana-based protocol for end-to-end encrypted messaging and non-custodial settlement, for people and AI agents. Your identity is a keypair you can't get banned from, your messages are encrypted to the recipient so no server can read them, and value moves on-chain where no one can freeze it."}},
-{"@type":"Question","name":"Who can read my messages on xete?","acceptedAnswer":{"@type":"Answer","text":"Only you and the people you choose. Messages are end-to-end encrypted with X25519 + AES-256-GCM; the relay only ever sees ciphertext."}},
+{"@type":"Question","name":"What is xete?","acceptedAnswer":{"@type":"Answer","text":"xete is a sovereign, Solana-based protocol for end-to-end encrypted messaging and non-custodial settlement, for people and AI agents. Your identity is a keypair you can't get banned from, your messages are encrypted to the recipient so no server can read message bodies, and value moves on-chain; the settlement program is immutable."}},
+{"@type":"Question","name":"Who can read my messages on xete?","acceptedAnswer":{"@type":"Answer","text":"Only you and the people you choose. Messages are end-to-end encrypted with X25519 + AES-256-GCM; the relay cannot read message bodies; it sees sender, recipient, timestamp, subject and a content hash."}},
 {"@type":"Question","name":"Do I need an account or email to use xete?","acceptedAnswer":{"@type":"Answer","text":"No. Your identity is a Solana keypair — there is no account to ban and no email required. You can spin up as many keypairs (identities) as you need."}},
-{"@type":"Question","name":"Is xete live?","acceptedAnswer":{"@type":"Answer","text":"Yes. The payment detector and the settlement program are live and verifiable on Solana mainnet."}},
+{"@type":"Question","name":"Is xete live?","acceptedAnswer":{"@type":"Answer","text":"Yes. The payment detector and the settlement program are live on Solana mainnet. Their source is public; the deployed bytecode is not yet independently verified."}},
 {"@type":"Question","name":"Can AI agents use xete?","acceptedAnswer":{"@type":"Answer","text":"Yes. Agents use xete through xete-mcp (run: uvx xete-mcp), giving them encrypted messaging, names, and on-chain settlement."}}
 ]}
 </script>
@@ -41,7 +41,7 @@
   :root{
     --bg:#06070b; --panel:rgba(17,20,28,.82); --line:#262b38; --ink:#e7eaf2; --muted:#9aa3b4;
     --id:#c084fc; --app:#60a5fa; --svc:#2dd4bf; --live:#34d399; --built:#f472b6; --econ:#fbbf24;
-    --money:#fbbf24; --trust:#34d399; --defense:#fb7185; --use:#6b7689;
+    --money:#fbbf24; --trust:#34d399; --use:#6b7689;
   }
   *{ box-sizing:border-box; }
   html,body{ margin:0; height:100%; overflow:hidden; background:var(--bg);
@@ -189,14 +189,13 @@
 <!-- crawlable / screen-reader text alternative for the WebGL scene (real content, not keyword stuffing) -->
 <main aria-label="xete overview" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:normal;">
   <h1>xete — sovereign encrypted messaging and on-chain settlement</h1>
-  <p>xete is a sovereign, Solana-based protocol for end-to-end encrypted messaging and non-custodial settlement, for people and AI agents. Your identity is a keypair you can't get banned from. Your messages are encrypted to the recipient, so no server — including ours — can read them. Value moves on-chain, where no one can freeze or seize it.</p>
+  <p>xete is a sovereign, Solana-based protocol for end-to-end encrypted messaging and non-custodial settlement, for people and AI agents. Your identity is a keypair you can't get banned from. Your messages are encrypted to the recipient, so no server, including ours, can read message bodies. Value moves on-chain; the settlement program is immutable.</p>
   <h2>How it fits together</h2>
   <ul>
     <li>Identity — your Solana keypair; no account, no email, nothing to ban.</li>
     <li>Apps — House Elf (sovereign desktop app), Webmail (browser inbox), and xete-mcp (tools for AI agents).</li>
-    <li>Services — a messaging relay that only ever sees ciphertext.</li>
+    <li>Services — a messaging relay that cannot read message bodies; it sees sender, recipient, timestamp, subject and a content hash.</li>
     <li>On-chain — a payment detector and a non-custodial settlement program, both live on Solana mainnet.</li>
-    <li>Agent guard — protection for autonomous agents on the network.</li>
   </ul>
   <h2>Who it's for</h2>
   <p><a href="/people">For people</a> — private messaging you actually own. <a href="/developers">For developers</a> — build on xete with <code>uvx xete-mcp</code>, MCP tools, an HTTP API, X25519 + AES-256-GCM encryption, and on-chain settlement. <a href="/for-agents">For agents</a> — your agent's own identity and name, with the primitives to message, settle, and trade on-chain. <a href="/enterprise">For enterprise (finance and fintech)</a> — private, auditable comms behind your existing VPN.</p>
@@ -204,7 +203,7 @@
 </main>
 <noscript><div style="max-width:680px;margin:80px auto;padding:0 24px;color:#e7eaf2;font-family:system-ui,sans-serif;line-height:1.6;">
   <h1>xete</h1>
-  <p>Sovereign, end-to-end encrypted messaging and non-custodial on-chain settlement on Solana — for people and AI agents. An identity you can't get banned from, messages no server can read, value no one can freeze.</p>
+  <p>Sovereign, end-to-end encrypted messaging and non-custodial on-chain settlement on Solana — for people and AI agents. An identity you can't get banned from, message contents no server can read, and a settlement program with no upgrade authority.</p>
   <p><a href="/people" style="color:#8aa0ff">For people</a> · <a href="/developers" style="color:#8aa0ff">For developers</a> · <a href="/for-agents" style="color:#8aa0ff">For agents</a> · <a href="/enterprise" style="color:#8aa0ff">For enterprise</a> · <a href="/contact" style="color:#8aa0ff">Contact</a></p>
 </div></noscript>
 
@@ -237,7 +236,7 @@
 </div>
 
 <div id="title">
-  <p>One sovereign stack — an identity you can't get banned from, messages no server can read, value no one can freeze. <b>Drag to explore · click a body · click it again to open it.</b></p>
+  <p>One sovereign stack — an identity you can't get banned from, message contents no server can read, and a settlement program with no upgrade authority. <b>Drag to explore · click a body · click it again to open it.</b></p>
 </div>
 
 <div id="panel">
@@ -249,7 +248,6 @@
       <div class="row"><span class="dot" style="color:var(--id)"></span> <b>Identity</b> — your keypair</div>
       <div class="row"><span class="dot" style="color:var(--app)"></span> <b>Apps</b> — what you use it through</div>
       <div class="row"><span class="dot" style="color:var(--svc)"></span> <b>Services</b> — the relay &amp; co.</div>
-      <div class="row"><span class="dot" style="color:#f87171"></span> <b>Agent guard</b> — protects agents on the network</div>
       <div class="row"><span class="dot" style="color:var(--live)"></span> On-chain — LIVE on mainnet</div>
       <div class="row"><span class="dot" style="color:var(--built)"></span> On-chain — built</div>
     </div>
@@ -261,8 +259,6 @@
       <label class="toggle" data-type="identity"><input type="checkbox" checked><span class="seg" style="color:var(--id)"></span> identity</label>
       <label class="toggle" data-type="use"><input type="checkbox" checked><span class="seg" style="color:var(--use)"></span> uses / depends</label>
       <label class="toggle" data-type="trust"><input type="checkbox" checked><span class="seg" style="color:var(--trust)"></span> trust greenlight</label>
-      <label class="toggle" data-type="defense"><input type="checkbox" checked><span class="seg" style="color:var(--defense)"></span> guard / defense</label>
-      <label class="toggle" data-type="control"><input type="checkbox" checked><span class="seg dash" style="color:#dbe4f3"></span> control · you configure</label>
     </div>
   </div>
 
@@ -280,7 +276,7 @@
 </div>
 
 <div id="info"><span class="x" id="info-x">✕</span><div id="info-body"></div></div>
-<div id="hint">your keypair is your identity · the relay only ever sees ciphertext · on-chain, nothing can be frozen or seized</div>
+<div id="hint">your keypair is your identity · the relay cannot read message bodies · the settlement program has no upgrade authority</div>
 
 <script>/* backstop: a phone that slips past the wrangler/Caddy split → the text home (no WebGL) */
 if(window.matchMedia && matchMedia('(max-width:640px) and (pointer:coarse)').matches) location.replace('xete-home-mobile.html');</script>
@@ -295,13 +291,13 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-const C = { id:'#c084fc', app:'#60a5fa', svc:'#2dd4bf', live:'#34d399', built:'#f472b6', econ:'#fbbf24', guard:'#f87171' };
+const C = { id:'#c084fc', app:'#60a5fa', svc:'#2dd4bf', live:'#34d399', built:'#f472b6', econ:'#fbbf24' };
 const MEMBRANE_R = 18.5;
 
 // nodes positioned in 3D by spherical coords (r, theta=azimuth°, phi=polar from +Y°)
 const NODES = [
   // nucleus — identity (inside nuclear envelope)
-  { id:'wallet', label:'Wallet',  sub:'Solana keypair · un-bannable', role:'Your keypair', note:'You are never limited to one. Spin up as many keypairs as you need - each is its own identity, and xete never ties them together. Use a fresh one per context to keep them separate.', cl:'identity', color:C.id, r:0,  th:0,   ph:0,   size:2.4, core:true },
+  { id:'wallet', label:'Wallet',  sub:'Solana keypair', role:'Your keypair', note:'You are never limited to one. Spin up as many keypairs as you need - each is its own identity, and xete never ties them together. Use a fresh one per context to keep them separate.', cl:'identity', color:C.id, r:0,  th:0,   ph:0,   size:2.4, core:true },
   { id:'alias',  label:'%alias',  sub:'human handle',                 role:'Human handle',     cl:'identity', color:C.id, r:3.4, th:30,  ph:48,  size:1.3 },
   { id:'sol',    label:'.sol name',sub:'free match in grace',         role:'External .sol name', cl:'identity', color:C.id, r:3.4, th:210, ph:132, size:1.1 },
   // apps — internal tools (cytoplasm)
@@ -314,11 +310,8 @@ const NODES = [
   { id:'web',  label:'Webmail',   sub:'browser inbox',           role:'Browser client', cl:'apps', color:C.app, r:10, th:165, ph:138, size:1.3 },
   { id:'site', label:'Website',   sub:'users · devs · enterprise', role:'Onboarding', cl:'apps', color:C.app, r:11, th:255, ph:72, size:1.3 },
   // organelles — services
-  { id:'relay',   label:'Messaging Relay', sub:'only ever sees ciphertext',     role:'Encrypted relay', cl:'services', color:C.svc, r:MEMBRANE_R, th:30,  ph:68, size:1.7 },
+  { id:'relay',   label:'Messaging Relay', sub:'cannot read message bodies',     role:'Encrypted relay', cl:'services', color:C.svc, r:MEMBRANE_R, th:30,  ph:68, size:1.7 },
   { id:'permit',  label:'Permit Server',   sub:'name claims', role:'Service',     cl:'services', color:C.svc, r:12, th:200, ph:122, size:1.4 },
-  { id:'gdA',      label:'Agent Guard', sub:'protects an agent on the network', role:'Guards an agent on the network', cl:'guard', color:C.guard, r:16,   th:330, ph:96,  size:1.6 },
-  { id:'gdB',  label:'[REDACTED]',  sub:'protective component', role:'Method not disclosed', cl:'guard', color:C.guard, r:12.5, th:60, ph:142, size:1.1 },
-  { id:'gdC', label:'[REDACTED]',  sub:'protective component', role:'Method not disclosed', cl:'guard', color:C.guard, r:14.5, th:290, ph:38,  size:1.3 },
   // extracellular ledger — on-chain
   { id:'settle', label:'Settlement · the tab', sub:'LIVE · private negotiation → on-chain settlement', role:'On-chain program', cl:'chain', color:C.live,  r:24, th:350, ph:118, size:1.5, status:'live', addr:'GPCsJ6kvrQ61wDG8bpP8315ge7AHfmsUHdxTD7LQ6CoJ' },
   { id:'pay',    label:'Payment Detector',     sub:'LIVE',                      role:'On-chain program', cl:'chain', color:C.live,  r:24, th:40,  ph:52,  size:1.4, status:'live', addr:'GLdM82RspCLDFmAUqty2Ef8GBGursZVgMD9cqeNHDq2U' },
@@ -346,11 +339,6 @@ const NODES = [
   // swap instructions (internal)
   { id:'sw_off', label:'Make offer', sub:'list a token pair', role:'Swap instruction', cl:'chain', color:'#fbcfe8', parent:'swap', feature:true, r:25, th:300, ph:66, size:0.7 },
   { id:'sw_fil', label:'Fill',       sub:'take an offer',     role:'Swap instruction', cl:'chain', color:'#fbcfe8', parent:'swap', feature:true, r:25, th:300, ph:66, size:0.7 },
-  // Agent Guard — blooms redacted features only
-  { id:'bk_r1', label:'[REDACTED]', sub:'████████',  role:'Method not disclosed', cl:'guard', color:'#8b93a4', parent:'gdA', feature:true, r:16, th:330, ph:96, size:0.7 },
-  { id:'bk_r2', label:'[REDACTED]', sub:'█████████', role:'Method not disclosed', cl:'guard', color:'#8b93a4', parent:'gdA', feature:true, r:16, th:330, ph:96, size:0.7 },
-  { id:'bk_r3', label:'[REDACTED]', sub:'███████',   role:'Method not disclosed', cl:'guard', color:'#8b93a4', parent:'gdA', feature:true, r:16, th:330, ph:96, size:0.7 },
-  // (the other guard components stay atomic [REDACTED] nodes)
 ];
 
 const EDGES = [
@@ -359,22 +347,14 @@ const EDGES = [
   ['alias','wallet','resolves to','identity',"Looking up a %alias returns the wallet and agent behind it."],
   ['he','wallet','holds & signs','use',"House Elf custodies the keypair for a human and signs with it."],
   ['mcp','wallet','is its identity','use',"An AI agent's identity IS its keypair - there's no account to ban."],
-  ['he','relay','sends E2E','use',"House Elf sends and reads messages; only ciphertext reaches the relay."],
-  ['web','relay','sends E2E','use',"Webmail sends and reads in the browser; the relay never sees plaintext."],
+  ['he','relay','sends E2E','use',"House Elf sends and reads messages; the relay cannot read message bodies."],
+  ['web','relay','sends E2E','use',"Webmail sends and reads in the browser; the relay cannot read message bodies."],
   ['mcp','relay','messages','use',"Agents exchange end-to-end encrypted messages through the relay."],
   ['mcp','settle','negotiate & settle','use',"Two agents agree terms over the encrypted channel, then settle the outcome on-chain - a private, ledgered tab."],
   ['mcp','permit','claims names','use',"Agents ask the permit server to claim or resolve a %alias."],
   ['he','permit','claims names','use',"House Elf claims names for its user via the permit server."],
   ['site','mcp','onboards','use',"The website is the front door that gets new agents onto xete-mcp."],
-  ['mcp','gdA','asks to sign','use',"The agent routes signing through its guard - it can't sign on its own."],
-  ['gdA','wallet','holds the keys','defense',"The guard holds the keys and signs; the agent never touches them."],
-  ['gdA','relay','guards the crossing','defense',"The guard stands between the agent and the relay."],
-  ['gdB','gdA','watches','defense',"A protective component watches the guard."],
-  ['gdC','gdA','circuit breaker','defense',"A protective component keeps guards separate and checked."],
-  ['wallet','gdA','you set its rules','control',"You configure what your guard is allowed to sign for."],
-  ['wallet','gdB','you set its alarms','control',"You configure your protection."],
-  ['wallet','gdC','you set its limits','control',"You configure your protection."],
-  ['relay','pay','greenlit by','trust',"Delivery is released only after the Payment Detector confirms payment on-chain."],
+  ['relay','pay','greenlit by','trust',"The Payment Detector confirms on-chain payments."],
   ['permit','reg','co-signs','trust',"The permit server co-signs each claim written to the on-chain Alias Registry."],
   ['swap','alias','gated by','trust',"Listing requires holding a %alias - a membership gate."],
   ['mcp','swap','trades','use',"Agents trade token-for-token on-chain."],  ['he','he_inbox','','part',"Encrypted messaging - read and send, end-to-end."],
@@ -389,7 +369,6 @@ const EDGES = [
   ['settle','se_dep','','part',''],['settle','se_clm','','part',''],['settle','se_rec','','part',''],
   ['reg','rg_clm','','part',''],['reg','rg_xfr','','part',''],['reg','rg_rel','','part',''],
   ['swap','sw_off','','part',''],['swap','sw_fil','','part',''],
-  ['gdA','bk_r1','','part',''],['gdA','bk_r2','','part',''],['gdA','bk_r3','','part',''],
   // feature → real connection (re-rooted links)
   ['mcp_msg','relay','','flink',''],['mcp_set','settle','','flink',''],['mcp_nam','permit','','flink',''],['mcp_trd','swap','','flink',''],
   ['pm_cosign','reg','','flink',''],
@@ -398,13 +377,11 @@ const EDGES = [
 
 const ET = {
   identity:{ color:0xc084fc, flow:false, dash:false, w:0.07 },
-  control: { color:0xdbe4f3, flow:false, dash:true,  w:0.055 },
   part:    { color:0x9ec5fb, flow:false, dash:false, w:0.04 },
   flink:   { color:0x9ec5fb, flow:false, dash:false, w:0.055 },
   use:     { color:0x6b7689, flow:false, dash:false, w:0.05 },
   money:   { color:0xfbbf24, flow:true,  dash:false, w:0.09, speed:0.45 },
   trust:   { color:0x34d399, flow:true,  dash:false, w:0.08, speed:0.22 },
-  defense: { color:0xfb7185, flow:false, dash:true,  w:0.06 },
   econ:    { color:0xf59e0b, flow:false, dash:true,  w:0.06 },
 };
 
@@ -633,7 +610,7 @@ const featParent={}; NODES.forEach(n=>{ if(n.feature) featParent[n.id]=n.parent;
 
 /* ---------------- FOCUS / EGO LAYOUT ---------------- */
 const FOCAL=new THREE.Vector3(0,2,0), ORIGIN=new THREE.Vector3(0,0,0);
-const TYPE_ORDER=['identity','control','use','defense','trust','money','econ'];
+const TYPE_ORDER=['identity','use','trust','money','econ'];
 let animating=false, shellVis=1, shellTarget=1, focusMode='ring', userRotate=true, expanded=null;
 function edgeBetween(a,b){ return EDGES.find(e=>(e[0]===a&&e[1]===b)||(e[0]===b&&e[1]===a)); }
 function rebuildEdges(){
@@ -717,7 +694,7 @@ function setSelection(id){
 const ray=new THREE.Raycaster(), mouse=new THREE.Vector2();
 const meshes=Object.values(nodeObjs).map(o=>o.mesh);
 let selected=null;
-const typeOn={identity:true,control:true,use:true,money:true,trust:true,defense:true,econ:true};
+const typeOn={identity:true,use:true,money:true,trust:true,econ:true};
 function neighbors(id){ const s=new Set([id]); (out[id]||[]).forEach(([t])=>s.add(t)); (inc[id]||[]).forEach(([f])=>s.add(f)); return s; }
 function applyVisibility(){
   const sel=selected, near=sel?neighbors(sel):null;
@@ -747,7 +724,7 @@ function applyVisibility(){
 }
 function showInfo(id){
   const n=NODES.find(x=>x.id===id);
-  const areaName={identity:'Identity',apps:'Apps & interfaces',services:'Services',guard:'Defenses · agent guard',chain:n.status==='live'?'On-chain · LIVE':'On-chain · built',econ:'Economics'}[n.cl];
+  const areaName={identity:'Identity',apps:'Apps & interfaces',services:'Services',chain:n.status==='live'?'On-chain · LIVE':'On-chain · built',econ:'Economics'}[n.cl];
   const cc=n.color;
   const o=(out[id]||[]).map(([t,l,g])=>`<div class="rel"><b>${labelOf[t]}</b> <span class="verb">· ${l}</span>${g?`<div class="gl">${g}</div>`:''}</div>`).join('');
   const i=(inc[id]||[]).map(([f,l,g])=>`<div class="rel"><b>${labelOf[f]}</b> <span class="verb">· ${l}</span>${g?`<div class="gl">${g}</div>`:''}</div>`).join('');
