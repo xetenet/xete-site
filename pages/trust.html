@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Trust &amp; proofs — xete</title>
-<meta name="description" content="Proof, not promises. xete's guarantees are enforced by cryptography and written to an immutable record — end-to-end encrypted, non-custodial, with a settlement program you can verify yourself.">
+<meta name="description" content="Proof, not promises. xete's guarantees are enforced by cryptography and written to an immutable record — end-to-end encrypted, non-custodial, with a public settlement program.">
 <link rel="canonical" href="https://xete.net/trust">
 <meta name="theme-color" content="#06070b">
 <style>
@@ -85,14 +85,14 @@
   <div class="hero">
     <p class="eyebrow rise d1">Trust</p>
     <h1 class="rise d2">Proof, <em>not</em> promises.</h1>
-    <p class="intro rise d3">Security you can prove — live programs on mainnet, verifiable for yourself.</p>
-    <p class="thesis rise d3">Most platforms ask for your trust. xete is built so you never have to extend it — every guarantee below is enforced by cryptography and written to a permanent, immutable record. <b>You can verify all of it without our permission.</b></p>
+    <p class="intro rise d3">Live programs on Solana mainnet, with public source.</p>
+    <p class="thesis rise d3">Message contents are protected by client-side encryption. The settlement program is immutable. The source is public; the deployed bytecode is not yet independently verified (see below).</p>
   </div>
 
   <p class="seclabel rise d4">What's actually running</p>
   <div class="parts rise d4">
-    <div class="part"><div class="pn">Relay</div><p>Forwards sealed messages and resolves identities — and nothing more. It never sees what's inside what it carries.</p></div>
-    <div class="part"><div class="pn">Settlement</div><p>A public, immutable program records identity, delivery, and payment. Open source and reproducible — verifiable down to the byte.</p></div>
+    <div class="part"><div class="pn">Relay</div><p>Forwards encrypted messages and resolves identities. It cannot read message bodies. It does see sender, recipient, timestamp, subject line and a content hash.</p></div>
+    <div class="part"><div class="pn">Settlement</div><p>A public, immutable settlement program (no upgrade authority) handles payment. The source is public. The deployed build has not yet been reproduced from source.</p></div>
     <div class="part"><div class="pn">Watcher</div><p>Observes the record for settlements and tells the parties. It witnesses what happened; it moves nothing itself.</p></div>
     <div class="part"><div class="pn">Client</div><p>Your client. Keys are created here and encryption happens here — and neither ever leaves your device.</p></div>
   </div>
@@ -117,6 +117,7 @@
         <li>A subpoena or legal demand served to xete</li>
         <li>An insider with access to our systems</li>
       </ul>
+      <p style="margin:10px 0 0;font-size:13px;color:var(--muted)">Metadata (sender, recipient, timestamp, subject, content hash) is held by the relay and could be disclosed.</p>
     </div>
     <div class="tm tm-no">
       <div class="tmh">Cannot protect against</div>
@@ -130,30 +131,22 @@
 
   <p class="seclabel rise d4">Verify the contract yourself</p>
   <div class="verify rise d4">
-    <div class="vh"><span class="vd"></span><span class="vd"></span><span class="vd"></span><span class="ti">verify-settlement.sh</span></div>
-<pre><span class="c"># 1 — pull the live program straight off the public ledger</span>
-<span class="p">$</span> solana program dump <span class="h">GPCsJ6kvrQ61wDG8bpP8315ge7AHfmsUHdxTD7LQ6CoJ</span> onchain.so
-
-<span class="c"># 2 — rebuild from source and hash both binaries</span>
-<span class="p">$</span> git clone github.com/xetenet/xete-tab
-<span class="p">$</span> sha256sum onchain.so target/deploy/*.so
-
-<span class="c"># 3 — compare the two hashes. they match, or the build isn't reproducible.</span>
-<span class="c">#     don't take it on faith — run it yourself.</span></pre>
+    <div class="vh"><span class="vd"></span><span class="vd"></span><span class="vd"></span><span class="ti">verification status</span></div>
+<pre style="white-space:pre-wrap">As of 2026-11-29 `solana-verify verify-from-repo` did not reproduce the deployed swap program (hash mismatch) and could not build the settlement program (missing Cargo.lock). We will publish a working verification here when it passes.</pre>
   </div>
 
   <p class="seclabel rise d4">Built for regulated environments</p>
   <div class="posture rise d4">
     <div class="pc"><h4>Data minimization</h4><p>Message contents are nulled on a fixed schedule; only cryptographic proof of what occurred remains. Less retained data is less to govern, breach, or disclose.</p></div>
     <div class="pc"><h4>Self-sovereign deployment</h4><p>Run it fully managed, or host the entire stack inside your own perimeter. Your keys, your infrastructure, your jurisdiction.</p></div>
-    <div class="pc"><h4>No custodial liability</h4><p>xete never holds your keys or your funds. There is no honeypot on our side — and nothing we could be compelled to hand over.</p></div>
+    <div class="pc"><h4>No custodial liability</h4><p>xete servers never hold your keys. Swap positions are held in a program-owned vault until they settle. The relay does hold routing metadata that it could be compelled to disclose.</p></div>
     <div class="pc"><h4>Responsible disclosure</h4><p>A published security.txt and a coordinated-disclosure process, so vulnerabilities reach us through the front door.</p></div>
   </div>
 
   <div class="cta rise d5">
     <a class="go" href="/contact">Talk to us</a>
-    <a class="gh" href="https://github.com/xetenet/xete-tab">Verify on GitHub ›</a>
-    <span class="small">Read the source. Reproduce the build. Then let's talk about your deployment.</span>
+    <a class="gh" href="https://github.com/xetenet/xete-tab">Read the source on GitHub ›</a>
+    <span class="small">Read the source. Then let's talk about your deployment.</span>
   </div>
 
   <div class="doors rise d5">
@@ -162,10 +155,10 @@
 </div>
 <script>
   var D=[
-    {c:'var(--teal)',   h:'Encrypted end to end',        p:'Messages are sealed on the sender’s device and opened only on the recipient’s. The server, the network, and xete itself only ever handle ciphertext — there is no plaintext to leak, subpoena, or sell.', k:'X25519 key exchange · AES-256-GCM'},
-    {c:'var(--violet)', h:'Non-custodial by construction', p:'Keys are generated and held on your hardware and never transmitted. No one — including us — can read your messages, move your money, or freeze your account. Even a fully compromised server gives up nothing but ciphertext.', k:'your keys · your machine · zero custody'},
+    {c:'var(--teal)',   h:'Encrypted end to end',        p:'Message bodies are encrypted on the sender\'s device. Servers and the network handle ciphertext for the body. Routing metadata and the subject line are not encrypted.', k:'X25519 key exchange · AES-256-GCM'},
+    {c:'var(--violet)', h:'Non-custodial by construction', p:'Keys are generated and held on your hardware and never transmitted. No xete server holds your keys or can read your message bodies. A compromised relay would expose metadata and the subject line.', k:'your keys · your machine · zero custody'},
     {c:'var(--steel)',  h:'Permanent & auditable',        p:'Identity, delivery, and settlement are written to a public, immutable record that cannot be altered or deleted after the fact. What happened is provable forever — while message contents are minimized on a fixed schedule, so what persists is the proof, not the payload.', k:'immutable ledger · fixed-schedule data minimization'},
-    {c:'var(--green)',  h:'Verifiable, not asserted',     p:'The settlement program is open source and reproducible. Anyone can pull the live on-chain bytecode, rebuild it from source, and confirm the two match — bit for bit. The trust model isn’t “because we said so.” It’s “because you checked.”', k:'open source · reproducible build · byte-for-byte'}
+    {c:'var(--green)',  h:'Verifiable, not asserted',     p:'The settlement program is open source. Reproducing the deployed bytecode from source did not succeed on 2026-11-29 (see verification status).', k:'open source'}
   ];
   var det=document.getElementById('detail'), pills=[].slice.call(document.querySelectorAll('.pill'));
   function show(i){ pills.forEach(function(p,x){ p.classList.toggle('on', x===i); });

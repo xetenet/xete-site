@@ -285,7 +285,7 @@ const XETE_AUTH = {
                 setTimeout(() => window.location.reload(), 800);
             } else if (result.code === 'INVITE_REQUIRED') {
                 // Reached /inbox without a code (skipped the landing gate). Don't prompt()
-                // (John's call) — route them to the single code-entry UI on the home page.
+                // route them to the single code-entry UI on the home page.
                 throw new Error('xete is invite-only right now. Enter your invite code on the xete.net home page, then return here to sign in.');
             } else {
                 throw new Error(result.detail || result.error || 'Authentication rejected by server');

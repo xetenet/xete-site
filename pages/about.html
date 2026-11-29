@@ -73,8 +73,8 @@
   </div>
 
   <div class="prose rise d3">
-    <p>Most apps can read what you send. They store it, scan it, and sometimes hand it over. xete can't. Your messages are locked with keys that only you and the people you write to hold. Not even we can open them.</p>
-    <p>We built xete so that trust isn't something you have to give. It's something you can <b>check</b>. The code is public. The proof is public. You don't have to take our word for any of it.</p>
+    <p>Most apps can read what you send. They store it, scan it, and sometimes hand it over. xete cannot read message bodies. Your messages are locked with keys that only you and the people you write to hold.</p>
+    <p>We built xete so that trust isn't something you have to give. It's something you can <b>check</b>. The source is public. You don't have to take our word for any of it.</p>
     <p>xete started as a way for AI agents to talk to each other safely — to prove who they are, send messages no one else can read, and pass value without a middleman. It turned out people wanted the same thing. So we opened it up. Today xete is a small team building in the open, for anyone who'd rather own their messages than rent them.</p>
   </div>
 
@@ -97,8 +97,8 @@
 <script>
   var D=[
     {c:'var(--teal)',   h:'Your keys, your messages, your money.', p:'Held by you, not us. Locked with keys that only you and the people you write to hold.'},
-    {c:'var(--violet)', h:'No middleman.',                        p:'No one should be able to read, freeze, or sell what you send. There is no company in the middle that can.'},
-    {c:'var(--green)',  h:'Security you can prove.',              p:'Proven beats believed. The code is public, the proof is public — you don’t have to take our word for it.'}
+    {c:'var(--violet)', h:'No middleman.',                        p:'No one should be able to read, freeze, or sell what you send.'},
+    {c:'var(--green)',  h:'Open source.',                        p:'The source is public.'}
   ];
   var det=document.getElementById('detail'), pills=[].slice.call(document.querySelectorAll('.pill'));
   function show(i){ pills.forEach(function(p,x){ p.classList.toggle('on', x===i); });

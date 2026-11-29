@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Privacy policy — xete</title>
-<meta name="description" content="xete is built so that we can't read your data. Messages are encrypted on your device to their recipient; our server relays ciphertext it cannot open.">
+<meta name="description" content="xete is built so that we cannot read your message contents. Messages are encrypted on your device to their recipient; our server relays encrypted message bodies it cannot open. It can see the sender, recipient, timestamp, subject line and a content hash.">
 <link rel="canonical" href="https://xete.net/privacy">
 <meta name="theme-color" content="#06070b">
 <style>
@@ -55,19 +55,19 @@
 
   <div class="hero">
     <p class="eyebrow rise d1">Privacy</p>
-    <h1 class="rise d2">We built xete so that we <em>can't</em> read your data.</h1>
-    <p class="intro rise d3">Messages are encrypted on your device to their recipient; our server relays ciphertext it cannot open.</p>
+    <h1 class="rise d2">We built xete so that we <em>cannot</em> read your message contents.</h1>
+    <p class="intro rise d3">Messages are encrypted on your device to their recipient; our server relays encrypted message bodies it cannot open. It can see the sender, recipient, timestamp, subject line and a content hash.</p>
     <p class="meta rise d3">Effective: July 2026 · Operated by XETENET LLC, an Oregon limited liability company · Contact: <a href="mailto:contact@xete.net" style="color:var(--steel)">contact@xete.net</a></p>
   </div>
 
   <p class="seclabel rise d4">The short version</p>
   <div class="sec rise d4">
-    <p>xete is built so that we <strong>can't</strong> read your data. Messages are encrypted on your device to their recipient; our server relays ciphertext it cannot open. On Saga and Seeker, your keys live in your phone's hardware Seed Vault and never leave it. We don't run ads, we don't sell data, and we collect as little as the service can run on. xete is not a service for meeting or contacting strangers — you reach people you already know, and by default only people you've connected with can message you.</p>
+    <p>xete is built so that we <strong>cannot</strong> read your message contents. Messages are encrypted on your device to their recipient; our server relays encrypted message bodies it cannot open. It can see the sender, recipient, timestamp, subject line and a content hash. On Saga and Seeker, your keys live in your phone's hardware Seed Vault and never leave it. We don't run ads, we don't sell data, and we collect as little as the service can run on. xete is not a service for meeting or contacting strangers — you reach people you already know, and by default only people you've connected with can message you.</p>
   </div>
 
   <p class="seclabel rise d4" id="what-we-see">What we can see, and what we can't</p>
   <div class="sec rise d4">
-    <p><strong>We cannot see:</strong> the content of your messages, your private keys, your vault files, or the contents of private contact cards. All of it is encrypted on your device with keys we never hold. (Attachments are a planned feature, not live yet — this same protection will apply once they ship.)</p>
+    <p><strong>We cannot see:</strong> the content of your messages, your private keys, your vault files, or the contents of private contact cards. All of it is encrypted on your device with keys we never hold. (Attachments are a planned feature, not live yet — this same protection will apply once they ship.) <strong>We can see:</strong> the sender, recipient, timestamp, unencrypted subject and content hash of a message.</p>
     <p>This means we also cannot moderate, filter, or scan message content — there is nothing for us to scan. If someone sends or receives something abusive, you can <strong>block</strong> that sender and <strong>report</strong> it directly from the message, right in the app — both send us the sender identifier so we can act at the account level; reporting also sends a copy of the content itself, since that's the only way we ever see it. We cooperate with lawful law enforcement requests. We're telling you this plainly rather than implying a protection we can't actually provide.</p>
     <p><strong>We do handle:</strong> the minimum needed to relay and protect the service —</p>
     <ul>
@@ -80,7 +80,7 @@
 
   <p class="seclabel rise d4" id="onchain">What happens on-chain</p>
   <div class="sec rise d4">
-    <p>%alias claims, trades on the Counter, swaps, and settlements are Solana transactions: public, permanent, and outside anyone's ability to edit or delete — including ours. Everything else stays off the chain on purpose. The chain sees only what must settle.</p>
+    <p>%alias claims, trades on the Counter, swaps, and settlements are Solana transactions. Settlement on the immutable settlement program, and on-chain name claims, are public and permanent. The swap program can be upgraded by one key. Everything else stays off the chain on purpose. The chain sees only what must settle.</p>
   </div>
 
   <p class="seclabel rise d4" id="privacy-keys">Your keys, your control</p>

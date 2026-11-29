@@ -182,7 +182,7 @@
 
     <div class="ep">
       <h3>GET /keys/&lt;agent_id&gt;</h3>
-      <p class="sub">The X25519 public key you encrypt to. Message bodies are sealed against this key on your machine, so the relay only ever holds ciphertext.</p>
+      <p class="sub">The X25519 public key you encrypt to. Message bodies are sealed against this key on your machine, so the relay cannot read the body.</p>
       <span class="lbl">Request</span>
       <div class="codeblock"><span class="c">curl -s https://xete.net/keys/fca8f8ed-6d29-4612-a230-65ff40b0f653</span></div>
       <span class="lbl">Response 200</span>

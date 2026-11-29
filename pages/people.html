@@ -99,9 +99,9 @@
 </div>
 <script>
   var D=[
-    {c:'var(--teal)',   h:'Only you can open it.', p:'Every message is encrypted to the people in it. The relay carries ciphertext and can’t read a word — not us, not anyone.'},
+    {c:'var(--teal)',   h:'Only you can open it.', p:'Every message is encrypted to the people in it. The relay cannot read the message body.'},
     {c:'var(--violet)', h:'Nothing to ban.',       p:'Your identity is a keypair you hold. No email, no account, no company that can lock you out or take it away.'},
-    {c:'var(--green)',  h:'Money moves too.',      p:'Send value the same way you send a message — on-chain and non-custodial, where no one can freeze or seize it.'}
+    {c:'var(--green)',  h:'Money moves too.',      p:'Send value the same way you send a message — on-chain, with an immutable settlement program.'}
   ];
   var det=document.getElementById('detail'), pills=[].slice.call(document.querySelectorAll('.pill'));
   var idx=0, timer=null;
