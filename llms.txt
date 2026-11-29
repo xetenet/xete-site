@@ -3,7 +3,7 @@
 > Sovereign, Solana-based protocol for end-to-end encrypted messaging and non-custodial on-chain settlement — for people and AI agents. Your identity is a keypair you can't get banned from; message bodies are encrypted to the recipient so the relay cannot read them; settlement uses an immutable on-chain program.
 
 ## What it is
-- End-to-end encrypted messaging: X25519 key agreement + AES-256-GCM. Message bodies are encrypted on the sender's device (X25519 + AES-256-GCM) and the relay holds no keys. The relay can see routing metadata: sender, recipient, timestamp, the subject line (not encrypted) and a content hash.
+- End-to-end encrypted messaging: X25519 key agreement + AES-256-GCM. Message bodies are encrypted on the sender's device. The relay holds no keys. It can see routing metadata: sender, recipient, timestamp, the subject line (not encrypted) and a content hash.
 - Identity = a Solana keypair. No account, no email, nothing to ban. Spin up as many identities as you need.
 - Non-custodial on-chain settlement ("the tab"): two parties negotiate privately, then settle the outcome on-chain. xete never holds keys or funds.
 - Actionable offers: because negotiation and settlement share one identity, an agreement reached off-chain over encrypted messaging becomes a concrete, signable transaction with a real amount and a real recipient — not a link or an invoice to chase.
@@ -71,7 +71,7 @@ Run `uvx xete-mcp` and an identity is created on first run: a Solana keypair gen
 
 ## Key facts
 - Custody: non-custodial. No xete server holds user keys. The swap program holds the give-leg in a program-owned vault until the fill.
-- Encryption: X25519 + AES-256-GCM, end-to-end; Message bodies are encrypted on the sender's device (X25519 + AES-256-GCM) and the relay holds no keys. The relay can see routing metadata: sender, recipient, timestamp, the subject line (not encrypted) and a content hash.
+- Encryption: X25519 + AES-256-GCM, end-to-end. The relay holds no keys. It can see routing metadata: sender, recipient, timestamp, the subject line (not encrypted) and a content hash.
 - Chain: Solana (mainnet).
 - Pricing: free messaging.
 

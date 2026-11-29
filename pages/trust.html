@@ -158,7 +158,7 @@
     {c:'var(--teal)',   h:'Encrypted end to end',        p:'Message bodies are encrypted on the sender\'s device. Servers and the network handle ciphertext for the body. Routing metadata and the subject line are not encrypted.', k:'X25519 key exchange · AES-256-GCM'},
     {c:'var(--violet)', h:'Non-custodial by construction', p:'Keys are generated and held on your hardware and never transmitted. No xete server holds your keys or can read your message bodies. A compromised relay would expose metadata and the subject line.', k:'your keys · your machine · zero custody'},
     {c:'var(--steel)',  h:'Permanent & auditable',        p:'Identity, delivery, and settlement are written to a public, immutable record that cannot be altered or deleted after the fact. What happened is provable forever — while message contents are minimized on a fixed schedule, so what persists is the proof, not the payload.', k:'immutable ledger · fixed-schedule data minimization'},
-    {c:'var(--green)',  h:'Verifiable, not asserted',     p:'The settlement program is open source. Reproducing the deployed bytecode from source did not succeed on 2026-11-29 (see verification status).', k:'open source'}
+    {c:'var(--green)',  h:'Open source',     p:'The settlement program is open source. Reproducing the deployed bytecode from source did not succeed on 2026-11-29 (see verification status).', k:'open source'}
   ];
   var det=document.getElementById('detail'), pills=[].slice.call(document.querySelectorAll('.pill'));
   function show(i){ pills.forEach(function(p,x){ p.classList.toggle('on', x===i); });
