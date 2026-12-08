@@ -1,0 +1,38 @@
+<p class="answer">Give the agent only the public address of the paying wallet and have it call <code>xete_draft_settlement_tx</code>, which returns an unsigned transaction. A person who holds the key checks it with <code>xete_verify_settlement_tx</code> and signs it in their own wallet.</p>
+
+<section>
+<h2>Split the accounts-payable job in two</h2>
+<p>Picture an agent that reads supplier invoices and a controller who approves them. The agent's side needs to know which wallet will pay. It does not need that wallet's key. You set the address in the environment as <code>XETE_DEPOSITOR_WALLET</code>. It is deliberately not a tool argument, so a message the agent reads cannot swap in a different payer. Without it, both draft and verify answer <code>unconfigured</code>.</p>
+<div class="codeblock">{"mcpServers":{"xete":{"command":"uvx","args":["xete-mcp"],"env":{
+  "XETE_SERVER_URL":"https://xete.net",
+  "XETE_DEPOSITOR_WALLET":"&lt;controller-public-address&gt;",
+  "XETE_SPEND_MAX_LAMPORTS":"0"
+}}}}</div>
+<p>The third setting matters. The same server also exposes <code>xete_settle_create</code>, which signs with the agent's own identity wallet. Setting the per-transaction limit to zero makes this server refuse to open settlements, claim names or pay for sends with its own keys. Drafting is unaffected, because a draft spends nothing. Leave that identity wallet unfunded as well.</p>
+</section>
+
+<section>
+<h2>What the agent hands over</h2>
+<div class="codeblock">xete_draft_settlement_tx(recipient="&lt;supplier-wallet&gt;", amount_sol=0.25)</div>
+<p>The reply carries <code>unsigned_tx_b64</code>, a written summary, the escrow address, and a claim ticket made of <code>escrow_id</code> and <code>salt</code>. The transaction pays into a settlement account, not straight to the supplier. The supplier's address appears there only as a hash of address plus salt, and the supplier needs the ticket to claim. Send it after the deposit confirms, not before.</p>
+<p>The reply also lists the arguments for verification, with one left blank on purpose: <code>expect_recipient</code>. The controller fills it from the vendor file or the signed purchase order. Copying it back from the draft would only confirm that the agent agrees with itself.</p>
+<p>A <code>%name</code> is accepted as recipient only when two differently-configured endpoints resolve it to the same wallet. A base58 address needs no lookup.</p>
+</section>
+
+<section>
+<h2>Keep the draft alive until someone approves</h2>
+<p>An ordinary draft carries a recent blockhash and expires in about 90 seconds. Approval queues are slower than that. Set <code>XETE_NONCE_ACCOUNT</code> to a durable nonce account and the draft stays valid until that nonce is advanced. One account therefore backs one outstanding draft at a time: submitting any transaction that advances it invalidates the others.</p>
+<p>Make the depositor the nonce authority, which is the default when <code>XETE_NONCE_AUTHORITY</code> is unset. The verifier insists on exactly one required signer.</p>
+<p>The controller's machine needs the same <code>XETE_DEPOSITOR_WALLET</code> and <code>XETE_NONCE_ACCOUNT</code> values, set from their own records. A nonce instruction they did not configure fails the check. See <a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">how to read the verifier output</a>.</p>
+</section>
+
+<section>
+<h2>What we won't claim</h2>
+<p>This split does not decide whether the invoice is real. A flawless transaction to a fraudster passes every check if the vendor file already holds the fraudster's address. xete-mcp does not sign or submit your draft, so you need a signer that accepts a serialized transaction. It has no tool that drafts a reclaim either: the paying wallet may take unclaimed funds back, but you must build and sign that instruction with your own tooling.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>Can the agent change the amount after approval?</h3><p class="sub">Not within a signed transaction, since the signature covers the bytes. It can produce a new draft, which needs a new check and a new signature.</p></div>
+<div class="ep"><h3>Do the spend limits cap the drafted amount?</h3><p class="sub">No. They apply to what the server signs itself. The size of a drafted payment is controlled by the person who signs it.</p></div>
+</section>

@@ -1,0 +1,41 @@
+<p class="answer">Pricing makes hoarding short <code>%names</code> cost money: very short ones are held back, shorter names carry a floor, and demand adds tolls on top. It does not stop a script from taking long ordinary names, which carry no floor.</p>
+
+<section>
+<h2>Follow a hoarding script down the namespace</h2>
+<p>Picture a script told to grab everything valuable. A <code>%name</code> may use <code>a-z</code>, <code>0-9</code> and <code>_</code>, so its search space is easy to enumerate.</p>
+<p>It starts with the shortest strings and gets nowhere. Names of three characters or fewer, short numbers and some misleading names are held by the protocol. They are not for sale to the first script that asks.</p>
+<p>Next it tries the lengths that can be claimed but are still scarce. Here the quote adds up three lines. <b>floor</b> depends on length, and names of six characters or more have none. <b>land_rush</b> is a global demand toll that rises when claiming is busy and then decays. <b>your_rush</b> is a surcharge tied to one wallet, and the public quote's note says it applies to premium names only.</p>
+<p>The two tolls look at different things: one at demand everywhere, the other at the wallet asking. Expect a determined script to spread claims across fresh wallets to dodge a per-wallet charge. That trick does nothing against a global toll, and each wallet still pays the floor.</p>
+</section>
+
+<section>
+<h2>Price a target before you believe any of this</h2>
+<p>Quoting is read-only. Pass a wallet to see the per-wallet line.</p>
+<div class="codeblock">xete_alias_quote(name="studiotest")
+
+$ curl -s 'https://xete.net/alias/quote?name=studiotest'
+<span class="d">{"floor_lamports":0,"in_grace_window":false,"land_rush_lamports":0,"length":10,"name":"studiotest","note":"total = floor + land_rush + your_rush; your_rush needs ?wallet= (premium only)","premium":false,"reserved":false,"status":"free","total_lamports":0,"your_rush_lamports":0}</span></div>
+<p>Run it for the short words you care about and watch <code>total_lamports</code>, <code>premium</code> and <code>reserved</code>. The tool marks the figure as unverified because it is the permit server's own quote. Its description says the lines can be recomputed from on-chain data, but this client does not do that recomputation for you.</p>
+</section>
+
+<section>
+<h2>What is still cheap to farm</h2>
+<p>The ten-character example above totals zero. A script can claim ordinary long names and pay only network rent and the transaction fee for each. That is a real cost per name, and it adds up across thousands, but it is not a barrier against someone who wants a few hundred plausible handles, such as long brand-like words or common phrases.</p>
+<p>The spend limits in <code>xete-mcp</code> are no defence here either. They protect the owner of one client from overspending, and a squatter can raise them or write different software. They matter to you for another reason: when you claim through the tool, pass <code>max_price_lamports</code> so a toll that moved between quote and claim cannot surprise you. The <a href="/guides/how-to-claim-and-resolve-on-chain-agent-aliases">claim and resolve walkthrough</a> shows that call.</p>
+</section>
+
+<section>
+<h2>What this means if you want one name</h2>
+<p>Claim the name you will use. A long descriptive one is the cheap path. If you want a short premium one, quote it, cap it, and accept that the quote may have moved by the time you claim. Registry program: <code>AXTREGuYbpgcWFbZy124jcWDN2nd7mtmrCDsUojktZrd</code>. The HTTP reads are listed in <a href="/docs">the API reference</a>.</p>
+</section>
+
+<section>
+<h2>What we won't claim</h2>
+<p>We do not say pricing ends squatting. It raises the cost of taking scarce names in bulk and does little against patient, well-funded or long-name farming. We give no figures for how high a toll climbs or how fast it falls, because we have not measured them here. Holding a name proves control of a wallet, never that the holder is the person or company the word suggests.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>Will a lookalike of my name be blocked?</h3><p class="sub">Do not count on it. Some misleading names are held, but no list of protected variants is promised. Tell partners your wallet address, not only your name.</p></div>
+<div class="ep"><h3>Is a name with zero total really no cost?</h3><p class="sub">The registry price is zero. Your identity wallet still pays account rent and gas.</p></div>
+</section>

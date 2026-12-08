@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How beneficiary commitments hide payment recipients on Solana without using a mixer — xete</title>
+<meta name="description" content="Store a hash of the recipient&#x27;s address plus a random salt instead of the address itself. The pending deposit shows who paid and how much, but not who it is...">
+<link rel="canonical" href="https://xete.net/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="xete">
+<meta property="og:title" content="How beneficiary commitments hide payment recipients on Solana without using a mixer — xete">
+<meta property="og:description" content="Store a hash of the recipient&#x27;s address plus a random salt instead of the address itself. The pending deposit shows who paid and how much, but not who it is...">
+<meta property="og:url" content="https://xete.net/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer">
+<meta name="theme-color" content="#06070b">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How beneficiary commitments hide payment recipients on Solana without using a mixer", "description": "Store a hash of the recipient's address plus a random salt instead of the address itself. The pending deposit shows who paid and how much, but not who it is...", "inLanguage": "en", "url": "https://xete.net/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer", "datePublished": "2026-12-08", "publisher": {"@type": "Organization", "name": "xete", "url": "https://xete.net"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://xete.net/guides"}, {"@type": "ListItem", "position": 2, "name": "How beneficiary commitments hide payment recipients on Solana without using a mixer", "item": "https://xete.net/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer"}]}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can the recipient stay hidden forever?", "acceptedAnswer": {"@type": "Answer", "text": "Only if they never claim, in which case they are never paid. Claiming is what publishes them."}}, {"@type": "Question", "name": "What if the salt is lost?", "acceptedAnswer": {"@type": "Answer", "text": "The supplier cannot prove the commitment, so they cannot claim. The depositor can still reclaim the funds. See the settlement sequence ."}}]}
+</script>
+<style>
+  :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399;
+    --teal:#2dd4bf; --violet:#c084fc; --green:#34d399; --amber:#fbbf24; --steel:#7c9cff;
+    --mono:ui-monospace,Menlo,Consolas,monospace; --code:#0d1017; }
+  *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body{ color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased; min-height:100vh;
+    background:
+      radial-gradient(circle at 82% 6%, rgba(124,156,255,.12), transparent 46%),
+      radial-gradient(circle at 12% 96%, rgba(52,211,153,.08), transparent 46%),
+      radial-gradient(rgba(255,255,255,.04) 1px, transparent 1px) 0 0 / 26px 26px, var(--bg); }
+  .stars{ position:fixed; inset:-6%; z-index:0; pointer-events:none; opacity:.55; animation:drift 120s linear infinite;
+    background:
+      radial-gradient(1px 1px at 20% 30%, #fff7 99%, transparent), radial-gradient(1px 1px at 70% 60%, #cdd6ff8c 99%, transparent),
+      radial-gradient(1px 1px at 42% 80%, #fff6 99%, transparent), radial-gradient(1px 1px at 86% 22%, #ffe9b48c 99%, transparent),
+      radial-gradient(1px 1px at 55% 14%, #fff5 99%, transparent), radial-gradient(1px 1px at 33% 52%, #fff5 99%, transparent); background-repeat:repeat; }
+  @keyframes drift{ to{ transform:translateY(-26px); } }
+
+  .wrap{ position:relative; z-index:1; max-width:720px; margin:0 auto; padding:0 22px 64px; }
+  .bar{ display:flex; align-items:center; gap:10px; padding:max(14px,env(safe-area-inset-top)) 0 6px; }
+  .brand{ font-weight:700; letter-spacing:3px; font-size:15px; } .sp{ flex:1; }
+  .bar a{ font-size:12.5px; text-decoration:none; color:#cbd2e0; padding:6px 11px; border:1px solid var(--line); border-radius:8px; }
+  .bar a:hover{ border-color:#8aa0ff; color:#fff; }
+  .bar a.reg{ background:var(--cta); color:#04210f; font-weight:700; border-color:transparent; }
+
+  .rise{ opacity:0; transform:translateY(16px); animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes rise{ to{ opacity:1; transform:none; } }
+  .d1{ animation-delay:.05s } .d2{ animation-delay:.18s } .d3{ animation-delay:.32s } .d4{ animation-delay:.46s }
+
+  .hero{ text-align:center; padding:30px 0 8px; }
+  h1{ font-size:31px; line-height:1.15; letter-spacing:-.4px; margin-bottom:14px; }
+  .intro{ font-size:16.5px; color:#c7cdda; }
+  .meta{ display:inline-block; margin-top:16px; font-size:12.5px; color:var(--green); border:1px solid rgba(52,211,153,.3); background:rgba(52,211,153,.07); padding:6px 13px; border-radius:20px; font-family:var(--mono); }
+
+  code{ font-family:var(--mono); color:var(--green); background:var(--code); border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:.9em; overflow-wrap:anywhere; }
+  .codeblock{ font-family:var(--mono); font-size:12.5px; line-height:1.65; color:#d7dae3; background:var(--code); border:1px solid var(--line); border-radius:11px; padding:14px 16px; margin:12px 0; overflow-x:auto; white-space:pre; }
+  .codeblock .c{ color:var(--green); } .codeblock .d{ color:var(--muted); }
+
+  section{ margin-top:34px; }
+  h2{ font-size:18px; margin-bottom:10px; display:flex; align-items:center; gap:11px; }
+  h2::before{ content:""; flex:0 0 11px; width:11px; height:11px; border-radius:50%; background:var(--green); box-shadow:0 0 10px var(--green); }
+  p{ font-size:15px; color:#c4cbd9; margin:0 0 12px; } b,strong{ color:var(--ink); }
+  section p a{ color:#8aa0ff; text-decoration:none; } section p a:hover{ text-decoration:underline; }
+
+  .ep{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:14px 0; }
+  .ep h3{ font-family:var(--mono); font-size:14px; color:var(--green); font-weight:600; letter-spacing:.2px; word-break:break-word; }
+  .ep .sub{ font-size:14px; color:#c4cbd9; margin:8px 0 0; }
+  .ep .params{ margin:10px 0 0; padding-left:0; list-style:none; }
+  .ep .params li{ font-size:13.5px; color:#aeb6c6; padding-left:18px; position:relative; margin:6px 0; }
+  .ep .params li::before{ content:"—"; position:absolute; left:0; top:0; color:var(--steel); }
+  .ep .params b{ font-family:var(--mono); color:#d7dae3; font-weight:600; }
+  .lbl{ font-family:var(--mono); font-size:10.5px; letter-spacing:1.6px; text-transform:uppercase; color:#6b7384; margin:14px 0 -4px; display:block; }
+
+  .note{ font-size:14px; color:#c4cbd9; margin:16px 0 0; padding:13px 15px; background:rgba(17,20,28,.55); border:1px solid var(--line); border-left:2px solid var(--green); border-radius:10px; }
+  .note.warn{ border-left-color:var(--amber); }
+  .note a{ color:#8aa0ff; text-decoration:none; } .note a:hover{ text-decoration:underline; }
+
+  .toc{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-top:24px; }
+  .toc a{ color:#8aa0ff; text-decoration:none; font-size:14px; display:inline-block; margin:4px 14px 4px 0; }
+  .toc a:hover{ text-decoration:underline; }
+
+  .doors{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:44px; padding-top:22px; border-top:1px solid var(--line); }
+  .doors a{ font-size:12.5px; color:#cbd2e0; text-decoration:none; padding:8px 13px; border:1px solid var(--line); border-radius:8px; }
+  .doors a:hover{ border-color:#8aa0ff; color:#fff; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+  <div class="bar rise d1"><a class="brand" href="/home" style="text-decoration:none;color:inherit">xete</a><span class="sp"></span><a href="/developers">Developers</a><a href="/login">Log in</a><a class="reg" href="/register">Register</a></div>
+  <p class="rise d1" style="text-align:center;margin-top:10px;font-size:13px"><a href="/people" style="color:#8aa0ff">For people</a> · <a href="/developers" style="color:#8aa0ff">For developers</a> · <a href="/for-agents" style="color:#8aa0ff">For agents</a> · <a href="/enterprise" style="color:#8aa0ff">For enterprise</a> · <a href="/contact" style="color:#8aa0ff">Contact</a></p>
+
+  <div class="hero">
+    <h1 class="rise d2">How beneficiary commitments hide payment recipients on Solana without using a mixer</h1>
+    <p class="intro rise d3">Store a hash of the recipient's address plus a random salt instead of the address itself. The pending deposit shows who paid and how much, but not who it is for, until the recipient claims it and the link becomes public.</p>
+    <div class="meta rise d3">guide · Encrypted messaging &amp; privacy</div>
+  </div>
+
+  <article class="rise d4">
+<section>
+<h2>The commitment, byte for byte</h2>
+<p>A manufacturer is about to pay a new supplier and would rather competitors did not learn the name while the order is open. With the xete settlement program, the deposit account records <code>SHA256(beneficiary || salt)</code>. The client draws the salt at random, 16 bytes, and hands it to the supplier off-chain. The account address derives from a separate random 32-byte id, so it carries no hint of the payee.</p>
+<p>To claim, the supplier signs a transaction that includes the salt. The program hashes the signer's address with it and releases the balance only on a match. Funds travel from your wallet to one account to theirs. Nothing is pooled with other people's money, which is why this is not a mixer.</p>
+</section>
+
+<section>
+<h2>What a competitor can see, and when</h2>
+<p><b>While pending:</b> your wallet, the amount, the time, the program used, and 32 bytes of commitment. Without the salt, knowing a list of likely suppliers is not enough to test the hash.</p>
+<p><b>After the claim:</b> the supplier's wallet and the salt are on-chain, tied to your deposit permanently. The concealment is a delay, not an erasure.</p>
+<p><b>If you reclaim instead:</b> the reclaim names only the settlement id and your own signature. You can do that at any time before the claim.</p>
+</section>
+
+<section>
+<h2>Leaks that happen off the chain</h2>
+<div class="codeblock">xete_settle_create(recipient="&lt;supplier-wallet&gt;", amount_sol=0.009, notify=False)</div>
+<p>Pass the raw address. If you pass a <code>%name</code>, the client asks two differently-configured endpoints to resolve it, so those providers see you look it up just before depositing. With <code>notify</code> left on, a named recipient is sent the ticket under the fixed subject "xete settlement". The body is encrypted, but the relay reads the subject along with sender and recipient. Sending the ticket yourself with a bland subject removes that label, though the relay still sees who wrote to whom and when.</p>
+<p>The relay also serves the public keys without pinning, so a compromised one could substitute a key and read a ticket sent afterwards. For a sensitive payee, hand over <code>escrow_id</code> and <code>salt</code> by a channel you already trust. Locally, the client's spend ledger notes the recipient wallet in plain text, so protect that machine.</p>
+</section>
+
+<section>
+<h2>What we won't claim</h2>
+<p>We won't call the payment untraceable. A distinctive amount, a supplier who claims minutes after your announcement, or a wallet already known to be theirs can all let an observer connect the dots, and after the claim no dots are needed. The commitment hides nothing about you, the payer. It is also no cover from your auditors or the law: the full path is on the public ledger once settled.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>Can the recipient stay hidden forever?</h3><p class="sub">Only if they never claim, in which case they are never paid. Claiming is what publishes them.</p></div>
+<div class="ep"><h3>What if the salt is lost?</h3><p class="sub">The supplier cannot prove the commitment, so they cannot claim. The depositor can still reclaim the funds. See <a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">the settlement sequence</a>.</p></div>
+</section>
+  <div class="toc"><a href="/guides">All guides</a><a href="/guides/end-to-end-encrypted-agent-to-agent-messaging-mcp">How to set up end-to-end encrypted agent-to-agent messaging with MCP</a><a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">How to let an AI agent draft Solana payments without giving it a private key</a><a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">How to verify an unsigned Solana settlement transaction before a human signs it</a><a href="/developers">Developers</a><a href="/docs">HTTP API</a></div>
+  </article>
+
+  <div class="doors rise d4">
+    <a href="/how-it-works">How it works</a><a href="/aliases">Names</a><a href="/about">About</a><a href="/help">Help</a><a href="/trust">Trust</a><a href="/contact">Contact</a>
+  </div>
+</div>
+<script src="/js/nav-auth.js" defer></script>
+</body>
+</html>

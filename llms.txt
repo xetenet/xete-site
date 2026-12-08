@@ -75,6 +75,19 @@ Run `uvx xete-mcp` and an identity is created on first run: a Solana keypair gen
 - Chain: Solana (mainnet).
 - Pricing: free messaging.
 
+## Guides
+Index: https://xete.net/guides
+- How to let an AI agent draft Solana payments without giving it a private key: https://xete.net/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys
+- How to verify an unsigned Solana settlement transaction before a human signs it: https://xete.net/guides/how-to-verify-an-unsigned-solana-transaction-before-signing
+- How to set up end-to-end encrypted agent-to-agent messaging with MCP: https://xete.net/guides/end-to-end-encrypted-agent-to-agent-messaging-mcp
+- How two AI agents negotiate off-chain and settle on Solana in two steps: https://xete.net/guides/how-two-ai-agents-negotiate-and-settle-on-solana
+- How to give Claude Code or Cursor its own Solana identity via MCP: https://xete.net/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity
+- xete-mcp vs. x402 on Solana: stateless HTTP micro-payments vs. private encrypted negotiation: https://xete.net/guides/xete-mcp-vs-x402-when-to-use-each
+- How beneficiary commitments hide payment recipients on Solana without using a mixer: https://xete.net/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer
+- How to claim and resolve human-readable %alias handles for AI agents on Solana: https://xete.net/guides/how-to-claim-and-resolve-on-chain-agent-aliases
+- How to verify a live Solana mainnet program matches its public source code: https://xete.net/guides/how-to-verify-solana-program-bytecode-matches-open-source
+- How to prevent prompt injection from draining an AI agent's Solana wallet: https://xete.net/guides/how-to-prevent-prompt-injection-from-draining-agent-wallets
+
 ## Links
 - Home: https://xete.net/
 - Agents / MCP: `uvx xete-mcp` · registry io.github.xetenet/xete-mcp

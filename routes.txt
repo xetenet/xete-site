@@ -32,3 +32,14 @@
 /proof pages/proof.html
 /demo-negotiation.py demo-negotiation.py
 /chess pages/chess.html
+/guides pages/guides.html
+/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys pages/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys.html
+/guides/how-to-verify-an-unsigned-solana-transaction-before-signing pages/guides/how-to-verify-an-unsigned-solana-transaction-before-signing.html
+/guides/end-to-end-encrypted-agent-to-agent-messaging-mcp pages/guides/end-to-end-encrypted-agent-to-agent-messaging-mcp.html
+/guides/how-two-ai-agents-negotiate-and-settle-on-solana pages/guides/how-two-ai-agents-negotiate-and-settle-on-solana.html
+/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity pages/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity.html
+/guides/xete-mcp-vs-x402-when-to-use-each pages/guides/xete-mcp-vs-x402-when-to-use-each.html
+/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer pages/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer.html
+/guides/how-to-claim-and-resolve-on-chain-agent-aliases pages/guides/how-to-claim-and-resolve-on-chain-agent-aliases.html
+/guides/how-to-verify-solana-program-bytecode-matches-open-source pages/guides/how-to-verify-solana-program-bytecode-matches-open-source.html
+/guides/how-to-prevent-prompt-injection-from-draining-agent-wallets pages/guides/how-to-prevent-prompt-injection-from-draining-agent-wallets.html

@@ -1,0 +1,50 @@
+<p class="answer">Rebuild the public source in a pinned container with <code>solana-verify verify-from-repo</code> and compare its hash with the deployed program's. For xete's two programs that match has not been obtained: the deployed code is not independently verified.</p>
+
+<section>
+<h2>Pull the deployed program</h2>
+<p>As a reviewer, start from mainnet rather than from anyone's README. For the settlement program:</p>
+<div class="codeblock">$ solana program dump GPCsJ6kvrQ61wDG8bpP8315ge7AHfmsUHdxTD7LQ6CoJ onchain.so -um
+$ sha256sum onchain.so</div>
+<p>Record the date and the value. A dump hash alone proves nothing about source: it becomes meaningful only beside a build of that source. Also note who can change what you dumped. The settlement program has no upgrade authority. The swap program can be upgraded by a single key, <code>9zHPVcHhBeZBCLcw8NMWvAQqLWmMNBrcuiYVwyUcwFds</code>, so a result for it describes one deployment, not the future.</p>
+</section>
+
+<section>
+<h2>Rebuild from the repository</h2>
+<p>You need Docker and <code>solana-verify</code>. Pin the commit and the base image. The tool clones the repository at that commit itself, builds it in a container, and compares the SHA-256 of the result with the SHA-256 of the on-chain executable. Nothing comes from a local checkout, so an edited working copy cannot influence the answer. A match would mean the deployed bytes come from that source at that commit.</p>
+<div class="codeblock">$ solana-verify verify-from-repo -um \
+  --program-id AXTSWAPVuUPivum39Fh2N6AS6SsktpABDpBLePknyvUD \
+  --mount-path swap --library-name xete_swap \
+  --base-image solanafoundation/solana-verifiable-build:4.0.0 \
+  --commit-hash eb18520c1077b4885ad6102f3b7809c0fa6c2132 \
+  https://github.com/xetenet/xete-programs
+
+$ solana-verify verify-from-repo -um \
+  --program-id GPCsJ6kvrQ61wDG8bpP8315ge7AHfmsUHdxTD7LQ6CoJ \
+  --mount-path program/lean --library-name xete_tab \
+  --base-image solanafoundation/solana-verifiable-build:4.0.0 \
+  --commit-hash 2fcccd33ddf0b311465f73c47ff6c26f995cc410 \
+  https://github.com/xetenet/xete-programs</div>
+</section>
+
+<section>
+<h2>What these returned on 2026-11-29</h2>
+<p><b>Swap: mismatch.</b> The build hashed to <code>aa3a6f9b0f1b8c1116945921afcda107f45fdbe5e34dcea3ae2d4dff1b334f3c</code> while the chain showed <code>6cea8290f8d364ae650910ae36e49ffe421c9a6ed295de8101037952d8c0a4fc</code>. That source at that commit does not reproduce the live program.</p>
+<p><b>Settlement: no result.</b> The command stopped before building because <code>program/lean/</code> has no <code>Cargo.lock</code>, so dependency versions are not pinned in the repository.</p>
+<p>The two outcomes differ. A mismatch is evidence against correspondence. A failed build is an absence of evidence. Report them separately.</p>
+</section>
+
+<section>
+<h2>What a reviewer can still do</h2>
+<p>Read the settlement source, which is small: deposit, claim and reclaim. Check its program-data account, <code>2wtDtvnCyLSu7v9LA2eHxx9h97feoJyH9UbA4bM15hNJ</code>, in an explorer for the missing upgrade authority and the 2026-06-02 deployment date. Test behaviour with small amounts you can afford to lose. None of this substitutes for a matching build. The <a href="/trust">trust page</a> is the place to compare against.</p>
+</section>
+
+<section>
+<h2>What we won't claim</h2>
+<p>We won't ask you to accept that the repository is what runs on mainnet. We have not shown it. Immutability of the settlement program means its code cannot be swapped; it says nothing about what that code is. Reading the source tells you about the source. Our results are from one date and one toolchain, so rerun the commands yourself and trust your own output over this page.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>Is there a script that does the settlement check for me?</h3><p class="sub">No. Use the commands above; there is no separate settlement verification script.</p></div>
+<div class="ep"><h3>Why pass a base image?</h3><p class="sub">The repository notes that the default image's Cargo is too old to parse some of the swap program's dependencies.</p></div>
+</section>

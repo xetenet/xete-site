@@ -1,0 +1,32 @@
+<p class="answer">Store a hash of the recipient's address plus a random salt instead of the address itself. The pending deposit shows who paid and how much, but not who it is for, until the recipient claims it and the link becomes public.</p>
+
+<section>
+<h2>The commitment, byte for byte</h2>
+<p>A manufacturer is about to pay a new supplier and would rather competitors did not learn the name while the order is open. With the xete settlement program, the deposit account records <code>SHA256(beneficiary || salt)</code>. The client draws the salt at random, 16 bytes, and hands it to the supplier off-chain. The account address derives from a separate random 32-byte id, so it carries no hint of the payee.</p>
+<p>To claim, the supplier signs a transaction that includes the salt. The program hashes the signer's address with it and releases the balance only on a match. Funds travel from your wallet to one account to theirs. Nothing is pooled with other people's money, which is why this is not a mixer.</p>
+</section>
+
+<section>
+<h2>What a competitor can see, and when</h2>
+<p><b>While pending:</b> your wallet, the amount, the time, the program used, and 32 bytes of commitment. Without the salt, knowing a list of likely suppliers is not enough to test the hash.</p>
+<p><b>After the claim:</b> the supplier's wallet and the salt are on-chain, tied to your deposit permanently. The concealment is a delay, not an erasure.</p>
+<p><b>If you reclaim instead:</b> the reclaim names only the settlement id and your own signature. You can do that at any time before the claim.</p>
+</section>
+
+<section>
+<h2>Leaks that happen off the chain</h2>
+<div class="codeblock">xete_settle_create(recipient="&lt;supplier-wallet&gt;", amount_sol=0.009, notify=False)</div>
+<p>Pass the raw address. If you pass a <code>%name</code>, the client asks two differently-configured endpoints to resolve it, so those providers see you look it up just before depositing. With <code>notify</code> left on, a named recipient is sent the ticket under the fixed subject "xete settlement". The body is encrypted, but the relay reads the subject along with sender and recipient. Sending the ticket yourself with a bland subject removes that label, though the relay still sees who wrote to whom and when.</p>
+<p>The relay also serves the public keys without pinning, so a compromised one could substitute a key and read a ticket sent afterwards. For a sensitive payee, hand over <code>escrow_id</code> and <code>salt</code> by a channel you already trust. Locally, the client's spend ledger notes the recipient wallet in plain text, so protect that machine.</p>
+</section>
+
+<section>
+<h2>What we won't claim</h2>
+<p>We won't call the payment untraceable. A distinctive amount, a supplier who claims minutes after your announcement, or a wallet already known to be theirs can all let an observer connect the dots, and after the claim no dots are needed. The commitment hides nothing about you, the payer. It is also no cover from your auditors or the law: the full path is on the public ledger once settled.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>Can the recipient stay hidden forever?</h3><p class="sub">Only if they never claim, in which case they are never paid. Claiming is what publishes them.</p></div>
+<div class="ep"><h3>What if the salt is lost?</h3><p class="sub">The supplier cannot prove the commitment, so they cannot claim. The depositor can still reclaim the funds. See <a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">the settlement sequence</a>.</p></div>
+</section>

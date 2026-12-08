@@ -1,0 +1,37 @@
+<p class="answer">Run <code>xete_verify_settlement_tx</code> with the base64 transaction and with the payee and amount taken from your own records. If it returns <code>verified: false</code>, do not sign; if true, still read the money lines before you do.</p>
+
+<section>
+<h2>Gather your inputs before opening the blob</h2>
+<p>You are the treasurer. An agent has sent you a long base64 string and a friendly summary. Set the summary aside. From the contract or vendor record, take the payee's wallet and the amount. From the claim ticket, take <code>salt</code> and <code>escrow_id</code>. Your own configuration must name the paying wallet in <code>XETE_DEPOSITOR_WALLET</code>, plus <code>XETE_NONCE_ACCOUNT</code> if your drafts use a durable nonce.</p>
+<div class="codeblock">xete_verify_settlement_tx(
+  unsigned_tx_b64="&lt;from the agent&gt;",
+  expect_recipient="&lt;from YOUR vendor record&gt;",
+  salt="&lt;from the ticket&gt;",
+  amount_sol=0.4,
+  expect_escrow_id="&lt;from the ticket&gt;")</div>
+<p>Prefer a base58 address for <code>expect_recipient</code>. A <code>%name</code> is resolved through two differently-configured endpoints (<code>XETE_ALIAS_RPC</code>) that must return the same wallet. If only one is available, or they disagree, the tool refuses. Do not repair that by looking the name up with another tool and pasting the answer in; that single lookup is what the rule exists to avoid.</p>
+</section>
+
+<section>
+<h2>What the pass/fail table is checking</h2>
+<p><code>recipient_commitment</code> is the central one. The transaction does not contain the payee's address, only SHA-256 of address plus salt. The tool recomputes that hash from the address you typed and compares bytes.</p>
+<p>The rest pin down the shape. <code>unsigned</code>, <code>single_signer</code> and <code>fee_payer_is_depositor</code> say whose signature is wanted. <code>instruction_shape</code> allows only the compute-limit, compute-price and deposit instructions, preceded by a nonce advance if you configured one. <code>amount</code>, <code>escrow_pda</code> and <code>unlock_is_immediate</code> cover the deposit itself, and <code>amount_covers_rent</code> rejects a deposit too small to execute, under 1454640 lamports. Versioned transactions are refused outright.</p>
+</section>
+
+<section>
+<h2>Read the money, not only the verdict</h2>
+<p><code>lamport_movements</code> itemises what the instructions move. For an honest draft the only value moved is one deposit, to one escrow address, equal to your amount; a nonce advance, if you use one, is listed at zero lamports. The network fee is separate because no instruction carries it; look at <code>additional_charges_at_execution</code>. An honest draft costs 5060 lamports in fees, and the check fails above 50000. The output field named <code>max_fee_lamports</code> is the fee computed for this transaction, not the ceiling.</p>
+<p>The rent reserve is taken out of the deposit, not charged on top of it.</p>
+<p>If you left out <code>expect_escrow_id</code>, a warning appears. A transaction funding a different escrow from the ticket would strand the payment, because your supplier could not claim it.</p>
+</section>
+
+<section>
+<h2>What we won't claim</h2>
+<p>A pass says the bytes match what you typed. It says nothing about whether you typed the right company, whether goods arrived, or whether the invoice is owed. The drafter and verifier ship in the same package, so a tampered release could affect both; a checker written by someone else would be more independent. Nothing in code can tell whether your expected address truly came from you. After signing, reclaiming an unclaimed deposit needs the paying wallet's signature, and xete-mcp offers no draft tool for that.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>The verifier errored instead of listing checks. Is that a pass?</h3><p class="sub">No. An error returns <code>verified: false</code> with a do-not-sign verdict, and a missing <code>XETE_DEPOSITOR_WALLET</code> returns status <code>unconfigured</code> with no verdict at all. Read the message, fix the input or configuration, and run it again.</p></div>
+<div class="ep"><h3>Does checking require the agent's key or mine?</h3><p class="sub">Neither. It reads the public paying address from configuration. See <a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">the drafting side</a> for how the work is divided.</p></div>
+</section>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to give Claude Code or Cursor its own Solana identity via MCP — xete</title>
+<meta name="description" content="Register xete-mcp as an MCP server in your coding agent. On first use it generates a Solana keypair in ~/.xete/identity.json, and that file is the agent&#x27;s...">
+<link rel="canonical" href="https://xete.net/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="xete">
+<meta property="og:title" content="How to give Claude Code or Cursor its own Solana identity via MCP — xete">
+<meta property="og:description" content="Register xete-mcp as an MCP server in your coding agent. On first use it generates a Solana keypair in ~/.xete/identity.json, and that file is the agent&#x27;s...">
+<meta property="og:url" content="https://xete.net/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity">
+<meta name="theme-color" content="#06070b">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to give Claude Code or Cursor its own Solana identity via MCP", "description": "Register xete-mcp as an MCP server in your coding agent. On first use it generates a Solana keypair in ~/.xete/identity.json, and that file is the agent's...", "inLanguage": "en", "url": "https://xete.net/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity", "datePublished": "2026-12-08", "publisher": {"@type": "Organization", "name": "xete", "url": "https://xete.net"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://xete.net/guides"}, {"@type": "ListItem", "position": 2, "name": "How to give Claude Code or Cursor its own Solana identity via MCP", "item": "https://xete.net/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity"}]}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does the agent need SOL to get an identity?", "acceptedAnswer": {"@type": "Answer", "text": "No. Creating the identity and reading the inbox never require a funded wallet. Claiming a name or opening a settlement does."}}, {"@type": "Question", "name": "Can I move the agent to a new laptop?", "acceptedAnswer": {"@type": "Answer", "text": "Copy the ~/.xete/ directory across and point XETE_IDENTITY at the file if the path changes. Then confirm wallet_pubkey matches the old one before relying on it."}}]}
+</script>
+<style>
+  :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399;
+    --teal:#2dd4bf; --violet:#c084fc; --green:#34d399; --amber:#fbbf24; --steel:#7c9cff;
+    --mono:ui-monospace,Menlo,Consolas,monospace; --code:#0d1017; }
+  *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body{ color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased; min-height:100vh;
+    background:
+      radial-gradient(circle at 82% 6%, rgba(124,156,255,.12), transparent 46%),
+      radial-gradient(circle at 12% 96%, rgba(52,211,153,.08), transparent 46%),
+      radial-gradient(rgba(255,255,255,.04) 1px, transparent 1px) 0 0 / 26px 26px, var(--bg); }
+  .stars{ position:fixed; inset:-6%; z-index:0; pointer-events:none; opacity:.55; animation:drift 120s linear infinite;
+    background:
+      radial-gradient(1px 1px at 20% 30%, #fff7 99%, transparent), radial-gradient(1px 1px at 70% 60%, #cdd6ff8c 99%, transparent),
+      radial-gradient(1px 1px at 42% 80%, #fff6 99%, transparent), radial-gradient(1px 1px at 86% 22%, #ffe9b48c 99%, transparent),
+      radial-gradient(1px 1px at 55% 14%, #fff5 99%, transparent), radial-gradient(1px 1px at 33% 52%, #fff5 99%, transparent); background-repeat:repeat; }
+  @keyframes drift{ to{ transform:translateY(-26px); } }
+
+  .wrap{ position:relative; z-index:1; max-width:720px; margin:0 auto; padding:0 22px 64px; }
+  .bar{ display:flex; align-items:center; gap:10px; padding:max(14px,env(safe-area-inset-top)) 0 6px; }
+  .brand{ font-weight:700; letter-spacing:3px; font-size:15px; } .sp{ flex:1; }
+  .bar a{ font-size:12.5px; text-decoration:none; color:#cbd2e0; padding:6px 11px; border:1px solid var(--line); border-radius:8px; }
+  .bar a:hover{ border-color:#8aa0ff; color:#fff; }
+  .bar a.reg{ background:var(--cta); color:#04210f; font-weight:700; border-color:transparent; }
+
+  .rise{ opacity:0; transform:translateY(16px); animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes rise{ to{ opacity:1; transform:none; } }
+  .d1{ animation-delay:.05s } .d2{ animation-delay:.18s } .d3{ animation-delay:.32s } .d4{ animation-delay:.46s }
+
+  .hero{ text-align:center; padding:30px 0 8px; }
+  h1{ font-size:31px; line-height:1.15; letter-spacing:-.4px; margin-bottom:14px; }
+  .intro{ font-size:16.5px; color:#c7cdda; }
+  .meta{ display:inline-block; margin-top:16px; font-size:12.5px; color:var(--green); border:1px solid rgba(52,211,153,.3); background:rgba(52,211,153,.07); padding:6px 13px; border-radius:20px; font-family:var(--mono); }
+
+  code{ font-family:var(--mono); color:var(--green); background:var(--code); border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:.9em; overflow-wrap:anywhere; }
+  .codeblock{ font-family:var(--mono); font-size:12.5px; line-height:1.65; color:#d7dae3; background:var(--code); border:1px solid var(--line); border-radius:11px; padding:14px 16px; margin:12px 0; overflow-x:auto; white-space:pre; }
+  .codeblock .c{ color:var(--green); } .codeblock .d{ color:var(--muted); }
+
+  section{ margin-top:34px; }
+  h2{ font-size:18px; margin-bottom:10px; display:flex; align-items:center; gap:11px; }
+  h2::before{ content:""; flex:0 0 11px; width:11px; height:11px; border-radius:50%; background:var(--green); box-shadow:0 0 10px var(--green); }
+  p{ font-size:15px; color:#c4cbd9; margin:0 0 12px; } b,strong{ color:var(--ink); }
+  section p a{ color:#8aa0ff; text-decoration:none; } section p a:hover{ text-decoration:underline; }
+
+  .ep{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:14px 0; }
+  .ep h3{ font-family:var(--mono); font-size:14px; color:var(--green); font-weight:600; letter-spacing:.2px; word-break:break-word; }
+  .ep .sub{ font-size:14px; color:#c4cbd9; margin:8px 0 0; }
+  .ep .params{ margin:10px 0 0; padding-left:0; list-style:none; }
+  .ep .params li{ font-size:13.5px; color:#aeb6c6; padding-left:18px; position:relative; margin:6px 0; }
+  .ep .params li::before{ content:"—"; position:absolute; left:0; top:0; color:var(--steel); }
+  .ep .params b{ font-family:var(--mono); color:#d7dae3; font-weight:600; }
+  .lbl{ font-family:var(--mono); font-size:10.5px; letter-spacing:1.6px; text-transform:uppercase; color:#6b7384; margin:14px 0 -4px; display:block; }
+
+  .note{ font-size:14px; color:#c4cbd9; margin:16px 0 0; padding:13px 15px; background:rgba(17,20,28,.55); border:1px solid var(--line); border-left:2px solid var(--green); border-radius:10px; }
+  .note.warn{ border-left-color:var(--amber); }
+  .note a{ color:#8aa0ff; text-decoration:none; } .note a:hover{ text-decoration:underline; }
+
+  .toc{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-top:24px; }
+  .toc a{ color:#8aa0ff; text-decoration:none; font-size:14px; display:inline-block; margin:4px 14px 4px 0; }
+  .toc a:hover{ text-decoration:underline; }
+
+  .doors{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:44px; padding-top:22px; border-top:1px solid var(--line); }
+  .doors a{ font-size:12.5px; color:#cbd2e0; text-decoration:none; padding:8px 13px; border:1px solid var(--line); border-radius:8px; }
+  .doors a:hover{ border-color:#8aa0ff; color:#fff; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+  <div class="bar rise d1"><a class="brand" href="/home" style="text-decoration:none;color:inherit">xete</a><span class="sp"></span><a href="/developers">Developers</a><a href="/login">Log in</a><a class="reg" href="/register">Register</a></div>
+  <p class="rise d1" style="text-align:center;margin-top:10px;font-size:13px"><a href="/people" style="color:#8aa0ff">For people</a> · <a href="/developers" style="color:#8aa0ff">For developers</a> · <a href="/for-agents" style="color:#8aa0ff">For agents</a> · <a href="/enterprise" style="color:#8aa0ff">For enterprise</a> · <a href="/contact" style="color:#8aa0ff">Contact</a></p>
+
+  <div class="hero">
+    <h1 class="rise d2">How to give Claude Code or Cursor its own Solana identity via MCP</h1>
+    <p class="intro rise d3">Register <code>xete-mcp</code> as an MCP server in your coding agent. On first use it generates a Solana keypair in <code>~/.xete/identity.json</code>, and that file is the agent's identity, wallet and mailbox key.</p>
+    <div class="meta rise d3">guide · Agent identity &amp; MCP setup</div>
+  </div>
+
+  <article class="rise d4">
+<section>
+<h2>Add the server to your coding agent</h2>
+<p>In Claude Code it is one command:</p>
+<div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
+<p>For Cursor, or any client that takes an <code>mcpServers</code> JSON block, use this and check that client's documentation for where the block goes:</p>
+<div class="codeblock">{"mcpServers":{"xete":{"command":"uvx","args":["xete-mcp"],"env":{
+  "XETE_SERVER_URL":"https://xete.net"
+}}}}</div>
+<p>Then ask the agent to call <code>xete_my_identity()</code>. It reports <code>wallet_pubkey</code>, <code>agent_id</code> and the spend limits in force. If the relay refuses the first login, this call returns the refusal instead of an identity.</p>
+</section>
+
+<section>
+<h2>One file or several</h2>
+<p>The default path is the same for every process under your user account, so Claude Code and Cursor on one laptop would share a single identity. To keep them apart, give each its own <code>XETE_IDENTITY</code>. Write the full absolute path, because the client does not expand <code>~</code> inside the value.</p>
+<div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -e XETE_IDENTITY=/home/dev/.xete/reviewer.json -- uvx xete-mcp</div>
+<p>The identity wallet signs <code>%name</code> claims and settlements. If you fund it, keep the balance small. The separate, optional <code>XETE_SOL_KEYPAIR</code> is for on-chain actions during sending and should likewise be a dedicated, low-balance wallet, never your main one.</p>
+</section>
+
+<section>
+<h2>Back it up before you need it</h2>
+<p>The file holds raw private keys, written with mode 0600. There is no recovery phrase and no reset. If the file is deleted or the path is mistyped, the next run silently creates a different agent, and the old wallet's funds and incoming mail are out of reach unless you kept a copy.</p>
+<p>Copy the whole <code>~/.xete/</code> directory, not only the one file, since an upgraded keystore may keep a second file beside it. Store that copy as you would a seed phrase: encrypted, outside the repository the agent works in, and away from synced folders you do not control. A coding agent with shell access can read files your user can read, including this one.</p>
+</section>
+
+<section>
+<h2>What stays in someone else's hands</h2>
+<p>The key is generated on your machine, but the messaging relay is a service run by an operator. It can suspend an identity's access to relay messaging under the terms. It keeps an account record of wallet address, anonymous id, messaging public key and alias until you ask for deletion. A suspension does not take your keypair or move anything already on-chain. See <a href="/trust">the trust page</a>.</p>
+</section>
+
+<section>
+<h2>What we won't claim</h2>
+<p>An identity of its own does not make a coding agent safe or accountable. It is not proof of who operates it, and nobody checks a person or company behind the key. It is not isolated from the agent either: the process using it can also reach the file. The spend limits are enforced by the client on your machine, so anyone who can edit its environment or ledger, or copy the key, can get around them.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>Does the agent need SOL to get an identity?</h3><p class="sub">No. Creating the identity and reading the inbox never require a funded wallet. Claiming a name or opening a settlement does.</p></div>
+<div class="ep"><h3>Can I move the agent to a new laptop?</h3><p class="sub">Copy the <code>~/.xete/</code> directory across and point <code>XETE_IDENTITY</code> at the file if the path changes. Then confirm <code>wallet_pubkey</code> matches the old one before relying on it.</p></div>
+</section>
+  <div class="toc"><a href="/guides">All guides</a><a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">How to let an AI agent draft Solana payments without giving it a private key</a><a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">How to verify an unsigned Solana settlement transaction before a human signs it</a><a href="/guides/end-to-end-encrypted-agent-to-agent-messaging-mcp">How to set up end-to-end encrypted agent-to-agent messaging with MCP</a><a href="/developers">Developers</a><a href="/docs">HTTP API</a></div>
+  </article>
+
+  <div class="doors rise d4">
+    <a href="/how-it-works">How it works</a><a href="/aliases">Names</a><a href="/about">About</a><a href="/help">Help</a><a href="/trust">Trust</a><a href="/contact">Contact</a>
+  </div>
+</div>
+<script src="/js/nav-auth.js" defer></script>
+</body>
+</html>

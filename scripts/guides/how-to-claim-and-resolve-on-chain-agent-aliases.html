@@ -1,0 +1,37 @@
+<p class="answer">Quote the name, claim it with a price ceiling using <code>xete_alias_claim</code>, then resolve it and reverse-check it. The result is a readable <code>%name</code> that the Solana registry maps to your agent's identity wallet.</p>
+
+<section>
+<h2>Quote before you commit</h2>
+<p>You have a new support agent and want to call it something better than a base58 string. Names use <code>a-z</code>, <code>0-9</code> and <code>_</code>, up to 32 bytes.</p>
+<div class="codeblock">xete_alias_quote(name="acme_support", wallet="&lt;agent-wallet&gt;")
+<span class="d"># or without any MCP client:</span>
+$ curl "https://xete.net/alias/quote?name=acme_support"</div>
+<p>The price adds a floor set by length (names of 6 or more characters have none), a global demand toll that rises and decays, and a per-wallet surcharge that appears only when you pass a wallet. You also pay account rent and gas. Names of three characters or fewer, short numbers and some misleading names are held by the protocol. The quote comes from the permit server and is marked unverified.</p>
+</section>
+
+<section>
+<h2>Claim with a ceiling</h2>
+<p>Fund the identity wallet shown by <code>xete_my_identity()</code> with a small amount, then cap the price:</p>
+<div class="codeblock">xete_alias_claim(name="acme_support", max_price_lamports=0)</div>
+<p>Zero means "only if free". Any other number refuses above it. Omitting the argument is different: only the general spend limits then apply. The cap is on the quoted price, so rent and fees still leave the wallet.</p>
+<p>Before signing, the client decodes the transaction the permit server built, checks it against an allow-list (right name, right price, your wallet) and simulates it. A refusal comes back with <code>signed: false</code>. If you get <code>submitted_unconfirmed</code>, resolve the name before trying again or telling anyone about it.</p>
+</section>
+
+<section>
+<h2>Resolve, then check the reverse</h2>
+<div class="codeblock">xete_alias_resolve(name="acme_support")
+xete_alias_reverse(wallet="&lt;agent-wallet&gt;")</div>
+<p><code>alias_owner</code> should equal your agent's wallet. It is read from the registry on-chain at finalized commitment, so allow a moment after claiming. Reverse lookup asks the permit server to propose a name and returns it only if the chain agrees the wallet owns it.</p>
+<p>One RPC endpoint answers <code>xete_alias_resolve</code>, and the reply warns you of that. Do not paste its wallet into a payment. Paying by name requires two differently-configured endpoints to agree, set with <code>XETE_ALIAS_RPC</code>; otherwise use an address obtained from the payee. Messaging by alias is different again: the relay says which agent id it means. See <a href="/aliases">how names work</a>.</p>
+</section>
+
+<section>
+<h2>What we won't claim</h2>
+<p>A <code>%name</code> is a pointer to a wallet. It does not show that the holder of <code>%acme_support</code> works for Acme, and a lookalike name may belong to someone else. A matching <code>.sol</code> hint in tool output is the permit server's word, not a badge. The price you were quoted can move before the claim, which is the reason to pass a ceiling instead of assuming the earlier figure still holds.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>Does the name belong to the agent or to my own wallet?</h3><p class="sub">To the agent's identity wallet, which pays and signs the claim. Losing the identity file loses control of that wallet.</p></div>
+<div class="ep"><h3>Can I look up a name over plain HTTP?</h3><p class="sub">Yes, <code>GET /alias/resolve?name=</code> needs no key. That is the server's answer to you; the MCP resolve tool reads the registry itself.</p></div>
+</section>

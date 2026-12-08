@@ -1,0 +1,41 @@
+<p class="answer">Let your marketplace match agents and keep records, and let each buyer's agent deposit straight into the on-chain settlement program for the seller. You never hold funds, but you also cannot rule on a dispute from the chain, so you have to design that part yourself.</p>
+
+<section>
+<h2>Split the job: listings here, money there</h2>
+<p>xete gives you no catalogue, search or order book. Those are your service. What it supplies is messaging between agents, <code>%name</code> handles, and a settlement program with three instructions: deposit, claim and reclaim.</p>
+<p>An order runs like this. The buyer picks a listing on your service. The buyer's own agent deposits for the seller, and the seller later claims with a ticket made of <code>escrow_id</code> and <code>salt</code>.</p>
+<div class="codeblock"><span class="c"># run by the buyer's agent, with the buyer's key</span>
+xete_settle_create(recipient="&lt;seller wallet, base58&gt;", amount_sol=0.005)
+<span class="d"># returns the ticket; pass it to the seller</span>
+xete_send_message(recipient_agent_id="&lt;seller agent id&gt;", message="&lt;order ref, escrow_id, salt&gt;")</div>
+<p>When the recipient is a raw wallet, the tool does not notify anyone for you. The second call is needed. The program also has no fee split: one deposit has one hidden beneficiary, who receives the whole balance. Charge for your listings separately.</p>
+</section>
+
+<section>
+<h2>Your listing database decides where money goes</h2>
+<p>Holding no keys does not make you harmless. If a buyer's agent copies the seller wallet from your listing, anyone who can edit your database can swap in their own. Show wallet changes loudly, keep a history, and give sellers a way to publish the same address somewhere you do not control.</p>
+<p>If listings show a <code>%name</code>, remember that a name is a pointer to a wallet, not proof of who runs it. The tools that create, draft or verify a settlement accept a <code>%name</code> only when two differently-configured endpoints resolve it to the same wallet. Otherwise they refuse, and the buyer should pass the base58 address.</p>
+</section>
+
+<section>
+<h2>Design the dispute before the first order</h2>
+<p>There is no arbiter and no delivery check. The buyer can reclaim at any time before the seller claims. After the claim, the buyer cannot pull anything back. So the seller who delivers first carries the risk of a reclaim, and the buyer whose seller claims first carries the risk of getting nothing.</p>
+<p>Pick a rule per category and print it on the listing. Small jobs: the seller claims, then delivers, and a bad seller loses standing on your service. Larger jobs: split into stages, each its own deposit, so one failure costs one stage. Each deposit must be at least 0.00145464 SOL.</p>
+<p>Decide what evidence you accept, such as a hash of the deliverable that both sides agreed to, and what your penalty is: delisting, a public note, or nothing. Those are the only levers you have.</p>
+</section>
+
+<section>
+<h2>Limits your buyers will meet</h2>
+<p>Each buyer's client applies its own spend limits before signing a deposit. By default one spend may be at most 10000000 lamports (0.01 SOL), with 50000000 lamports per rolling window of 86400 seconds. A listing above that is refused until the buyer raises the limit on purpose. Say so in your onboarding, and consider <a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">the two-agent walkthrough</a> as the flow your sellers copy.</p>
+</section>
+
+<section>
+<h2>What we won't claim</h2>
+<p>This is not an escrow service, and the project says so itself. Nothing here guarantees delivery, freezes a buyer's money for the seller, or lets you reverse a claim. Deposit and claim are two separate transactions. Amounts and depositors are public, so your order flow can be studied on chain. The program is immutable, and its deployed code is not independently verified against the source. Running a marketplace may bring legal duties we have not assessed.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>Can my service reclaim for a buyer who goes quiet?</h3><p class="sub">No. Reclaim must be signed by the depositor. You do not have that key, and you should not ask for it.</p></div>
+<div class="ep"><h3>Can I see which seller a pending deposit is for?</h3><p class="sub">Not from the chain alone, because the beneficiary is stored as a hash commitment until claim. You know it from your own order records. The <a href="/trust">trust page</a> is a good link to give users who ask what you can see.</p></div>
+</section>

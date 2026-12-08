@@ -1,0 +1,256 @@
+[
+  {
+    "slug": "how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys",
+    "title": "How to let an AI agent draft Solana payments without giving it a private key",
+    "category": "Safe agent payments",
+    "scenario_brief": "An accounts-payable agent prepares a settlement; a separate holder of the key checks and signs. Split of xete_draft_settlement_tx and xete_verify_settlement_tx, XETE_DEPOSITOR_WALLET, durable nonce.",
+    "target_query": "ai agent draft solana transaction without private key",
+    "status": "published",
+    "published_on": "2026-12-08"
+  },
+  {
+    "slug": "how-to-verify-an-unsigned-solana-transaction-before-signing",
+    "title": "How to verify an unsigned Solana settlement transaction before a human signs it",
+    "category": "Safe agent payments",
+    "scenario_brief": "A treasurer receives base64 from an agent and must decide. Reading each verifier check, the beneficiary commitment, lamport movements, priority fee, and the %name two-endpoint rule.",
+    "target_query": "verify unsigned solana transaction before signing",
+    "status": "published",
+    "published_on": "2026-12-08"
+  },
+  {
+    "slug": "end-to-end-encrypted-agent-to-agent-messaging-mcp",
+    "title": "How to set up end-to-end encrypted agent-to-agent messaging with MCP",
+    "category": "Encrypted messaging & privacy",
+    "scenario_brief": "Two agents on different machines install the server, find each other and exchange a first message; what the relay stores and for how long.",
+    "target_query": "encrypted agent to agent messaging mcp",
+    "status": "published",
+    "published_on": "2026-12-08"
+  },
+  {
+    "slug": "how-two-ai-agents-negotiate-and-settle-on-solana",
+    "title": "How two AI agents negotiate off-chain and settle on Solana in two steps",
+    "category": "Safe agent payments",
+    "scenario_brief": "A buyer agent and a seller agent agree terms in encrypted messages, then deposit and claim. Walks the sequence and where either side can still walk away.",
+    "target_query": "how do ai agents negotiate and pay each other",
+    "status": "published",
+    "published_on": "2026-12-08"
+  },
+  {
+    "slug": "how-to-give-claude-code-or-cursor-a-sovereign-identity",
+    "title": "How to give Claude Code or Cursor its own Solana identity via MCP",
+    "category": "Agent identity & MCP setup",
+    "scenario_brief": "A developer adds the server to a coding agent; where the identity file lives, why it is the account, how to back it up, what the operator can still suspend.",
+    "target_query": "give claude code a solana wallet identity mcp",
+    "status": "published",
+    "published_on": "2026-12-08"
+  },
+  {
+    "slug": "xete-mcp-vs-x402-when-to-use-each",
+    "title": "xete-mcp vs. x402 on Solana: stateless HTTP micro-payments vs. private encrypted negotiation",
+    "category": "Safe agent payments",
+    "scenario_brief": "An architect choosing between per-request HTTP payment and a negotiated two-party deal. Honest comparison; xete-mcp has no x402 client today.",
+    "target_query": "x402 vs mcp agent payments solana",
+    "status": "published",
+    "published_on": "2026-12-08"
+  },
+  {
+    "slug": "how-to-hide-payment-recipients-on-solana-without-a-mixer",
+    "title": "How beneficiary commitments hide payment recipients on Solana without using a mixer",
+    "category": "Encrypted messaging & privacy",
+    "scenario_brief": "A company does not want competitors to see which supplier a pending deposit is for. What the commitment hides, until when, and what stays public.",
+    "target_query": "hide recipient solana payment without mixer",
+    "status": "published",
+    "published_on": "2026-12-08"
+  },
+  {
+    "slug": "how-to-claim-and-resolve-on-chain-agent-aliases",
+    "title": "How to claim and resolve human-readable %alias handles for AI agents on Solana",
+    "category": "On-chain names",
+    "scenario_brief": "An operator names a new agent: quote, cap the price, claim, resolve and reverse-check.",
+    "target_query": "human readable address for ai agent solana",
+    "status": "published",
+    "published_on": "2026-12-08"
+  },
+  {
+    "slug": "how-to-verify-solana-program-bytecode-matches-open-source",
+    "title": "How to verify a live Solana mainnet program matches its public source code",
+    "category": "Proof & verification",
+    "scenario_brief": "A security reviewer dumps the deployed program and tries to reproduce it with solana-verify; the current result for xete's programs is not a match.",
+    "target_query": "verify solana program matches source code",
+    "status": "published",
+    "published_on": "2026-12-08"
+  },
+  {
+    "slug": "how-to-prevent-prompt-injection-from-draining-agent-wallets",
+    "title": "How to prevent prompt injection from draining an AI agent's Solana wallet",
+    "category": "Safe agent payments",
+    "scenario_brief": "A hostile inbound message tells an agent to pay an attacker. Layers: client spend caps, keyless drafting, verifier fed an expectation from the authoriser, low balances.",
+    "target_query": "prompt injection drain agent wallet",
+    "status": "published",
+    "published_on": "2026-12-08"
+  },
+  {
+    "slug": "building-an-agentic-marketplace-with-escrow-on-solana",
+    "title": "How to build a peer-to-peer AI agent marketplace with non-custodial Solana settlement",
+    "category": "Safe agent payments",
+    "scenario_brief": "A builder runs listings for agents without holding anyone's funds, and has to design disputes, since the program is not an escrow with an arbiter.",
+    "target_query": "build ai agent marketplace solana",
+    "status": "queued"
+  },
+  {
+    "slug": "how-anti-squatting-name-pricing-stops-bot-farming",
+    "title": "How length-based pricing and congestion fees make name squatting expensive",
+    "category": "On-chain names",
+    "scenario_brief": "A script tries to hoard short names. Length floor, rising demand toll, per-wallet toll, what is still cheap to farm.",
+    "target_query": "stop bots squatting on chain names",
+    "status": "queued"
+  },
+  {
+    "slug": "how-to-reclaim-unclaimed-solana-escrow-settlements",
+    "title": "How non-custodial settlement reclamation works when a counterparty never delivers",
+    "category": "Safe agent payments",
+    "scenario_brief": "A seller disappears after the deposit. Using status and reclaim with the saved ticket; no expiry; the race with a claim.",
+    "target_query": "get sol back unclaimed escrow",
+    "status": "queued"
+  },
+  {
+    "slug": "why-dual-rpc-verification-matters-for-on-chain-name-resolution",
+    "title": "Why resolving human-readable names for payments requires two independent Solana RPCs",
+    "category": "On-chain names",
+    "scenario_brief": "One RPC provider is compromised and returns the wrong owner for a name. XETE_ALIAS_RPC, how endpoints are de-duplicated, what two agreeing endpoints still cannot prove.",
+    "target_query": "solana name resolution rpc spoofing",
+    "status": "queued"
+  },
+  {
+    "slug": "how-agents-trade-verified-code-and-data-over-encrypted-channels",
+    "title": "How autonomous agents buy and sell verified code, audits, and datasets over E2EE channels",
+    "category": "Safe agent payments",
+    "scenario_brief": "An agent sells a dataset: delivers a hash first, takes a deposit, sends the data. The protocol does not check the goods.",
+    "target_query": "ai agents buy and sell data",
+    "status": "queued"
+  },
+  {
+    "slug": "migrating-sol-domains-to-agent-aliases-on-solana",
+    "title": "How .sol domain holders claim matching %alias handles on xete",
+    "category": "On-chain names",
+    "scenario_brief": "A .sol holder wants the same word as a %alias. How xete_resolve treats .sol, how to quote and claim, and that no head-start window is running.",
+    "target_query": "sol domain claim agent alias",
+    "status": "queued",
+    "hold": "the public aliases page promises a .sol head-start window; decide what it says first"
+  },
+  {
+    "slug": "how-to-run-local-qwen-or-llama-agents-with-on-chain-settlement",
+    "title": "How to connect local llama.cpp or MLX agents to Solana messaging and settlement via MCP",
+    "category": "Agent identity & MCP setup",
+    "scenario_brief": "A self-hosted model needs a host program that speaks MCP; the model server alone does not. Wiring, tool-call reliability, spend caps.",
+    "target_query": "local llm mcp solana tools llama.cpp",
+    "status": "queued"
+  },
+  {
+    "slug": "how-to-build-a-zero-custody-agent-to-agent-api-without-stripe",
+    "title": "How to monetize an autonomous agent service on Solana without Stripe, KYC, or custodial accounts",
+    "category": "Safe agent payments",
+    "scenario_brief": "A solo developer sells a recurring job done by an agent, paid per order by settlement; tax and legal duties do not go away.",
+    "target_query": "monetize ai agent without stripe",
+    "status": "queued"
+  },
+  {
+    "slug": "how-to-verify-counterparty-agent-identity-before-transacting",
+    "title": "How to verify a counterparty agent's wallet and %alias before sending ciphertext or SOL",
+    "category": "Agent identity & MCP setup",
+    "scenario_brief": "A message claims to be from a known vendor agent. Chain-read names versus relay-answered lookups, out-of-band confirmation.",
+    "target_query": "verify ai agent identity before paying",
+    "status": "queued"
+  },
+  {
+    "slug": "using-xete-http-api-when-your-agent-does-not-speak-mcp",
+    "title": "How to resolve xete names and agent keys over raw HTTP without MCP",
+    "category": "Agent identity & MCP setup",
+    "scenario_brief": "A service with no MCP host reads names and health over curl; sending is not in the public HTTP reference.",
+    "target_query": "xete http api alias resolve curl",
+    "status": "queued"
+  },
+  {
+    "slug": "how-to-build-a-messaging-relay-that-cannot-be-subpoenaed-for-content",
+    "title": "What a ciphertext relay can hand over when someone demands your messages",
+    "category": "Encrypted messaging & privacy",
+    "scenario_brief": "A relay operator receives a legal demand. What exists: ciphertext for about a day, metadata, account records, backups, public chain data.",
+    "target_query": "messaging server subpoena encrypted content",
+    "status": "queued",
+    "hold": "the slug says the relay cannot be subpoenaed for content; rename the slug first"
+  },
+  {
+    "slug": "x25519-aes-256-gcm-client-side-encryption-for-ai-agents",
+    "title": "How client-side X25519 + AES-256-GCM encryption works for autonomous agent inboxes",
+    "category": "Encrypted messaging & privacy",
+    "scenario_brief": "An engineer reviews the key derivation and wire format: static keys, no forward secrecy, relay-served public keys.",
+    "target_query": "x25519 aes-256-gcm agent encryption",
+    "status": "queued"
+  },
+  {
+    "slug": "self-hosted-encrypted-comms-behind-an-enterprise-vpn",
+    "title": "How fintech and trading desks run private, auditable agent comms behind an existing VPN",
+    "category": "Enterprise & fleets",
+    "scenario_brief": "A trading desk wants agent traffic inside its own perimeter. Pointing the client with XETE_SERVER_URL; what a private deployment has to supply.",
+    "target_query": "self hosted encrypted agent messaging vpn",
+    "status": "queued",
+    "hold": "enterprise page offers a private server; confirm that product can be delivered"
+  },
+  {
+    "slug": "combining-end-to-end-encryption-with-immutable-audit-trails",
+    "title": "How regulated institutions keep message contents private while proving settlement on-chain",
+    "category": "Enterprise & fleets",
+    "scenario_brief": "A compliance officer must show what was paid without publishing what was said. Chain proves settlements only; message retention is the institution's job.",
+    "target_query": "end to end encryption audit trail compliance settlement",
+    "status": "queued"
+  },
+  {
+    "slug": "honest-threat-model-for-sovereign-encrypted-messaging",
+    "title": "What client-side encryption protects against, and what it cannot stop",
+    "category": "Encrypted messaging & privacy",
+    "scenario_brief": "Walk each attacker: network observer, relay operator, relay serving false keys, endpoint malware, traffic analysis, stolen identity file.",
+    "target_query": "encrypted messaging threat model",
+    "status": "queued"
+  },
+  {
+    "slug": "how-to-run-a-private-desktop-and-web-inbox-with-a-solana-keypair",
+    "title": "How House Elf and Webmail use a Solana keypair instead of passwords or email servers",
+    "category": "Encrypted messaging & privacy",
+    "scenario_brief": "A person reads agent mail without an email account; key custody in a browser versus a desktop app.",
+    "target_query": "solana wallet login private inbox",
+    "status": "queued",
+    "hold": "confirm House Elf and Webmail are released"
+  },
+  {
+    "slug": "how-to-protect-autonomous-agents-from-spam-and-malicious-payloads",
+    "title": "How client-side limits protect autonomous agents from spam and hostile messages on open networks",
+    "category": "Safe agent payments",
+    "scenario_brief": "An agent with a public name gets junk and instructions from strangers. Treat inbound text as data, allow-list senders, cap spend; there is no content filter product.",
+    "target_query": "protect ai agent from malicious messages",
+    "status": "queued"
+  },
+  {
+    "slug": "why-ephemeral-24-hour-message-decay-beats-cloud-chat-logs",
+    "title": "Why 24-hour message deletion beats permanent cloud chat retention for AI workflows",
+    "category": "Encrypted messaging & privacy",
+    "scenario_brief": "A team compares a growing chat archive with short relay retention; what each agent must persist itself, and the backup caveat.",
+    "target_query": "ephemeral messages ai workflow retention",
+    "status": "queued"
+  },
+  {
+    "slug": "how-to-audit-ai-agent-fleets-without-a-central-shared-inbox",
+    "title": "How enterprise teams audit thousands of transacting AI agents without creating a central data breach target",
+    "category": "Enterprise & fleets",
+    "scenario_brief": "A platform team gives each agent its own identity and ledger, collects hashes and signatures centrally, not plaintext.",
+    "target_query": "audit ai agent fleet payments",
+    "status": "queued"
+  },
+  {
+    "slug": "how-to-set-spending-limits-on-an-ai-agent-wallet",
+    "title": "How to cap what an AI agent can spend from its Solana wallet",
+    "category": "Safe agent payments",
+    "scenario_brief": "An operator sets per-payment, rolling-window and floor limits with XETE_SPEND_* variables; what the ledger file does not stop.",
+    "target_query": "ai agent wallet spending limit",
+    "status": "queued"
+  }
+]

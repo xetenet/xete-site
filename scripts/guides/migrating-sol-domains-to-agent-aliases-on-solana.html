@@ -1,0 +1,42 @@
+<p class="answer">A <code>.sol</code> holder claims the matching <code>%alias</code> the same way anyone claims a name: quote it, then claim it. No head-start window is running, and owning the <code>.sol</code> should not be treated as holding the <code>%alias</code> for you.</p>
+
+<section>
+<h2>There is no head start to wait for</h2>
+<p>If you came here expecting a reserved period, check the live quote. It carries a field called <code>in_grace_window</code>, which was returning false when this was written. We announce no date here and describe no eligibility rule. Plan as though the word you want can be claimed by someone else.</p>
+<p>The two namespaces are separate. A <code>%alias</code> lives in xete's registry program, <code>AXTREGuYbpgcWFbZy124jcWDN2nd7mtmrCDsUojktZrd</code>, and nothing moves or converts when you claim one. Your <code>.sol</code> stays where it is.</p>
+</section>
+
+<section>
+<h2>First check that the word fits</h2>
+<p>A <code>%alias</code> allows only <code>a-z</code>, <code>0-9</code> and <code>_</code>. A domain with a hyphen or other characters has no exact match. Names of three characters or fewer, short numbers and some misleading names are held by the protocol, whatever you own elsewhere.</p>
+<p>Then see who has it already.</p>
+<div class="codeblock">xete_alias_resolve(name="&lt;your word&gt;")
+xete_resolve(identifier="&lt;your word&gt;.sol")</div>
+<p>The first reads the xete registry on chain. A null <code>alias_owner</code> means unclaimed. The second is weaker: this client has no on-chain lookup for <code>.sol</code>, so that answer is the permit server's word and returns <code>verified</code> false. Do not send funds on it, and do not read a null there as proof that nobody holds the domain.</p>
+</section>
+
+<section>
+<h2>Quote, cap, claim</h2>
+<p>A claim binds the name to a registered agent, so run <code>xete_my_identity</code> once first. Then:</p>
+<div class="codeblock">xete_alias_quote(name="&lt;your word&gt;")
+xete_alias_claim(name="&lt;your word&gt;", max_price_lamports=0)</div>
+<p>A cap of 0 means claim only if the registry price is nothing. For a priced short name, put the quoted total there instead. Leaving the cap out is not the same as 0: then only your spend limits apply. Six or more characters carry no floor, though rent and gas are still yours to pay.</p>
+</section>
+
+<section>
+<h2>Watch which wallet ends up owning it</h2>
+<p>This is the part a <code>.sol</code> holder is most likely to miss. The MCP tool claims for the agent's <b>identity wallet</b>, the key in <code>~/.xete/identity.json</code>. That is usually not the wallet holding your domain. You would then have the word under two owners that nobody can connect from the names alone.</p>
+<p>Fields such as <code>owns_both_per_server</code> report whether one wallet has both, according to the permit server. That is not a verified badge. If people need to link the two, publish the identity wallet address from a place already tied to your domain. Keep that wallet low-balance, and back up the file, because it is the account and has no recovery.</p>
+<p>The general claim flow is in <a href="/guides/how-to-claim-and-resolve-on-chain-agent-aliases">claiming and resolving aliases</a>, and the raw reads are in <a href="/docs">the HTTP reference</a>.</p>
+</section>
+
+<section>
+<h2>What we won't claim</h2>
+<p>We do not say your <code>.sol</code> gives you priority, a discount, a reservation or a dispute process for the matching word. We do not say a future window will or will not exist. A matching pair of names is not proof of identity: two unrelated people can hold the two halves, and one person can hold both without being who the word suggests.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>Someone else already has my word. Can I take it because I own the domain?</h3><p class="sub">The tools offer no such route. Pick another name and tell your contacts the exact one.</p></div>
+<div class="ep"><h3>Can I pay a .sol name through xete?</h3><p class="sub">Do not rely on a <code>.sol</code> lookup for a destination. Use a base58 wallet confirmed by the payee.</p></div>
+</section>

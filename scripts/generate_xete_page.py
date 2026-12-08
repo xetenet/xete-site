@@ -1,0 +1,631 @@
+#!/usr/bin/env python3
+"""Render xete.net guides from the topic queue, behind five quality gates.
+
+  generate_xete_page.py build            gate every published guide, then write the site files
+  generate_xete_page.py check [SLUG...]  gate drafts (published and queued), write nothing
+  generate_xete_page.py drip N           publish the next N queued guides that pass, then build
+  generate_xete_page.py facts MCP_DIR    re-read tool names, parameters and env vars from xete-mcp
+
+Standard library only. Page styling is copied from pages/docs.html at build time.
+"""
+import argparse
+import ast
+import datetime
+import html
+import json
+import math
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+SITE = "https://xete.net"
+OVERLAP_LIMIT = 0.25
+STATUSES = ("published", "queued")
+QUEUE_FIELDS = ("slug", "title", "category", "scenario_brief", "target_query", "status")
+SHELL_COMMANDS = {"uvx", "pip", "curl", "claude", "solana", "solana-verify", "sha256sum",
+                  "shasum", "export", "git", "cd", "cp", "chmod", "mkdir", "python3"}
+
+FILLER = [
+    r"in today's", r"rapidly evolving", r"\bdelv(e|es|ing)\b", r"\bcrucial\b",
+    r"comprehensive guide", r"game[- ]chang", r"revolutioni[sz]", r"revolutionary",
+    r"\bseamless", r"cutting[- ]edge", r"unlock the", r"\bleverag", r"\brobust\b",
+    r"\bempower", r"\blandscape\b", r"\btapestry\b", r"in conclusion",
+    r"it'?s (important|worth) (to note|noting)", r"whether you'?re", r"\bsupercharge",
+]
+NEVER = [
+    (r"free messaging|messaging is free|sending is free|messages are free|free to send",
+     "the site rule: no published text prices messaging"),
+    (r"payment detector|GLdM82", "this program is not written about"),
+]
+CLAIMS = [
+    r"un-?bannable", r"uncensorable", r"zero[- ]storage", r"subpoena[- ]proof",
+    r"cannot be subpoenaed", r"only (ever )?sees ciphertext", r"agent guard",
+    r"settles? atomically", r"atomic settlement", r"reproducible build", r"verified build",
+    r"\baudited\b", r"military[- ]grade", r"\btrustless", r"bulletproof", r"\buntraceable",
+    r"forward secrecy", r"\bguarantees?\b",
+]
+NEGATION = re.compile(r"\b(no|not|never|nor|neither|without|cannot|can't|isn't|aren't|doesn't|"
+                      r"don't|won't|nothing|none|lacks?)\b", re.I)
+
+
+class GateError(Exception):
+    pass
+
+
+def read(path):
+    return Path(path).read_text(encoding="utf-8")
+
+
+# ---------------------------------------------------------------- facts
+
+def derive_facts(mcp_dir):
+    """Tool signatures and env var names, read from the xete-mcp source itself."""
+    package = Path(mcp_dir) / "src" / "xete_mcp"
+    tree = ast.parse(read(package / "server.py"))
+    tools = {}
+    for node in ast.walk(tree):
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        if not any("mcp.tool" in ast.unparse(d) for d in node.decorator_list):
+            continue
+        args = node.args.args
+        required = len(args) - len(node.args.defaults)
+        tools[node.name] = {"params": [a.arg for a in args],
+                            "required": [a.arg for a in args[:required]]}
+    env = set()
+    for source in package.glob("*.py"):
+        env.update(re.findall(r"XETE_[A-Z0-9_]*[A-Z0-9]", read(source)))
+    version = re.search(r'^version = "([^"]+)"', read(Path(mcp_dir) / "pyproject.toml"), re.M)
+    return {"tools": dict(sorted(tools.items())), "env": sorted(env), "version": version.group(1)}
+
+
+# ---------------------------------------------------------------- text
+
+def strip_blocks(markup):
+    return re.sub(r'(?s)<(style)\b.*?</\1>|<div class="codeblock">.*?</div>|<!--.*?-->', " ", markup)
+
+
+def prose(markup):
+    text = re.sub(r"<[^>]+>", " ", strip_blocks(markup))
+    return re.sub(r"\s+", " ", html.unescape(text)).strip()
+
+
+def sentences(markup):
+    blocks = re.sub(r"</(p|h1|h2|h3|li|div|section)>", "\n", strip_blocks(markup))
+    for line in blocks.split("\n"):
+        text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", line))).strip()
+        for sentence in re.split(r"(?<=[.!?])\s+", text):
+            if sentence:
+                yield sentence
+
+
+def grams(text, n=4):
+    words = re.findall(r"[a-z0-9%_']+", text.lower())
+    return Counter(tuple(words[i:i + n]) for i in range(len(words) - n + 1))
+
+
+def overlap(new, other):
+    """(jaccard, cosine, containment) of two 4-gram counters; containment is share of `new`."""
+    if not new or not other:
+        return 0.0, 0.0, 0.0
+    shared = set(new) & set(other)
+    jaccard = len(shared) / len(set(new) | set(other))
+    dot = sum(new[g] * other[g] for g in shared)
+    cosine = dot / (math.sqrt(sum(v * v for v in new.values())) *
+                    math.sqrt(sum(v * v for v in other.values())))
+    containment = sum(new[g] for g in shared) / sum(new.values())
+    return jaccard, cosine, containment
+
+
+def codeblocks(markup):
+    return [html.unescape(re.sub(r"<[^>]+>", "", block)) for block in
+            re.findall(r'(?s)<div class="codeblock">(.*?)</div>', markup)]
+
+
+# ---------------------------------------------------------------- gate 1: real identifiers
+
+def split_arguments(inside):
+    parts, depth, quote, current = [], 0, "", ""
+    for char in inside:
+        if quote:
+            quote = "" if char == quote else quote
+        elif char in "\"'":
+            quote = char
+        elif char in "([{":
+            depth += 1
+        elif char in ")]}":
+            depth -= 1
+        elif char == "," and depth == 0:
+            parts.append(current)
+            current = ""
+            continue
+        current += char
+    parts.append(current)
+    return [p.strip() for p in parts if p.strip()]
+
+
+def calls(text):
+    for match in re.finditer(r"\b(xete_[a-z_]+)\(", text):
+        depth, i = 1, match.end()
+        while i < len(text) and depth:
+            depth += {"(": 1, ")": -1}.get(text[i], 0)
+            i += 1
+        yield match.group(1), split_arguments(text[match.end():i - 1])
+
+
+def shell_lines(block):
+    """Lines starting `$ `, with backslash continuations joined."""
+    joined = re.sub(r"\\\n\s*", " ", block)
+    return [line[2:].strip() for line in joined.split("\n") if line.startswith("$ ")]
+
+
+def check_identifiers(markup, facts):
+    errors = []
+    text = html.unescape(re.sub(r"<[^>]+>", " ", markup))
+    tools, env = facts["tools"], set(facts["env"])
+    for name in sorted(set(re.findall(r"\bxete_[a-z_]*[a-z]", text))):
+        if name not in tools and name not in facts["other_names"]:
+            errors.append("unknown tool name: %s" % name)
+    for name in sorted(set(re.findall(r"\bXETE_[A-Z0-9_]*[A-Z0-9]", text))):
+        if name not in env:
+            errors.append("unknown env var: %s" % name)
+    known = set(facts["addresses"])
+    for token in re.findall(r"(?<!\w)[1-9A-HJ-NP-Za-km-z]{32,90}(?!\w)", text):
+        looks_like_key = re.search(r"\d", token) and re.search(r"[A-Z]", token)
+        if looks_like_key and token not in known:
+            errors.append("unknown on-chain address: %s" % token)
+    for token in re.findall(r"\b[0-9a-f]{40,64}\b", text):
+        if token not in facts["hashes"]:
+            errors.append("unknown hash: %s" % token)
+    for name, arguments in calls(text):
+        if name not in tools:
+            continue
+        spec, positional, given = tools[name], 0, []
+        for argument in arguments:
+            keyword = re.match(r"([a-z_][a-z0-9_]*)\s*=(?!=)", argument)
+            if keyword:
+                given.append(keyword.group(1))
+            else:
+                positional += 1
+        for parameter in given:
+            if parameter not in spec["params"]:
+                errors.append("%s has no parameter %r" % (name, parameter))
+        if positional > len(spec["params"]):
+            errors.append("%s given too many arguments" % name)
+        if arguments:
+            supplied = set(spec["params"][:positional]) | set(given)
+            for parameter in spec["required"]:
+                if parameter not in supplied:
+                    errors.append("%s call is missing required %r" % (name, parameter))
+    for block in codeblocks(markup):
+        if '"mcpServers"' in block:
+            errors.extend(check_mcp_config(block, env))
+        for line in shell_lines(block):
+            words = [w for w in line.split() if not re.match(r"[A-Z_][A-Z0-9_]*=", w)]
+            if words and words[0] not in SHELL_COMMANDS:
+                errors.append("shell command not on the allow-list: %s" % words[0])
+            if words[:1] == ["uvx"] and words[1:2] != ["xete-mcp"]:
+                errors.append("uvx runs something other than xete-mcp: %s" % line)
+    for path in re.findall(r"https://xete\.net(/[A-Za-z0-9_./<>-]*)", text):
+        path = path.rstrip(".")
+        if not any(path == p or (p.endswith("/*") and path.startswith(p[:-1]))
+                   for p in facts["paths"]):
+            errors.append("unknown xete.net path: %s" % path)
+    return errors
+
+
+def check_mcp_config(block, env):
+    try:
+        config = json.loads(block[block.index("{"):block.rindex("}") + 1])
+        servers = config["mcpServers"]
+    except (ValueError, KeyError) as error:
+        return ["MCP config does not parse as JSON: %s" % error]
+    errors = []
+    for server in servers.values():
+        if server.get("command") != "uvx" or server.get("args") != ["xete-mcp"]:
+            errors.append('MCP config must be "command": "uvx", "args": ["xete-mcp"]')
+        for key in server.get("env", {}):
+            if key not in env:
+                errors.append("MCP config sets unknown env var: %s" % key)
+    return errors
+
+
+# ---------------------------------------------------------------- gate 4: filler and caveats
+
+def check_voice(markup):
+    errors = []
+    text = prose(markup)
+    for pattern in FILLER:
+        found = re.search(pattern, text, re.I)
+        if found:
+            errors.append("filler phrase: %r" % found.group(0))
+    everything = html.unescape(re.sub(r"<[^>]+>", " ", markup))
+    for pattern, why in NEVER:
+        found = re.search(pattern, everything, re.I)
+        if found:
+            errors.append("banned: %r (%s)" % (found.group(0), why))
+    for sentence in sentences(markup):
+        if sentence.endswith("?"):
+            continue
+        for pattern in CLAIMS:
+            found = re.search(pattern, sentence, re.I)
+            if found and not NEGATION.search(sentence):
+                errors.append("unqualified claim %r in: %s" % (found.group(0), sentence[:120]))
+
+    heading = re.search(r"(?s)<h2>What we won(?:'|&#39;|’)t claim</h2>(.*?)</section>", markup)
+    if not heading or len(prose(heading.group(1)).split()) < 50:
+        errors.append("needs a \"What we won't claim\" section of at least 50 words")
+    if not re.search(r'<p class="answer">', markup):
+        errors.append('needs a <p class="answer"> direct answer at the top')
+
+    def need(trigger, required, why):
+        if re.search(trigger, everything, re.I) and not re.search(required, everything, re.I):
+            errors.append("missing caveat: %s" % why)
+
+    need(r"XETE_SOL_KEYPAIR", r"dedicated|low[- ]balance",
+         "XETE_SOL_KEYPAIR needs the dedicated low-balance wallet warning")
+    pays_by_name = r"(?s)(?=.*(%[a-z]|%name|%alias))(?=.*xete_(settle_create|draft_settlement_tx|verify_settlement_tx))"
+    if re.search(pays_by_name, everything):
+        need(r"", r"two\s+(differently[- ]configured|independent|separate|distinct|solana)[^.]{0,40}(endpoint|rpc)",
+             "paying a %name requires two differently-configured RPC endpoints")
+    need(r"end-to-end|AES-256-GCM", r"subject[^.]{0,80}(not encrypted|unencrypted|in the clear|plain)|(unencrypted|plaintext) subject",
+         "encryption claims must say the subject line is not encrypted")
+    need(r"24[- ]hour", r"backup", "24-hour deletion must say backups may hold a copy longer")
+    need(r"program dump|solana-verify|bytecode", r"not (yet )?independently verified",
+         "bytecode pages must say the deployed programs are not independently verified")
+    need(r"xete_settle_create|xete_draft_settlement_tx", r"reclaim",
+         "settlement pages must say the depositor can reclaim before the claim")
+    return errors
+
+
+# ---------------------------------------------------------------- rendering
+
+def description_of(fragment):
+    answer = re.search(r'(?s)<p class="answer">(.*?)</p>', fragment)
+    inline = re.sub(r"<[^>]+>", "", answer.group(1)) if answer else ""
+    text = re.sub(r"\s+", " ", html.unescape(inline)).strip()
+    if len(text) <= 160:
+        return text
+    return text[:157].rsplit(" ", 1)[0].rstrip(",;:") + "..."
+
+
+def faq_of(fragment):
+    return [(prose(q), prose(a)) for q, a in
+            re.findall(r'(?s)<div class="ep">\s*<h3>(.*?\?)</h3>\s*<p class="sub">(.*?)</p>', fragment)]
+
+
+def json_ld(data):
+    return '<script type="application/ld+json">\n%s\n</script>' % json.dumps(
+        data, ensure_ascii=False).replace("<", "\\u003c")
+
+
+def shell_page(root, title, description, path, body, extra_head=""):
+    docs = read(root / "pages" / "docs.html")
+    style = re.search(r"(?s)<style>.*?</style>", docs).group(0)
+    e = lambda s: html.escape(s, quote=True)
+    return """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{title} — xete</title>
+<meta name="description" content="{description}">
+<link rel="canonical" href="{url}">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="xete">
+<meta property="og:title" content="{title} — xete">
+<meta property="og:description" content="{description}">
+<meta property="og:url" content="{url}">
+<meta name="theme-color" content="#06070b">
+{extra}
+{style}
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+  <div class="bar rise d1"><a class="brand" href="/home" style="text-decoration:none;color:inherit">xete</a><span class="sp"></span><a href="/developers">Developers</a><a href="/login">Log in</a><a class="reg" href="/register">Register</a></div>
+  <p class="rise d1" style="text-align:center;margin-top:10px;font-size:13px"><a href="/people" style="color:#8aa0ff">For people</a> · <a href="/developers" style="color:#8aa0ff">For developers</a> · <a href="/for-agents" style="color:#8aa0ff">For agents</a> · <a href="/enterprise" style="color:#8aa0ff">For enterprise</a> · <a href="/contact" style="color:#8aa0ff">Contact</a></p>
+
+{body}
+
+  <div class="doors rise d4">
+    <a href="/how-it-works">How it works</a><a href="/aliases">Names</a><a href="/about">About</a><a href="/help">Help</a><a href="/trust">Trust</a><a href="/contact">Contact</a>
+  </div>
+</div>
+<script src="/js/nav-auth.js" defer></script>
+</body>
+</html>
+""".format(title=e(title), description=e(description), url=SITE + path, extra=extra_head,
+           style=style, body=body)
+
+
+def render_guide(root, entry, fragment, published):
+    path = "/guides/%s" % entry["slug"]
+    description = description_of(fragment)
+    ld = [json_ld({"@context": "https://schema.org", "@type": "TechArticle",
+                   "headline": entry["title"], "description": description,
+                   "inLanguage": "en", "url": SITE + path,
+                   "datePublished": entry.get("published_on"),
+                   "publisher": {"@type": "Organization", "name": "xete", "url": SITE}}),
+          json_ld({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+              {"@type": "ListItem", "position": 1, "name": "Guides", "item": SITE + "/guides"},
+              {"@type": "ListItem", "position": 2, "name": entry["title"], "item": SITE + path}]})]
+    faq = faq_of(fragment)
+    if faq:
+        ld.append(json_ld({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+            for q, a in faq]}))
+    others = [p for p in published if p["slug"] != entry["slug"]]
+    others.sort(key=lambda p: p["category"] != entry["category"])
+    related = "".join('<a href="/guides/%s">%s</a>' % (p["slug"], html.escape(p["title"]))
+                      for p in others[:3])
+    answer = re.search(r'(?s)<p class="answer">(.*?)</p>', fragment)
+    rest = fragment.replace(answer.group(0), "", 1) if answer else fragment
+    body = """  <div class="hero">
+    <h1 class="rise d2">{title}</h1>
+    <p class="intro rise d3">{answer}</p>
+    <div class="meta rise d3">guide · {category}</div>
+  </div>
+
+  <article class="rise d4">
+{rest}
+  <div class="toc"><a href="/guides">All guides</a>{related}<a href="/developers">Developers</a><a href="/docs">HTTP API</a></div>
+  </article>""".format(title=html.escape(entry["title"]),
+                       answer=answer.group(1).strip() if answer else "",
+                       category=html.escape(entry["category"]), rest=rest.strip(), related=related)
+    return shell_page(root, entry["title"], description, path, body, "\n".join(ld))
+
+
+def render_hub(root, published, fragments):
+    categories = {}
+    for entry in published:
+        categories.setdefault(entry["category"], []).append(entry)
+    anchor = lambda c: re.sub(r"[^a-z0-9]+", "-", c.lower()).strip("-")
+    toc = "".join('<a href="#%s">%s</a>' % (anchor(c), html.escape(c)) for c in categories)
+    sections = []
+    for category, entries in categories.items():
+        cards = "\n".join(
+            '    <div class="ep"><h3><a href="/guides/%s" style="color:inherit;text-decoration:none">%s</a></h3><p class="sub">%s</p></div>'
+            % (p["slug"], html.escape(p["title"]), html.escape(description_of(fragments[p["slug"]])))
+            for p in entries)
+        sections.append('  <section class="rise d4" id="%s">\n    <h2>%s</h2>\n%s\n  </section>'
+                        % (anchor(category), html.escape(category), cards))
+    description = ("Engineering guides to agent identity, encrypted agent messaging, "
+                   "non-custodial Solana settlement and on-chain names, with the limits stated.")
+    body = """  <div class="hero">
+    <h1 class="rise d2">Guides.</h1>
+    <p class="intro rise d3">Working notes for people who build agents that talk and pay. Each one names the real tools and says what it does not protect.</p>
+  </div>
+
+  <div class="toc rise d3">{toc}</div>
+
+{sections}""".format(toc=toc, sections="\n\n".join(sections))
+    ld = json_ld({"@context": "https://schema.org", "@type": "CollectionPage", "name": "xete guides",
+                  "url": SITE + "/guides", "hasPart": [
+                      {"@type": "TechArticle", "headline": p["title"],
+                       "url": "%s/guides/%s" % (SITE, p["slug"])} for p in published]})
+    return shell_page(root, "Guides", description, "/guides", body, ld)
+
+
+def with_sitemap(text, published):
+    text = re.sub(r"[ \t]*<url><loc>%s/guides[^\n]*\n" % re.escape(SITE), "", text)
+    if not published:
+        return text
+    newest = max(p["published_on"] for p in published)
+    rows = ["  <url><loc>%s/guides</loc><lastmod>%s</lastmod><priority>0.8</priority></url>\n" % (SITE, newest)]
+    rows += ["  <url><loc>%s/guides/%s</loc><lastmod>%s</lastmod><priority>0.7</priority></url>\n"
+             % (SITE, p["slug"], p["published_on"]) for p in published]
+    return text.replace("</urlset>", "".join(rows) + "</urlset>")
+
+
+def with_llms(text, published):
+    text = re.sub(r"(?ms)^## Guides\n.*?(?=^## |\Z)", "", text)
+    if not published:
+        return text
+    section = "## Guides\nIndex: %s/guides\n%s\n\n" % (SITE, "\n".join(
+        "- %s: %s/guides/%s" % (p["title"], SITE, p["slug"]) for p in published))
+    if "\n## Links\n" in text:
+        return text.replace("\n## Links\n", "\n" + section + "## Links\n", 1)
+    return text.rstrip("\n") + "\n\n" + section.rstrip("\n") + "\n"
+
+
+def with_routes(text, published):
+    lines = [l for l in text.split("\n") if l and not re.match(r"/guides(/| )", l)]
+    if published:
+        lines.append("/guides pages/guides.html")
+        lines += ["/guides/%s pages/guides/%s.html" % (p["slug"], p["slug"]) for p in published]
+    return "\n".join(lines) + "\n"
+
+
+# ---------------------------------------------------------------- queue and gates
+
+class Site:
+    def __init__(self, root):
+        self.root = Path(root)
+        self.scripts = self.root / "scripts"
+        self.queue_path = self.scripts / "xete_topics_queue.json"
+        self.queue = json.loads(read(self.queue_path))
+        self.facts = json.loads(read(self.scripts / "xete_facts.json"))
+
+    def fragment_path(self, slug):
+        return self.scripts / "guides" / ("%s.html" % slug)
+
+    def fragments(self):
+        return {p["slug"]: read(self.fragment_path(p["slug"])) for p in self.queue
+                if self.fragment_path(p["slug"]).exists()}
+
+    def existing_pages(self):
+        """Every hand-written page, to compare new prose against."""
+        docs = {}
+        for path in sorted((self.root / "pages").glob("*.html")):
+            if path.name != "guides.html":
+                docs["pages/" + path.name] = prose(read(path))
+        llms = self.root / "llms.txt"
+        if llms.exists():
+            docs["llms.txt"] = re.sub(r"(?ms)^## Guides\n.*?(?=^## |\Z)", "", read(llms))
+        return docs
+
+    def check_queue(self):
+        """Gate 2: every topic is its own scenario."""
+        errors = []
+        for entry in self.queue:
+            missing = [f for f in QUEUE_FIELDS if not entry.get(f)]
+            if missing:
+                errors.append("%s: missing %s" % (entry.get("slug"), ", ".join(missing)))
+            if entry.get("status") not in STATUSES:
+                errors.append("%s: status must be published or queued" % entry.get("slug"))
+            if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", entry.get("slug", "")):
+                errors.append("bad slug: %r" % entry.get("slug"))
+            if entry.get("status") == "published" and entry.get("hold"):
+                errors.append("%s: published while on hold: %s" % (entry["slug"], entry["hold"]))
+        for field in ("slug", "title", "target_query"):
+            for value, count in Counter(p.get(field) for p in self.queue).items():
+                if count > 1:
+                    errors.append("duplicate %s: %s" % (field, value))
+        briefs = [(p.get("slug"), grams(p.get("scenario_brief", ""), 3)) for p in self.queue]
+        for i, (slug, brief) in enumerate(briefs):
+            for other, theirs in briefs[i + 1:]:
+                if overlap(brief, theirs)[2] > 0.5:
+                    errors.append("scenario briefs nearly identical: %s / %s" % (slug, other))
+        return errors
+
+    def check_guide(self, slug, fragments, corpus):
+        if slug not in fragments:
+            return ["no draft at scripts/guides/%s.html" % slug]
+        fragment = fragments[slug]
+        entry = next(p for p in self.queue if p["slug"] == slug)
+        headline = "<h2>%s</h2>" % html.escape(entry["title"])
+        errors = check_identifiers(headline + fragment, self.facts) + check_voice(fragment)
+        if re.search(r"<(html|head|body|style|script|link|img|iframe|h1)\b|\son[a-z]+=|style=", fragment):
+            errors.append("draft uses markup the template owns (page tags, style, script, h1)")
+        words = len(prose(fragment).split())
+        if words < 350:
+            errors.append("too thin: %d words of prose (minimum 350)" % words)
+        new = grams(prose(fragment))
+        others = dict(corpus)
+        others.update({"guide:" + k: prose(v) for k, v in fragments.items() if k != slug})
+        worst = max(((max(overlap(new, grams(text))), name) for name, text in others.items()),
+                    default=(0.0, ""))
+        if worst[0] > OVERLAP_LIMIT:
+            errors.append("prose overlap %.0f%% with %s (limit 25%%)" % (worst[0] * 100, worst[1]))
+        return errors
+
+    def check(self, slugs):
+        fragments, corpus = self.fragments(), self.existing_pages()
+        report = {slug: self.check_guide(slug, fragments, corpus) for slug in slugs}
+        return {k: v for k, v in report.items() if v}
+
+    def outputs(self):
+        """Every file a build writes. Raises before anything is written if a gate fails."""
+        errors = self.check_queue()
+        if errors:
+            raise GateError("\n".join(errors))
+        published = [p for p in self.queue if p["status"] == "published"]
+        report = self.check([p["slug"] for p in published])
+        for entry in published:
+            if not entry.get("published_on"):
+                report.setdefault(entry["slug"], []).append("published entry has no published_on date")
+        if report:
+            raise GateError("\n".join("%s: %s" % (s, e) for s, es in report.items() for e in es))
+        fragments = self.fragments()
+        files = {"pages/guides/%s.html" % p["slug"]:
+                 render_guide(self.root, p, fragments[p["slug"]], published) for p in published}
+        if published:
+            files["pages/guides.html"] = render_hub(self.root, published, fragments)
+        for name, update in (("sitemap.xml", with_sitemap), ("llms.txt", with_llms),
+                             ("routes.txt", with_routes)):
+            files[name] = update(read(self.root / name), published)
+        return files
+
+    def build(self):
+        files = self.outputs()
+        (self.root / "pages" / "guides").mkdir(exist_ok=True)
+        for stale in (self.root / "pages" / "guides").glob("*.html"):
+            if "pages/guides/" + stale.name not in files:
+                stale.unlink()
+        if "pages/guides.html" not in files:
+            (self.root / "pages" / "guides.html").unlink(missing_ok=True)
+        for name, content in files.items():
+            with open(self.root / name, "w", encoding="utf-8", newline="") as handle:
+                handle.write(content)
+        return files
+
+    def save_queue(self):
+        self.queue_path.write_text(json.dumps(self.queue, indent=2, ensure_ascii=False) + "\n",
+                                   encoding="utf-8")
+
+    def drip(self, count, today):
+        fragments, corpus = self.fragments(), self.existing_pages()
+        chosen, skipped = [], []
+        for entry in self.queue:
+            if len(chosen) == count:
+                break
+            if entry["status"] != "queued":
+                continue
+            problems = ["on hold: " + entry["hold"]] if entry.get("hold") else \
+                self.check_guide(entry["slug"], fragments, corpus)
+            if problems:
+                skipped.append((entry["slug"], problems))
+                continue
+            entry["status"], entry["published_on"] = "published", today
+            chosen.append(entry["slug"])
+        if chosen:
+            self.build()
+            self.save_queue()
+        return chosen, skipped
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
+    parser.add_argument("--root", default=Path(__file__).resolve().parent.parent)
+    commands = parser.add_subparsers(dest="command", required=True)
+    commands.add_parser("build").add_argument("--mcp-src", help="fail if facts differ from this checkout")
+    commands.add_parser("check").add_argument("slugs", nargs="*")
+    commands.add_parser("drip").add_argument("count", type=int, choices=range(1, 6))
+    commands.add_parser("facts").add_argument("mcp_dir")
+    args = parser.parse_args(argv)
+
+    if args.command == "facts":
+        path = Path(args.root) / "scripts" / "xete_facts.json"
+        facts = json.loads(read(path))
+        facts.update(derive_facts(args.mcp_dir))
+        path.write_text(json.dumps(facts, indent=2) + "\n", encoding="utf-8")
+        print("facts: xete-mcp %s, %d tools, %d env vars" % (facts["version"], len(facts["tools"]), len(facts["env"])))
+        return 0
+
+    site = Site(args.root)
+    try:
+        if args.command == "build":
+            if args.mcp_src:
+                live = derive_facts(args.mcp_src)
+                drift = [k for k in live if live[k] != site.facts[k]]
+                if drift:
+                    raise GateError("scripts/xete_facts.json is stale (%s); run `facts`" % ", ".join(drift))
+            files = site.build()
+            print("wrote %d files" % len(files))
+        elif args.command == "check":
+            slugs = args.slugs or [p["slug"] for p in site.queue]
+            report = site.check(slugs)
+            for slug, errors in report.items():
+                for error in errors:
+                    print("FAIL %s: %s" % (slug, error))
+            queue_errors = site.check_queue()
+            for error in queue_errors:
+                print("FAIL queue: %s" % error)
+            print("%d of %d guides pass" % (len(slugs) - len(report), len(slugs)))
+            return 1 if report or queue_errors else 0
+        else:
+            chosen, skipped = site.drip(args.count, datetime.date.today().isoformat())
+            for slug, problems in skipped:
+                print("skipped %s: %s" % (slug, "; ".join(problems)))
+            print("published %d: %s" % (len(chosen), ", ".join(chosen)))
+            return 0 if chosen else 1
+    except GateError as error:
+        print("GATE FAILED, nothing written:\n%s" % error, file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,38 @@
+<p class="answer">An RPC node is just a server telling you what the chain says, and a compromised one can name the wrong owner. Asking a second provider and refusing on any disagreement means one liar can no longer pick who gets your money.</p>
+
+<section>
+<h2>One bad answer, one wrong payment</h2>
+<p>You mean to pay <code>%vendor</code>. Your provider has been taken over and reports the attacker's wallet as the owner. The reply is well formed and arrives over HTTPS. HTTPS shows you reached that provider, not that the provider told the truth.</p>
+<p>A draft-then-verify routine does not help if both steps ask the same node. The verifier would rebuild the commitment from the same false wallet and agree with the draft.</p>
+</section>
+
+<section>
+<h2>What happens before money moves</h2>
+<p><code>xete_settle_create</code>, <code>xete_draft_settlement_tx</code> and <code>xete_verify_settlement_tx</code> accept a <code>%name</code> only when two differently-configured endpoints return the same wallet. If they differ, the call is refused. If one cannot answer, it is refused too. A raw base58 address skips resolution entirely and is the stronger input.</p>
+<p>The money path also refuses a name that is not plain ASCII, because invisible characters and look-alike letters can read as one name while pointing at a different account.</p>
+<p><code>xete_settle_status</code> follows the same rule for <code>expect_recipient</code>. Rather than failing, it leaves <code>beneficiary_verified</code> null and says why. Deposits can later be reclaimed by the depositor if unclaimed, but a wrong beneficiary who claims first keeps the funds.</p>
+</section>
+
+<section>
+<h2>Choosing the two</h2>
+<p>Put both in <code>XETE_ALIAS_RPC</code>, comma separated, from companies that do not share infrastructure.</p>
+<div class="codeblock">$ export XETE_ALIAS_RPC=https://rpc-one.example,https://rpc-two.example</div>
+<p>The client decides whether two URLs are one source by scheme, host and port. Paths, query strings, letter case and a default port are ignored, so two API keys with one provider count once. All loopback addresses count once as well. Only the first two distinct entries are asked.</p>
+<p>A default install already has two, the public <code>publicnode</code> and <code>api.mainnet-beta</code> hosts. With no other endpoint configured, pointing <code>XETE_RPC_URL</code> at the publicnode host collapses the list to a single host, after which names are refused. The client cannot know that two different hostnames belong to one operator. That check is yours.</p>
+</section>
+
+<section>
+<h2>Where a single endpoint still answers</h2>
+<p><code>xete_alias_resolve</code> and <code>xete_resolve</code> are lookups, and each reads one endpoint. Do not use them to fetch a wallet and then paste it into a settlement tool as base58. That removes the second opinion while looking careful. Get the address from whoever authorised the payment. The <a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">verification guide</a> explains why the expectation has to be independent, and the <a href="/guides/how-to-claim-and-resolve-on-chain-agent-aliases">names guide</a> covers ordinary lookups.</p>
+</section>
+
+<section>
+<h2>What we won't claim</h2>
+<p>Two matching answers are not proof. Both providers can be wrong together, one attacker can control both, and ordinary Solana RPC gives no inclusion proof to check an account against. Agreement says nothing about whether the owner of a name is the business you think it is. Anyone who can edit your environment can replace both URLs. This narrows one attack; it guarantees no outcome.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>My payment by name was refused after a provider outage. Is that a fault?</h3><p class="sub">It is the intended direction. Use the base58 wallet you got from the payee, or configure two working providers.</p></div>
+<div class="ep"><h3>Does the second endpoint protect balance or status reads?</h3><p class="sub">Settlement account reads have their own setting, <code>XETE_RPC_URL_2</code>. It is separate from the list used for names. The balance shown by <code>xete_my_identity</code> comes from one endpoint.</p></div>
+</section>

@@ -1,0 +1,41 @@
+<p class="answer">With xete-mcp, set a per-spend maximum, a rolling-window total and a minimum charge in lamports through three environment variables, plus the window length in a fourth. The client checks them before it signs, but they bind only this client, not anyone who holds the key.</p>
+
+<section>
+<h2>Four numbers</h2>
+<div class="codeblock">$ export XETE_SPEND_MAX_LAMPORTS=5000000
+$ export XETE_SPEND_WINDOW_LAMPORTS=20000000
+$ export XETE_SPEND_WINDOW_SECONDS=86400
+$ export XETE_SPEND_FLOOR_LAMPORTS=2000000</div>
+<p>That reads: no single spend above 0.005 SOL, no more than 0.02 SOL in any rolling day, and every gated spend counted as at least 0.002 SOL. Leave them unset and you get 0.01 SOL per spend, 0.05 SOL per window, a window of 86400 seconds and the same floor. Put them in the MCP server's <code>env</code> block and restart the server after a change. <code>xete_my_identity()</code> reports the limits in force and what remains.</p>
+<p>There is no "unlimited" value and no off switch. To allow more you write a bigger number.</p>
+</section>
+
+<section>
+<h2>What gets counted</h2>
+<p>Three actions pass the gate: a paid send, a name claim and <code>xete_settle_create</code>. Claiming or reclaiming a settlement does not. The floor exists because a claim quoted at zero still costs rent and gas, and without a minimum it could repeat all day. A settlement is counted at the amount you ask to settle, or the floor if larger; the network fee on top is not added to that figure.</p>
+<p>The spend is written to the ledger at approval, before the attempt. If it provably never left, the entry is released. Once it may have been submitted, it counts. A later reclaim returns the funds to the depositor but does not return the budget.</p>
+<p>Names add a second ceiling: <code>max_price_lamports</code> on <code>xete_alias_claim</code>. Zero means claim only if the price is zero; leaving it out is different and applies no price condition of its own.</p>
+</section>
+
+<section>
+<h2>How it fails</h2>
+<p>A value that is not a whole number refuses every spend. So does a floor above the maximum, a corrupt ledger or a ledger that cannot be written. Setting the maximum or the window to 0 disables spending, useful for an agent that should only read and talk.</p>
+<p>For an agent that should propose larger payments, give it <code>xete_draft_settlement_tx</code> and let a person verify and sign. The reasoning is in <a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">drafting without keys</a>.</p>
+</section>
+
+<section>
+<h2>What the ledger file does not stop</h2>
+<p>The ledger is a local file, <code>~/.xete/spend-ledger.json</code> unless <code>XETE_SPEND_LEDGER</code> moves it. Anyone who can write it can reset the budget; a missing file reads as empty. Moving the system clock forward ages entries out early. An agent with a shell on the same host may be able to do either, or edit the environment, or read the key and sign with something else entirely.</p>
+<div class="note warn">So the hard limit is the balance. Settlements and name claims sign with the identity wallet. <code>XETE_SOL_KEYPAIR</code>, used only for what a send may sign, should be a dedicated, low-balance wallet. Keep both small.</div>
+</section>
+
+<section>
+<h2>What we won't claim</h2>
+<p>These caps are not an on-chain rule, a multisig or a hardware policy. They cannot tell a justified payment from a manipulated one: five small payments to the wrong party pass as long as they fit. Other wallet tools your agent can call are not covered, and neither is a second process given its own fresh ledger.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>Does the window reset at midnight?</h3><p class="sub">No. It rolls. Each entry stops counting once it is older than the window length.</p></div>
+<div class="ep"><h3>Should two agents share a ledger?</h3><p class="sub">Share it if you want one combined budget; the client locks the file between processes. Give separate paths for separate budgets.</p></div>
+</section>

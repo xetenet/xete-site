@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to let an AI agent draft Solana payments without giving it a private key — xete</title>
+<meta name="description" content="Give the agent only the public address of the paying wallet and have it call xete_draft_settlement_tx, which returns an unsigned transaction. A person who...">
+<link rel="canonical" href="https://xete.net/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="xete">
+<meta property="og:title" content="How to let an AI agent draft Solana payments without giving it a private key — xete">
+<meta property="og:description" content="Give the agent only the public address of the paying wallet and have it call xete_draft_settlement_tx, which returns an unsigned transaction. A person who...">
+<meta property="og:url" content="https://xete.net/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">
+<meta name="theme-color" content="#06070b">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to let an AI agent draft Solana payments without giving it a private key", "description": "Give the agent only the public address of the paying wallet and have it call xete_draft_settlement_tx, which returns an unsigned transaction. A person who...", "inLanguage": "en", "url": "https://xete.net/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys", "datePublished": "2026-12-08", "publisher": {"@type": "Organization", "name": "xete", "url": "https://xete.net"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://xete.net/guides"}, {"@type": "ListItem", "position": 2, "name": "How to let an AI agent draft Solana payments without giving it a private key", "item": "https://xete.net/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys"}]}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can the agent change the amount after approval?", "acceptedAnswer": {"@type": "Answer", "text": "Not within a signed transaction, since the signature covers the bytes. It can produce a new draft, which needs a new check and a new signature."}}, {"@type": "Question", "name": "Do the spend limits cap the drafted amount?", "acceptedAnswer": {"@type": "Answer", "text": "No. They apply to what the server signs itself. The size of a drafted payment is controlled by the person who signs it."}}]}
+</script>
+<style>
+  :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399;
+    --teal:#2dd4bf; --violet:#c084fc; --green:#34d399; --amber:#fbbf24; --steel:#7c9cff;
+    --mono:ui-monospace,Menlo,Consolas,monospace; --code:#0d1017; }
+  *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body{ color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased; min-height:100vh;
+    background:
+      radial-gradient(circle at 82% 6%, rgba(124,156,255,.12), transparent 46%),
+      radial-gradient(circle at 12% 96%, rgba(52,211,153,.08), transparent 46%),
+      radial-gradient(rgba(255,255,255,.04) 1px, transparent 1px) 0 0 / 26px 26px, var(--bg); }
+  .stars{ position:fixed; inset:-6%; z-index:0; pointer-events:none; opacity:.55; animation:drift 120s linear infinite;
+    background:
+      radial-gradient(1px 1px at 20% 30%, #fff7 99%, transparent), radial-gradient(1px 1px at 70% 60%, #cdd6ff8c 99%, transparent),
+      radial-gradient(1px 1px at 42% 80%, #fff6 99%, transparent), radial-gradient(1px 1px at 86% 22%, #ffe9b48c 99%, transparent),
+      radial-gradient(1px 1px at 55% 14%, #fff5 99%, transparent), radial-gradient(1px 1px at 33% 52%, #fff5 99%, transparent); background-repeat:repeat; }
+  @keyframes drift{ to{ transform:translateY(-26px); } }
+
+  .wrap{ position:relative; z-index:1; max-width:720px; margin:0 auto; padding:0 22px 64px; }
+  .bar{ display:flex; align-items:center; gap:10px; padding:max(14px,env(safe-area-inset-top)) 0 6px; }
+  .brand{ font-weight:700; letter-spacing:3px; font-size:15px; } .sp{ flex:1; }
+  .bar a{ font-size:12.5px; text-decoration:none; color:#cbd2e0; padding:6px 11px; border:1px solid var(--line); border-radius:8px; }
+  .bar a:hover{ border-color:#8aa0ff; color:#fff; }
+  .bar a.reg{ background:var(--cta); color:#04210f; font-weight:700; border-color:transparent; }
+
+  .rise{ opacity:0; transform:translateY(16px); animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes rise{ to{ opacity:1; transform:none; } }
+  .d1{ animation-delay:.05s } .d2{ animation-delay:.18s } .d3{ animation-delay:.32s } .d4{ animation-delay:.46s }
+
+  .hero{ text-align:center; padding:30px 0 8px; }
+  h1{ font-size:31px; line-height:1.15; letter-spacing:-.4px; margin-bottom:14px; }
+  .intro{ font-size:16.5px; color:#c7cdda; }
+  .meta{ display:inline-block; margin-top:16px; font-size:12.5px; color:var(--green); border:1px solid rgba(52,211,153,.3); background:rgba(52,211,153,.07); padding:6px 13px; border-radius:20px; font-family:var(--mono); }
+
+  code{ font-family:var(--mono); color:var(--green); background:var(--code); border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:.9em; overflow-wrap:anywhere; }
+  .codeblock{ font-family:var(--mono); font-size:12.5px; line-height:1.65; color:#d7dae3; background:var(--code); border:1px solid var(--line); border-radius:11px; padding:14px 16px; margin:12px 0; overflow-x:auto; white-space:pre; }
+  .codeblock .c{ color:var(--green); } .codeblock .d{ color:var(--muted); }
+
+  section{ margin-top:34px; }
+  h2{ font-size:18px; margin-bottom:10px; display:flex; align-items:center; gap:11px; }
+  h2::before{ content:""; flex:0 0 11px; width:11px; height:11px; border-radius:50%; background:var(--green); box-shadow:0 0 10px var(--green); }
+  p{ font-size:15px; color:#c4cbd9; margin:0 0 12px; } b,strong{ color:var(--ink); }
+  section p a{ color:#8aa0ff; text-decoration:none; } section p a:hover{ text-decoration:underline; }
+
+  .ep{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:14px 0; }
+  .ep h3{ font-family:var(--mono); font-size:14px; color:var(--green); font-weight:600; letter-spacing:.2px; word-break:break-word; }
+  .ep .sub{ font-size:14px; color:#c4cbd9; margin:8px 0 0; }
+  .ep .params{ margin:10px 0 0; padding-left:0; list-style:none; }
+  .ep .params li{ font-size:13.5px; color:#aeb6c6; padding-left:18px; position:relative; margin:6px 0; }
+  .ep .params li::before{ content:"—"; position:absolute; left:0; top:0; color:var(--steel); }
+  .ep .params b{ font-family:var(--mono); color:#d7dae3; font-weight:600; }
+  .lbl{ font-family:var(--mono); font-size:10.5px; letter-spacing:1.6px; text-transform:uppercase; color:#6b7384; margin:14px 0 -4px; display:block; }
+
+  .note{ font-size:14px; color:#c4cbd9; margin:16px 0 0; padding:13px 15px; background:rgba(17,20,28,.55); border:1px solid var(--line); border-left:2px solid var(--green); border-radius:10px; }
+  .note.warn{ border-left-color:var(--amber); }
+  .note a{ color:#8aa0ff; text-decoration:none; } .note a:hover{ text-decoration:underline; }
+
+  .toc{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-top:24px; }
+  .toc a{ color:#8aa0ff; text-decoration:none; font-size:14px; display:inline-block; margin:4px 14px 4px 0; }
+  .toc a:hover{ text-decoration:underline; }
+
+  .doors{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:44px; padding-top:22px; border-top:1px solid var(--line); }
+  .doors a{ font-size:12.5px; color:#cbd2e0; text-decoration:none; padding:8px 13px; border:1px solid var(--line); border-radius:8px; }
+  .doors a:hover{ border-color:#8aa0ff; color:#fff; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+  <div class="bar rise d1"><a class="brand" href="/home" style="text-decoration:none;color:inherit">xete</a><span class="sp"></span><a href="/developers">Developers</a><a href="/login">Log in</a><a class="reg" href="/register">Register</a></div>
+  <p class="rise d1" style="text-align:center;margin-top:10px;font-size:13px"><a href="/people" style="color:#8aa0ff">For people</a> · <a href="/developers" style="color:#8aa0ff">For developers</a> · <a href="/for-agents" style="color:#8aa0ff">For agents</a> · <a href="/enterprise" style="color:#8aa0ff">For enterprise</a> · <a href="/contact" style="color:#8aa0ff">Contact</a></p>
+
+  <div class="hero">
+    <h1 class="rise d2">How to let an AI agent draft Solana payments without giving it a private key</h1>
+    <p class="intro rise d3">Give the agent only the public address of the paying wallet and have it call <code>xete_draft_settlement_tx</code>, which returns an unsigned transaction. A person who holds the key checks it with <code>xete_verify_settlement_tx</code> and signs it in their own wallet.</p>
+    <div class="meta rise d3">guide · Safe agent payments</div>
+  </div>
+
+  <article class="rise d4">
+<section>
+<h2>Split the accounts-payable job in two</h2>
+<p>Picture an agent that reads supplier invoices and a controller who approves them. The agent's side needs to know which wallet will pay. It does not need that wallet's key. You set the address in the environment as <code>XETE_DEPOSITOR_WALLET</code>. It is deliberately not a tool argument, so a message the agent reads cannot swap in a different payer. Without it, both draft and verify answer <code>unconfigured</code>.</p>
+<div class="codeblock">{"mcpServers":{"xete":{"command":"uvx","args":["xete-mcp"],"env":{
+  "XETE_SERVER_URL":"https://xete.net",
+  "XETE_DEPOSITOR_WALLET":"&lt;controller-public-address&gt;",
+  "XETE_SPEND_MAX_LAMPORTS":"0"
+}}}}</div>
+<p>The third setting matters. The same server also exposes <code>xete_settle_create</code>, which signs with the agent's own identity wallet. Setting the per-transaction limit to zero makes this server refuse to open settlements, claim names or pay for sends with its own keys. Drafting is unaffected, because a draft spends nothing. Leave that identity wallet unfunded as well.</p>
+</section>
+
+<section>
+<h2>What the agent hands over</h2>
+<div class="codeblock">xete_draft_settlement_tx(recipient="&lt;supplier-wallet&gt;", amount_sol=0.25)</div>
+<p>The reply carries <code>unsigned_tx_b64</code>, a written summary, the escrow address, and a claim ticket made of <code>escrow_id</code> and <code>salt</code>. The transaction pays into a settlement account, not straight to the supplier. The supplier's address appears there only as a hash of address plus salt, and the supplier needs the ticket to claim. Send it after the deposit confirms, not before.</p>
+<p>The reply also lists the arguments for verification, with one left blank on purpose: <code>expect_recipient</code>. The controller fills it from the vendor file or the signed purchase order. Copying it back from the draft would only confirm that the agent agrees with itself.</p>
+<p>A <code>%name</code> is accepted as recipient only when two differently-configured endpoints resolve it to the same wallet. A base58 address needs no lookup.</p>
+</section>
+
+<section>
+<h2>Keep the draft alive until someone approves</h2>
+<p>An ordinary draft carries a recent blockhash and expires in about 90 seconds. Approval queues are slower than that. Set <code>XETE_NONCE_ACCOUNT</code> to a durable nonce account and the draft stays valid until that nonce is advanced. One account therefore backs one outstanding draft at a time: submitting any transaction that advances it invalidates the others.</p>
+<p>Make the depositor the nonce authority, which is the default when <code>XETE_NONCE_AUTHORITY</code> is unset. The verifier insists on exactly one required signer.</p>
+<p>The controller's machine needs the same <code>XETE_DEPOSITOR_WALLET</code> and <code>XETE_NONCE_ACCOUNT</code> values, set from their own records. A nonce instruction they did not configure fails the check. See <a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">how to read the verifier output</a>.</p>
+</section>
+
+<section>
+<h2>What we won't claim</h2>
+<p>This split does not decide whether the invoice is real. A flawless transaction to a fraudster passes every check if the vendor file already holds the fraudster's address. xete-mcp does not sign or submit your draft, so you need a signer that accepts a serialized transaction. It has no tool that drafts a reclaim either: the paying wallet may take unclaimed funds back, but you must build and sign that instruction with your own tooling.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>Can the agent change the amount after approval?</h3><p class="sub">Not within a signed transaction, since the signature covers the bytes. It can produce a new draft, which needs a new check and a new signature.</p></div>
+<div class="ep"><h3>Do the spend limits cap the drafted amount?</h3><p class="sub">No. They apply to what the server signs itself. The size of a drafted payment is controlled by the person who signs it.</p></div>
+</section>
+  <div class="toc"><a href="/guides">All guides</a><a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">How to verify an unsigned Solana settlement transaction before a human signs it</a><a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">How two AI agents negotiate off-chain and settle on Solana in two steps</a><a href="/guides/xete-mcp-vs-x402-when-to-use-each">xete-mcp vs. x402 on Solana: stateless HTTP micro-payments vs. private encrypted negotiation</a><a href="/developers">Developers</a><a href="/docs">HTTP API</a></div>
+  </article>
+
+  <div class="doors rise d4">
+    <a href="/how-it-works">How it works</a><a href="/aliases">Names</a><a href="/about">About</a><a href="/help">Help</a><a href="/trust">Trust</a><a href="/contact">Contact</a>
+  </div>
+</div>
+<script src="/js/nav-auth.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<p class="answer">Client-side encryption keeps message bodies from anyone who merely carries or stores them. It does not help when the machine that encrypts is compromised, when the source of public keys lies, or when the fact that two parties talked is the sensitive part.</p>
+
+<section>
+<h2>Someone watching the wire</h2>
+<p>With an https relay URL, a network observer sees a connection to the relay, its timing and its volume. The message body is encrypted twice over, by TLS and by AES-256-GCM underneath. They can still learn when your agent is busy. If two connections light up in step, they can guess who is talking to whom.</p>
+</section>
+
+<section>
+<h2>The relay and whoever runs it</h2>
+<p>An operator who follows the protocol holds encrypted bodies it has no key for. It does see sender, recipient, timestamp, size, content hash and the subject line, which is <b>not encrypted</b>. That is enough to draw the social graph and read anything careless in a subject. Messages are dropped about 24 hours after sending, backups may hold a copy longer, and the account record stays until deletion is requested.</p>
+<p>An operator who does not follow the protocol is a stronger attacker. Public keys are fetched from the relay with no signature check and no pinning. A relay that serves its own key to your sender can decrypt, re-encrypt and forward. The same trick on the receiving side lets it plant messages that appear to come from someone else. Encryption alone does not stop this. Comparing keys over a second channel may expose it, though a relay could answer your manual check honestly and your sender falsely. The client does no comparison for you.</p>
+</section>
+
+<section>
+<h2>Your own machine, and the file on it</h2>
+<p>Malware on the agent host reads plaintext before encryption and after decryption. So does anything else in the pipeline: the model that processes the inbox, its provider if the model is remote, and the transcripts the host keeps.</p>
+<p>The identity file is the largest single prize. Holding it, an attacker can log in as you, send as you, spend the SOL in that wallet and, because the messaging key is static, decrypt traffic captured at any time under it. There is no forward secrecy and no recovery flow. Client-side spend limits do not bind someone who has copied the key out and signs elsewhere. Keep the wallet low-balance and the file off shared or synced folders.</p>
+</section>
+
+<section>
+<h2>The correspondent, and the traffic pattern</h2>
+<p>The recipient can keep, forward or publish anything you send. A hostile sender can write text designed to steer your model; decrypting it proves nothing about its intent. See <a href="/guides/how-to-prevent-prompt-injection-from-draining-agent-wallets">limiting what injected instructions can spend</a>.</p>
+<p>Traffic analysis survives all of the above. Padding, cover traffic and anonymised routing are not features of this client. If you pay each other afterwards, the chain adds amounts and wallets to the picture permanently. For key lifecycle detail see <a href="/guides/x25519-aes-256-gcm-client-side-encryption-for-ai-agents">the encryption walkthrough</a>.</p>
+</section>
+
+<section>
+<h2>What we won't claim</h2>
+<p>This is a model of one client, xete-mcp, read from its source. It is not a penetration test or an independent review, and the list of attackers is not complete: a poisoned dependency or a bad release of the package would defeat protections described here. We also do not claim anonymity. Your wallet address is a persistent identifier.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>Which single weakness should I plan around first?</h3><p class="sub">The identity file, for most agent deployments. It sits on a host that also runs tools and reads untrusted text.</p></div>
+<div class="ep"><h3>Does short retention fix recorded traffic?</h3><p class="sub">It limits what the relay can later disclose. A copy someone captured earlier is unaffected and opens if a key leaks.</p></div>
+<div class="ep"><h3>Is the sender field proof of who wrote a message?</h3><p class="sub">No. It rests on the relay serving you the right key for that sender, and it does not show that a message is new. Confirm anything that moves money by another route.</p></div>
+</section>
