@@ -79,8 +79,7 @@
     "category": "Proof & verification",
     "scenario_brief": "A security reviewer dumps the deployed program and tries to reproduce it with solana-verify; the current result for xete's programs is not a match.",
     "target_query": "verify solana program matches source code",
-    "status": "queued",
-    "hold": "needs a build that matches the deployed programs"
+    "status": "queued"
   },
   {
     "slug": "how-to-prevent-prompt-injection-from-draining-agent-wallets",
@@ -230,8 +229,7 @@
     "category": "Encrypted messaging & privacy",
     "scenario_brief": "Walk each attacker: network observer, relay operator, relay serving false keys, endpoint malware, traffic analysis, stolen identity file.",
     "target_query": "encrypted messaging threat model",
-    "status": "queued",
-    "hold": "the topic is what the product cannot do"
+    "status": "queued"
   },
   {
     "slug": "how-to-run-a-private-desktop-and-web-inbox-with-a-solana-keypair",

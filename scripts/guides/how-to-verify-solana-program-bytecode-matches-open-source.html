@@ -1,4 +1,4 @@
-<p class="answer">Build the public source at a pinned commit inside a fixed container image, hash the program binary that comes out, and compare it with the hash of the code stored on chain. If the two hashes are equal, the deployed program was built from that source. Then check the upgrade authority, since a program with one can be replaced after you check it.</p>
+<p class="answer">Build the public source at a pinned commit in a fixed container image. Hash the binary and compare it with the hash of the executable stored on chain. Equal hashes mean the deployed program was built from that source. Then read the upgrade authority line, because a program that has one can be replaced after you check it.</p>
 
 <section>
 <h2>Read what is deployed</h2>
@@ -6,58 +6,59 @@
 <div class="codeblock">$ solana program show &lt;PROGRAM_ID&gt; -um
 $ solana program dump &lt;PROGRAM_ID&gt; onchain.so -um
 $ sha256sum onchain.so</div>
-<p>Note the date, the slot and the hash. A hash of the deployed binary says nothing about source by itself. It becomes evidence when a build of known source produces the same value.</p>
+<p>Write down the date, the last deployed slot and the hash. A hash of the deployed binary says nothing about source on its own. It becomes evidence when a build of known source produces the same value.</p>
+<p>If the account was allocated with room to spare, the dump can end in zero bytes that the build output does not have. The <code>get-program-hash</code> subcommand of <code>solana-verify</code> hashes the on-chain program for you, so the two sides are measured the same way.</p>
 </section>
 
 <section>
-<h2>Rebuild it the way the deployer did</h2>
-<p>A plain <code>cargo build-sbf</code> on your laptop produces bytes that depend on your compiler version, your paths and the dependency versions Cargo happened to resolve. The Solana Foundation publishes container images with pinned toolchains for deterministic builds, and <code>solana-verify</code> drives them. It needs Docker.</p>
-<p>The one-command route is <code>solana-verify verify-from-repo</code>. It clones the repository at the commit you name, builds in the pinned image, hashes the result and compares that with the on-chain program. Because it fetches the source itself, nothing in your working directory can influence the outcome. Give it the program id, the commit, the base image and, for a repository with several programs, the directory and library name of the one you mean. If you prefer to see each step, <code>solana-verify build</code> produces the binary, <code>solana-verify get-executable-hash</code> hashes a built file and <code>solana-verify get-program-hash</code> hashes what is on chain.</p>
-<p>Three inputs decide whether builds repeat: the exact commit, the exact image tag and a committed <code>Cargo.lock</code>. Without a lockfile, dependency versions can move between builds and so can the hash.</p>
+<h2>Rebuild it in a fixed container</h2>
+<p>A plain <code>cargo build-sbf</code> on your laptop gives bytes that depend on your compiler version, your paths and the dependency versions Cargo resolved that day. The Solana Foundation publishes container images with pinned toolchains for deterministic builds, and <code>solana-verify</code> drives them. It needs Docker.</p>
+<p>The one-command route is <code>verify-from-repo</code>. It clones the repository at the commit you name, builds in the pinned image, hashes the result and compares it with the on-chain program. Because it fetches the source itself, nothing in your working directory can change the outcome.</p>
+<div class="codeblock">$ solana-verify verify-from-repo -um \
+  --program-id &lt;PROGRAM_ID&gt; \
+  --base-image &lt;IMAGE_TAG&gt; \
+  --commit-hash &lt;COMMIT&gt; \
+  &lt;REPO_URL&gt;</div>
+<p>For a repository that holds several programs, add <code>--mount-path</code> (the directory of the one you mean) and <code>--library-name</code> (its crate name). To see each step on its own, <code>solana-verify build</code> produces the binary in a checkout, <code>get-executable-hash</code> hashes a built file and <code>get-program-hash</code> hashes what is on chain.</p>
+<div class="codeblock">$ git clone &lt;REPO_URL&gt; src &amp;&amp; cd src
+$ git checkout &lt;COMMIT&gt;
+$ solana-verify build
+$ solana-verify get-executable-hash target/deploy/&lt;NAME&gt;.so
+$ solana-verify get-program-hash &lt;PROGRAM_ID&gt;</div>
+<p>Three inputs decide whether builds repeat: the exact commit, the exact image tag and a committed <code>Cargo.lock</code>. Without a lockfile, dependency versions can move between builds and the hash moves with them.</p>
 </section>
 
 <section>
 <h2>Check who can change it</h2>
-<p>A match is a statement about one deployment. If the program is upgradeable, whoever holds the upgrade authority can deploy different code tomorrow, and your result no longer describes it. The <code>show</code> output names the authority, and "none" means the program was made final. When an authority exists, find out whether it is a single key or a multisig, record the last deployed slot, and run the comparison again after every deployment.</p>
-<p>Also compare the commit with the one you reviewed. A binary that matches commit B tells you nothing about commit A.</p>
+<p>A match describes one deployment. If the program is upgradeable, whoever holds the upgrade authority can deploy different code tomorrow, and your result no longer describes what runs. The <code>Authority</code> line in the <code>show</code> output names that key, and <code>none</code> means the program was made final.</p>
+<p>When an authority exists, find out whether it is a single key or a multisig. Record the last deployed slot, and run the comparison again after every deployment. Also confirm the commit is the one you reviewed. A binary that matches commit B tells you nothing about commit A.</p>
 </section>
 
 <section>
 <h2>Reading a result</h2>
-<p>Equal hashes mean the source at that commit compiles to the deployed bytes. Different hashes mean something differs: the commit, the image, the build flags, the lockfile or the code. A build that stops before producing a binary gives you no hash to compare, so treat it as a separate outcome from a mismatch. A match shows where the binary came from. Whether the source is safe is a separate question, answered by reading it.</p>
+<p>Equal hashes mean the source at that commit compiles to the deployed bytes. Different hashes mean an input differs: the commit, the image, the build flags, the lockfile or the code. A build that stops before producing a binary gives you no hash, so treat it as its own outcome, not as a mismatch. A match shows where the binary came from. Whether the source is safe is a separate question, and you answer it by reading the source.</p>
 </section>
 
 <section>
-<h2>The inputs for xete's programs</h2>
-<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. Its on-chain programs are published in one repository, <code>https://github.com/xetenet/xete-programs</code>. These are the commands with its program ids and pinned commits, for the swap program and the settlement program:</p>
-<div class="codeblock">$ solana-verify verify-from-repo -um \
-  --program-id AXTSWAPVuUPivum39Fh2N6AS6SsktpABDpBLePknyvUD \
-  --mount-path swap --library-name xete_swap \
-  --base-image solanafoundation/solana-verifiable-build:4.0.0 \
-  --commit-hash eb18520c1077b4885ad6102f3b7809c0fa6c2132 \
-  https://github.com/xetenet/xete-programs
-
-$ solana-verify verify-from-repo -um \
-  --program-id GPCsJ6kvrQ61wDG8bpP8315ge7AHfmsUHdxTD7LQ6CoJ \
-  --mount-path program/lean --library-name xete_tab \
-  --base-image solanafoundation/solana-verifiable-build:4.0.0 \
-  --commit-hash 2fcccd33ddf0b311465f73c47ff6c26f995cc410 \
-  https://github.com/xetenet/xete-programs
-
-$ solana program show GPCsJ6kvrQ61wDG8bpP8315ge7AHfmsUHdxTD7LQ6CoJ -um</div>
-<p>Each <code>verify-from-repo</code> run prints the hash it built and the hash it read from the cluster, and ends with whether they match. The <code>show</code> line prints the settlement program's data account and its upgrade authority. Run them yourself and keep the output with the date.</p>
+<h2>One program read from mainnet</h2>
+<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. Its settlement program is live on mainnet. These lines of the command's output were read from mainnet on 9 December 2026:</p>
+<div class="codeblock">$ solana program show GPCsJ6kvrQ61wDG8bpP8315ge7AHfmsUHdxTD7LQ6CoJ -um
+ProgramData Address: 2wtDtvnCyLSu7v9LA2eHxx9h97feoJyH9UbA4bM15hNJ
+Authority: none
+Last Deployed In Slot: 423886002</div>
+<p><code>Authority: none</code> means the program's code is final. Nobody can deploy different bytes to it, so a check of that code, made once, stays true for as long as the program exists. The source is public at <code>https://github.com/xetenet/xete-tab</code>.</p>
 </section>
 
 <section>
 <h2>Install xete-mcp</h2>
-<p>The settlement program is the one xete-mcp's settlement tools build deposit transactions for. xete-mcp installs with this command:</p>
+<p>To work with xete's settlement tools from an agent, add the MCP server to Claude Code with one command:</p>
 <div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
-<p>Checking a transaction rather than a program is covered in <a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">verifying an unsigned transaction before signing</a>, and the terms the relay runs under are on the <a href="/trust">trust page</a>.</p>
+<p>Checking a transaction rather than a program is covered in <a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">verifying an unsigned transaction before signing</a>. More for builders is on the <a href="/developers">developers page</a>.</p>
 </section>
 
 <section>
 <h2>Questions</h2>
 <div class="ep"><h3>Does matching the hash prove a Solana program is safe?</h3><p class="sub">No. It proves the deployed bytes come from the source you compared. Safety comes from reading that source and from knowing who can upgrade the program.</p></div>
 <div class="ep"><h3>Why do I need a pinned base image?</h3><p class="sub">The image fixes the compiler and its dependencies. With a different image the same source can compile to different bytes.</p></div>
-<div class="ep"><h3>What does it mean when a program has no upgrade authority?</h3><p class="sub">The program is final: nobody can deploy new code to it, so a verified match stays true for as long as the program exists.</p></div>
+<div class="ep"><h3>What does it mean when a program has no upgrade authority?</h3><p class="sub">The program is final: nobody can deploy new code to it. A hash match you verified stays true for as long as the program exists.</p></div>
 </section>
