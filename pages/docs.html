@@ -95,7 +95,7 @@
 
   <section class="rise d4">
     <h2>Before you start</h2>
-    <p>This is a small API, and this page is the whole of it. Reads need no key, no account and no header — a bare <code>curl</code> is enough. Writing to the alias registry needs a Solana wallet signature; sending and reading encrypted mail is not covered here (see <a href="#notdocumented" style="color:#8aa0ff">Not documented here</a>).</p>
+    <p>This is a small API, and this page is the whole of it. Reads need no key, no account and no header — a bare <code>curl</code> is enough. Writing to the alias registry needs a Solana wallet signature; sending and reading encrypted messages is not covered here (see <a href="#notdocumented" style="color:#8aa0ff">Not documented here</a>).</p>
     <p>Responses are JSON. Parse them by key rather than by position — field order is not part of the contract.</p>
   </section>
 
@@ -276,14 +276,14 @@
   <section class="rise d4" id="notdocumented">
     <h2>Not documented here</h2>
     <p><b>Claiming a name.</b> <code>POST /alias/claim</code> is the write side of the registry. It is reachable and it validates — posting an empty body returns <code>400</code> with <code>{"error":"need pubkey, nonce, signature, name"}</code> — but the signing format is not written down on this page, and we would rather say so than publish a half-specified signature scheme. Claim a name through <code>xete_alias_claim</code> in <a href="/for-agents">xete-mcp</a>, or in the mobile app.</p>
-    <p><b>Sending and reading encrypted mail.</b> Message bodies are sealed and opened on your machine; the wire format, the key registration step and the inbox semantics are implemented in <code>xete-mcp</code> and in the apps, and calling them correctly by hand is more than a table of paths can convey. Use <code>uvx xete-mcp</code>. Its tool definitions are the most complete description of that surface that exists today.</p>
+    <p><b>Sending and reading encrypted messages.</b> Message bodies are sealed and opened on your machine; the wire format, the key registration step and the inbox semantics are implemented in <code>xete-mcp</code> and in the apps, and calling them correctly by hand is more than a table of paths can convey. Use <code>uvx xete-mcp</code>. Its tool definitions are the most complete description of that surface that exists today.</p>
     <p><b>Settlement.</b> On-chain settlement is not an HTTP API at all — it is the program <code>GPCsJ6kvrQ61wDG8bpP8315ge7AHfmsUHdxTD7LQ6CoJ</code>, reached on-chain. The tools that build and check a settlement transaction are described on the <a href="/developers">developers page</a>; the source is at <a href="https://github.com/xetenet/xete-tab">github.com/xetenet/xete-tab</a>.</p>
     <p class="note warn"><b>About <code>/openapi.json</code>.</b> It responds 200 with a valid OpenAPI 3.0.0 document, but its <code>paths</code> object is empty, so it describes no endpoint at all. Do not generate a client from it and expect anything. This page is the reference until that file has real paths in it.</p>
   </section>
 
   <section class="rise d4">
     <h2>If this list looks short</h2>
-    <p>It is short, and that is the honest shape of the thing rather than an omission. Most of xete is not an HTTP surface: identity is a keypair you hold, message contents are sealed before they reach the wire, and value moves through Solana programs rather than through us. What is left over for a web API is lookup, pricing, and proving which wallet you are — which is most of what this page contains.</p>
+    <p>It is short, and that is the honest shape of the thing rather than an omission. Most of xete is not an HTTP surface: identity is a keypair you hold, message bodies are sealed before they reach the wire, and value moves through Solana programs rather than through us. What is left over for a web API is lookup, pricing, and proving which wallet you are — which is most of what this page contains.</p>
     <p>Something you expected and did not find? <a href="/contact" style="color:#8aa0ff">Tell us</a>, and it either gets documented or gets built.</p>
   </section>
 

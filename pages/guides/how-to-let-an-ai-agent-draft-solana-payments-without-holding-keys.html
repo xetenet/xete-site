@@ -121,7 +121,7 @@
   "XETE_SPEND_MAX_LAMPORTS":"0"
 }}}}</div>
 <div class="codeblock">xete_draft_settlement_tx(recipient="&lt;supplier-base58-wallet&gt;", amount_sol=0.25)</div>
-<p>Setting <code>XETE_SPEND_MAX_LAMPORTS</code> to 0 makes the server refuse every spend it could sign itself, such as <code>xete_settle_create</code>, so this agent can only draft. The reply has <code>status: "drafted"</code> and <code>signed: false</code>, plus <code>unsigned_tx_b64</code>, a plain-English summary, the settlement account (a PDA) and the deposit id and salt the recipient needs in order to claim. It also lists the arguments for <code>xete_verify_settlement_tx</code> with <code>expect_recipient</code> left for the approver to fill from their own records.</p>
+<p>Setting <code>XETE_SPEND_MAX_LAMPORTS</code> to 0 makes xete-mcp refuse every spend it could sign itself, such as <code>xete_settle_create</code>, so this agent can only draft. The reply has <code>status: "drafted"</code> and <code>signed: false</code>, plus <code>unsigned_tx_b64</code>, a plain-English summary, the settlement account (a program-derived address, PDA) and the deposit id and salt the recipient needs in order to claim. It also lists the arguments for <code>xete_verify_settlement_tx</code> with <code>expect_recipient</code> left for the approver to fill from their own records.</p>
 <p>The transaction pays into the settlement account, and the supplier appears there only as a hash commitment: SHA-256 of their address plus the salt. Hand over the deposit id and salt after the deposit confirms. Until the supplier claims, the paying wallet can take the deposit back by signing the program's reclaim instruction. The approver then runs:</p>
 <div class="codeblock">xete_verify_settlement_tx(
   unsigned_tx_b64="&lt;from the draft&gt;",
@@ -134,7 +134,7 @@
 
 <section>
 <h2>Install xete-mcp</h2>
-<p>One command adds the server to Claude Code, and any MCP client can run the same package.</p>
+<p>One command adds xete-mcp to Claude Code, and any MCP client can run the same package.</p>
 <div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
 <p>Related: capping what the agent signs for itself, and the <a href="/developers">developers page</a>.</p>
 </section>

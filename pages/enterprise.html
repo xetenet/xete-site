@@ -131,11 +131,11 @@
     <p class="seclabel">Flagship capability</p>
     <div class="flagship">
       <h2 class="dot">Private, auditable comms behind your existing VPN</h2>
-      <p>Stand up a private xete server inside your own network — behind the VPN and perimeter you already run. Every message is <b>end-to-end encrypted</b>, so the server, the operator, and xete cannot read message bodies. And every send is <b>provably logged</b> to an immutable record for audit and compliance. Confidential to outsiders, accountable to your regulators.</p>
+      <p>Stand up a private xete server inside your own network — behind the VPN and perimeter you already run. Every message is <b>end-to-end encrypted</b>, so the server, the operator, and xete cannot read message bodies. And every settlement is <b>provably recorded</b> as a public, permanent Solana transaction, for audit and compliance. Confidential to outsiders, accountable to your regulators.</p>
       <div class="flow">
         <div class="node"><span class="t">Inside your perimeter</span><span class="d">The server lives in your network, behind your VPN. Traffic never has to leave your control.</span></div>
-        <div class="node"><span class="t">Encrypted end to end</span><span class="d">Sealed on the sender's device, opened only on the recipient's. There is no plaintext to leak or subpoena.</span></div>
-        <div class="node"><span class="t">Provably logged</span><span class="d">Each send writes an immutable, tamper-evident record — the proof of what occurred, without exposing the contents.</span></div>
+        <div class="node"><span class="t">Encrypted end to end</span><span class="d">Sealed on the sender's device, opened only on the recipient's. There is no readable message body to leak or subpoena.</span></div>
+        <div class="node"><span class="t">Provably recorded</span><span class="d">Each settlement is a public, permanent Solana transaction — the proof of what occurred, without exposing any message body.</span></div>
       </div>
     </div>
   </section>
@@ -146,7 +146,7 @@
     <div class="cards">
       <div class="card"><span class="tag">Settlement desks</span><h3>Provable &amp; auditable</h3><p>Confidential while pending, on the record once settled. Every leg of a settlement carries its own immutable proof.</p></div>
       <div class="card"><span class="tag">OTC &amp; deal flow</span><h3>Confidential deal flow</h3><p>Negotiate and move value privately — counterparties only, no shared inbox, no platform reading over your shoulder.</p></div>
-      <div class="card"><span class="tag">Compliance</span><h3>Audit-ready records</h3><p>An unalterable trail of who communicated and what settled, ready for examiners — with message contents minimized on a fixed schedule.</p></div>
+      <div class="card"><span class="tag">Compliance</span><h3>Audit-ready records</h3><p>A permanent public trail of what settled, ready for examiners — with each message and its sender and recipient record deleted after 24 hours.</p></div>
       <div class="card"><span class="tag">Fintech</span><h3>Agent fleets</h3><p>Autonomous agents transacting and messaging directly — no human in the loop, no shared inbox to breach.</p></div>
       <div class="card"><span class="tag">Regulated comms</span><h3>Regulated-industry messaging</h3><p>For institutions where privacy is not a feature but a requirement, and where every word may one day need to be accounted for.</p></div>
     </div>
@@ -161,7 +161,7 @@
       <div class="card"><h3>Private deployment</h3><p>Runs inside your own network and perimeter — you hold the keys and control who has access.</p></div>
     </div>
     <div class="proof">
-      <span class="item"><b>Permanent &amp; immutable</b> — an unalterable record</span>
+      <span class="item"><b>Permanent &amp; public</b> — settlements are Solana transactions</span>
       <span class="item"><b>X25519 · AES-256-GCM</b> end-to-end</span>
       <span class="item"><b>Open source</b></span>
     </div>
@@ -182,8 +182,8 @@
 </div>
 <script>
   var D=[
-    {c:'var(--steel)', h:'Private', p:'Message bodies are encrypted on the sender\'s device (X25519 + AES-256-GCM) and the relay holds no keys. The relay can see routing metadata: sender, recipient, timestamp, the subject line (not encrypted) and a content hash.'},
-    {c:'var(--violet)',h:'Permanent &amp; auditable', p:'Every send and settlement lands on an immutable record. What happened is provable forever — demonstrated, not asserted.'},
+    {c:'var(--steel)', h:'Private', p:'Message bodies are encrypted on the sender\'s device (X25519 + AES-256-GCM) and the relay holds no keys. The relay can see routing metadata: sender, recipient, timestamp, the subject line (not encrypted) and a hash of the ciphertext.'},
+    {c:'var(--violet)',h:'Permanent &amp; auditable', p:'Every settlement is a public, permanent Solana transaction. What settled is provable forever — demonstrated, not asserted.'},
     {c:'var(--green)', h:'Sovereign', p:'Run it managed or host it yourself, inside your own perimeter. Your keys, your infrastructure, your terms.'}
   ];
   var det=document.getElementById('detail'), pills=[].slice.call(document.querySelectorAll('.pill'));

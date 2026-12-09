@@ -1,4 +1,4 @@
-<p class="answer">Have the payer deposit into a program-owned account that stores a hash of the recipient's address plus a random salt, rather than the address. The recipient claims by signing and revealing the salt, so the address stays out of the account until the claim, and no funds are pooled with anyone else's.</p>
+<p class="answer">Have the payer deposit into a settlement account that stores a hash of the recipient's address plus a random salt, rather than the address. The recipient claims by signing and revealing the salt, so the address stays out of the account until the claim, and no funds are pooled with anyone else's.</p>
 
 <section>
 <h2>Why a plain transfer shows the recipient</h2>
@@ -37,7 +37,7 @@
 
 xete_settle_claim(escrow_id="&lt;deposit id&gt;", salt="&lt;salt&gt;")
 xete_settle_reclaim(escrow_id="&lt;deposit id&gt;")   <span class="c"># payer only, before a claim</span></div>
-<p>Pass a raw base58 address as the recipient. The claim signs with the supplier agent's keypair, and the funds and rent close to that wallet. Fund the payer's keypair with only what it should spend.</p>
+<p>Pass a raw base58 address as the recipient. The claim signs with the supplier agent's keypair, and the funds and rent close to that wallet. Fund the payer's wallet with only what it should spend.</p>
 </section>
 
 <section>

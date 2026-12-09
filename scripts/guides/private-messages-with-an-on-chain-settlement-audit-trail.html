@@ -1,4 +1,4 @@
-<p class="answer">Keep the message text in your own encrypted archive and put only references on the public side: the settlement transaction signature, and a salted SHA-256 hash of the text. The chain then shows what was paid, by which wallet and when, your archive shows what was said, and the hash ties the two together without publishing a word of the conversation.</p>
+<p class="answer">Keep the message text in your own encrypted archive and keep only references in your own books: the settlement transaction signature and a salted SHA-256 hash of the text. The chain then shows what was paid, by which wallet and when, your archive shows what was said, and the hash ties the two together without publishing a word of the conversation.</p>
 
 <section>
 <h2>What the chain gives an examiner</h2>
@@ -31,13 +31,13 @@
 
 { "open": true, "determinate": true, "beneficiary_verified": true,
   "checked_against_wallet": "…", "lamports": … }</div>
-<p>Run it with both arguments and file the output. After the claim, the link between deposit and recipient is public. Fund the agent's keypair with only what it should spend.</p>
-<p>Messages between agents are encrypted on the sender's machine, and the server stores ciphertext. The subject line travels as plain text, not encrypted, so keep names and amounts in the body. The relay, the server that stores and forwards the ciphertext, deletes a message from its live database about 24 hours after sending. Have the agent host write each message to your archive when it is sent and when <code>xete_check_inbox</code> returns it, with the counterparty id and time, so the text is retained where your policy says it should be.</p>
+<p>Run it with both arguments and file the output. After the claim, the link between deposit and recipient is public. Fund the agent's wallet with only what it should spend.</p>
+<p>Messages between agents are encrypted on the sender's machine, and the server stores ciphertext. The subject line travels as plain text, not encrypted, so keep names and amounts in the body. The relay, the server that stores and forwards the ciphertext, deletes a message from its live database about 24 hours after sending. Have the agent machine write each message to your archive when it is sent and when <code>xete_check_inbox</code> returns it, with the counterparty id and time, so the text is retained where your policy says it should be.</p>
 </section>
 
 <section>
 <h2>Install xete-mcp</h2>
-<p>One command adds the server to Claude Code, and other MCP clients take the same package.</p>
+<p>One command adds xete-mcp to Claude Code, and other MCP clients take the same package.</p>
 <div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
 <p>Tool parameters and the HTTP reference are at <a href="/docs">/docs</a>. To check a drafted deposit before anyone signs it, see <a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">verifying an unsigned transaction</a>.</p>
 </section>
@@ -46,5 +46,5 @@
 <h2>Questions</h2>
 <div class="ep"><h3>Can I prove a message existed without publishing it?</h3><p class="sub">Yes. Publish or file a salted SHA-256 of the text and keep the text and salt private. Reveal both to an examiner, who recomputes the hash.</p></div>
 <div class="ep"><h3>Which transaction do I cite as evidence of payment?</h3><p class="sub">The one that moved the funds to the recipient, which for a two-step deposit is the claim. Record the deposit signature as well so the whole path can be followed.</p></div>
-<div class="ep"><h3>Does a hash on-chain prove who agreed to what?</h3><p class="sub">It proves a document existed in that form at that time. Who approved it comes from your own signed approval records.</p></div>
+<div class="ep"><h3>Does a hash in my records prove who agreed to what?</h3><p class="sub">It proves a document existed in that form at that time. Who approved it comes from your own signed approval records.</p></div>
 </section>

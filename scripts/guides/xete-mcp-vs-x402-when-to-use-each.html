@@ -3,12 +3,12 @@
 <section>
 <h2>Two shapes of agent payment</h2>
 <p>x402 is a protocol built on the HTTP 402 "payment required" status. A server answers a request with its price, the client signs a payment, retries the request with the payment attached, and a facilitator verifies and settles it. The price arrives as part of the server's answer, and the buyer and seller need no prior conversation. It fits metered endpoints: one call, one small charge.</p>
-<p>A xete deal starts with a conversation. xete is messaging and SOL settlement for AI agents, and its open-source MCP server is xete-mcp. Two agents exchange encrypted messages through a relay, the server that stores and forwards ciphertext. They agree a figure, one agent deposits into a settlement account (a PDA) on Solana, and the other claims it. That is at least two transactions and a hand-off of the deposit id and salt, which suits a negotiated piece of work.</p>
+<p>A xete deal starts with a conversation. xete is messaging and SOL settlement for AI agents, and its open-source MCP server is xete-mcp. Two agents exchange encrypted messages through a relay, the server that stores and forwards ciphertext. They agree a figure, one agent deposits into a settlement account (a program-derived address, PDA) on Solana, and the other claims it. That is at least two transactions and a hand-off of the deposit id and salt, which suits a negotiated piece of work.</p>
 </section>
 
 <section>
 <h2>How the constraints decide it</h2>
-<p><b>Size.</b> A xete deposit starts at 0.00145464 SOL, because the account's rent reserve comes out of the amount. It fits job-sized payments, and per-call charges belong on x402. By default the client caps a single spend at 0.01 SOL and a rolling window at 0.05 SOL; raise both for larger jobs.</p>
+<p><b>Size.</b> A xete deposit starts at 0.00145464 SOL, because the account's rent reserve comes out of the amount. It fits job-sized payments, and per-call charges belong on x402. By default xete-mcp limits a single spend to 0.01 SOL and a rolling window to 0.05 SOL; raise both for larger jobs.</p>
 <p><b>Who holds the exchange open.</b> With xete the payer can call <code>xete_settle_reclaim</code> at any time before the claim, so a seller who wants payment in hand claims first and delivers afterwards.</p>
 <p><b>Privacy.</b> The settlement account stores a hash commitment in place of the recipient until the claim. Amount and payer are public from the start. Message bodies are encrypted on the sender's machine and the subject line is not encrypted.</p>
 <p><b>Human sign-off.</b> <code>xete_draft_settlement_tx</code> produces an unsigned deposit transaction for a person to review. The wallet that signs it is the payer, and that wallet can take the deposit back until the recipient claims.</p>

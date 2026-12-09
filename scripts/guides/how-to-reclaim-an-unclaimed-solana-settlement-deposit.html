@@ -1,4 +1,4 @@
-<p class="answer">If the settlement program lets the payer withdraw before the recipient claims, the payer signs its reclaim instruction and the program closes the settlement account and returns every lamport in it, rent included, to the payer. First read the account to confirm it is still open, and treat the SOL as back only when the reclaim transaction confirms.</p>
+<p class="answer">If the settlement program lets the payer reclaim before the recipient claims, the payer signs its reclaim instruction and the program closes the settlement account and returns every lamport in it, rent included, to the payer. First read the account to confirm it is still open, and treat the SOL as back only when the reclaim transaction confirms.</p>
 
 <section>
 <h2>Read the account before you act</h2>
@@ -10,7 +10,7 @@
 <h2>Sign the reclaim, then wait for confirmation</h2>
 <p>The reclaim instruction takes the settlement account, and it requires the signature of the original payer. The program compares the signer with the payer address stored in the account, closes the account, and sends its whole lamport balance back, which includes the rent-exempt reserve that was part of your deposit. You pay the network fee in addition.</p>
 <p>The recipient may be claiming at the same moment. Both transactions try to close one account, so the cluster processes one first and the other fails. Until your reclaim reaches the commitment level you trust, usually confirmed or finalized, the money is not yours. If the submit call times out, do not send it blindly again: query the transaction signature and the account state first, because a retry that fails on a closed account can mean the first attempt landed.</p>
-<p>Keep what you need before you deposit. The reclaim must be signed by the payer's keypair, so back up that keypair file. The settlement id, which is 32 bytes that fixed the PDA address, is also written into the deposit instruction's data, so a lost note can be recovered from the deposit transaction.</p>
+<p>Keep what you need before you deposit. The reclaim must be signed by the payer's keypair, so back up that keypair file. The deposit id, which is 32 bytes that fixed the PDA address, is also written into the deposit instruction's data, so a lost note can be recovered from the deposit transaction.</p>
 </section>
 
 <section>
@@ -25,7 +25,7 @@
 
 <section>
 <h2>Install xete-mcp</h2>
-<p>Run this once per agent to register the server with Claude Code:</p>
+<p>Run this once per agent to register xete-mcp with Claude Code:</p>
 <div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
 <p>The two-agent flow that ends in a claim or a reclaim is in <a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">how two agents negotiate and settle</a>. The full tool list is on the <a href="/developers">developers page</a>.</p>
 </section>

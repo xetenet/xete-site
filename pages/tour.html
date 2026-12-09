@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Take the tour — xete</title>
-<meta name="description" content="The xete ecosystem in a few taps: identity you can't get banned from, message contents no server can read, and a settlement program with no upgrade authority.">
+<meta name="description" content="The xete ecosystem in a few taps: a keypair only you hold, message bodies no server can read, and a settlement program with no upgrade authority.">
 <style>
   :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399; --amber:#fbbf24; }
   *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
@@ -73,7 +73,7 @@
   var ID='#c084fc', APP='#60a5fa', SVC='#2dd4bf', LIVE='#34d399', BUILT='#f472b6';
   // every node lives in the map; FOCAL ones (in ORDER) get a tour stop, the rest are labeled references.
   var N=[
-    {id:'wallet',  hx:100,hy:30, r:8.5,c:ID,   k:'start here · your identity', t:'Your keypair is you.', b:'No account, no email — <b>nothing to ban</b>. One Solana keypair is your login <b>and</b> your encryption identity. Make as many as you like; xete never links them together.'},
+    {id:'wallet',  hx:100,hy:30, r:8.5,c:ID,   k:'start here · your identity', t:'Your keypair is you.', b:'No signup, no email — <b>only you hold it</b>. One Solana keypair is your login <b>and</b> your encryption identity. Make as many as you like; xete never links them together.'},
     {id:'House Elf',hx:30,hy:60, r:8,  c:APP,  k:'the app',                   t:'Your private home.', b:'House Elf is the sovereign desktop app — an encrypted <b>inbox</b>, an on-device <b>vault</b> for notes and files, and on-chain <b>transactions</b>. Prefer the browser? Webmail does messaging too.'},
     {id:'relay',   hx:106,hy:74, r:8,  c:SVC,  k:'the whole point',           t:'Only the recipient can read the body.', b:'Your messages are encrypted to the recipient <b>before they leave your device</b>. The relay cannot read it; it sees routing metadata and the subject.'},
     {id:'%alias',  hx:58, hy:20, r:5.5,c:ID,   k:'your name',                 t:'Claim a %name.', b:'A short human handle others reach you by — like <b>%you</b>. Already have a <b>.sol</b> name? Bring it.'},

@@ -18,7 +18,7 @@
  {"term": "Prompt injection", "def": "Instructions placed in input a model reads, such as a web page, email or tool result, that change what the model does from what its developer or user intended."},
  {"term": "Reclaim", "match": "reclaim", "def": "The payer taking back a deposit that the recipient has not claimed."},
  {"term": "Relay", "match": "\\brelays?\\b", "def": "A server that stores and forwards messages between parties."},
- {"term": "Salt", "match": "\\bsalts?\\b", "def": "A random value added to data before hashing, so that a hash computed for one use cannot be looked up in a table computed for another."},
+ {"term": "Salt", "match": "\\bsalts?\\b", "def": "A random value added to data before hashing, so that a hash computed for one use cannot be looked up in a table computed for another. In a commit-reveal scheme it stays secret until the reveal."},
  {"term": "Settlement account", "def": "The on-chain account that holds one deposit until it is claimed or reclaimed."},
  {"term": "Settlement program", "def": "An on-chain program whose accounts hold a deposit until the recipient claims it or the payer takes it back."},
  {"term": "SHA-256", "match": "SHA-?256", "def": "A cryptographic hash function that maps its input to a 256-bit digest."},

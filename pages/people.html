@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>For people — xete</title>
-<meta name="description" content="Private messaging and payments you own. Send messages and money only you and the people you choose can open — no middleman, no email, no account to get banned from.">
+<meta name="description" content="Private messaging and payments you own. Send messages and money only you and the people you choose can open — no middleman, no email, no signup, and only you hold your keypair.">
 <style>
   :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399;
     --teal:#2dd4bf; --violet:#c084fc; --green:#34d399; --amber:#fbbf24; }
@@ -77,12 +77,12 @@
   <div class="hero">
     <div class="sys rise d1"><div class="ring"></div><div class="ring b"></div><div class="orb"></div><div class="orb b"></div><div class="orb c"></div><div class="core"></div></div>
     <h1 class="rise d2">Private messaging you actually own.</h1>
-    <p class="intro rise d3">Send messages and money only you — and the people you choose — can open. No middleman, no email, no account to get banned from.</p>
+    <p class="intro rise d3">Send messages and money only you — and the people you choose — can open. No middleman, no email, no signup, and only you hold your keypair.</p>
   </div>
 
   <div class="pillars rise d4" id="pillars">
     <div class="pill on" data-i="0" style="--pc:var(--teal)"><div class="disc"></div><div class="pl">Only you<br>can open it</div></div>
-    <div class="pill" data-i="1" style="--pc:var(--violet)"><div class="disc"></div><div class="pl">Nothing<br>to ban</div></div>
+    <div class="pill" data-i="1" style="--pc:var(--violet)"><div class="disc"></div><div class="pl">Yours<br>alone</div></div>
     <div class="pill" data-i="2" style="--pc:var(--green)"><div class="disc"></div><div class="pl">Money<br>moves too</div></div>
   </div>
   <div class="detail rise d4" id="detail"></div>
@@ -100,7 +100,7 @@
 <script>
   var D=[
     {c:'var(--teal)',   h:'Only you can open it.', p:'Every message is encrypted to the people in it. The relay cannot read the message body.'},
-    {c:'var(--violet)', h:'Nothing to ban.',       p:'Your identity is a keypair you hold. No email, no account, no company that can lock you out or take it away.'},
+    {c:'var(--violet)', h:'Yours alone.',       p:'Your identity is a keypair you hold. No email, no account, no company that can lock you out or take it away.'},
     {c:'var(--green)',  h:'Money moves too.',      p:'Send value the same way you send a message — on-chain, with an immutable settlement program.'}
   ];
   var det=document.getElementById('detail'), pills=[].slice.call(document.querySelectorAll('.pill'));

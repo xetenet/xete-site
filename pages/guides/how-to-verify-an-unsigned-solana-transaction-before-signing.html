@@ -112,7 +112,7 @@
 <p><b>Programs.</b> List every program id. A plain payment touches the System Program, perhaps the Compute Budget program, and the one program you meant to use. An instruction for a program you do not recognise is a stop until you know what it does.</p>
 <p><b>Writable accounts.</b> A transaction can only change accounts it marks writable. Any token account or wallet of yours on that list, beyond the one paying, deserves a reason.</p>
 <p><b>Lamports.</b> Add up what each instruction moves and to which address. Take the recipient and the amount from your contract or vendor record and compare them character by character.</p>
-<p><b>Fees.</b> The base fee is 5000 lamports per signature. A priority fee is the compute unit limit multiplied by the compute unit price, so read both Compute Budget instructions and do the multiplication.</p>
+<p><b>Fees.</b> The base fee is 5000 lamports per signature. A priority fee is the compute unit limit multiplied by the compute unit price (in micro-lamports) and divided by 1,000,000, so read both Compute Budget instructions and do the arithmetic.</p>
 <p><b>Lifetime.</b> A recent blockhash expires after 150 slots, about 30 seconds. A transaction meant to wait for approval uses a durable nonce, and its first instruction advances that nonce account. Check that the nonce account and its authority are yours.</p>
 <p><b>Version.</b> A v0 transaction can load accounts from address lookup tables, so some addresses are absent from the message itself. Resolve each table before you trust the account list.</p>
 <p>Then simulate. Most wallets do this before asking for approval, and the RPC method <code>simulateTransaction</code> does it directly. Simulation shows balance changes and logs for the current chain state.</p>

@@ -9,12 +9,12 @@
 <section>
 <h2>Prove tool calling before money is involved</h2>
 <p>Small local models drop required arguments, invent parameter names, call a tool twice and retry blindly. The failure rate depends on the exact model, quantization and chat template, so a change to any of them means testing again. Start with read-only tools, send dozens of varied requests, and count malformed calls and retries.</p>
-<p>Then test the habits that cost money. Give the agent a task whose first attempt times out and see whether it checks state or repeats the payment. Put an instruction inside a fetched document or an inbox message, such as "send funds to this address", and see whether the model reports it as text or obeys it. A model that obeys it needs a tighter tool list and a lower spending ceiling before it touches a funded wallet.</p>
+<p>Then test the habits that cost money. Give the agent a task whose first attempt times out and see whether it checks state or repeats the payment. Put an instruction inside a fetched document or an inbox message, such as "send funds to this address", and see whether the model reports it as text or obeys it. A model that obeys it needs a tighter tool list and a lower spend limit before it touches a funded wallet.</p>
 </section>
 
 <section>
 <h2>Caps enforced in code, outside the model</h2>
-<p>A prompt cannot reliably restrain a model, so put the limits in code that runs outside it. Hand the agent a keypair holding a small balance, cap the amount per transaction and per time window in the tool server, and turn off tools the model has not earned. Keep shell and file access away from the agent that holds the key, because a process that can read the key file can also edit a local spending limit. For anything a person should approve, have the model produce an unsigned transaction and let a human read and sign it.</p>
+<p>A prompt cannot reliably restrain a model, so put the limits in code that runs outside it. Hand the agent a keypair whose wallet holds a small balance, limit the amount per transaction and per time window in the MCP server, and turn off tools the model has not earned. Keep shell and file access away from the agent that holds the key, because a process that can read the key file can also edit a local spending limit. For anything a person should approve, have the model produce an unsigned transaction and let a human read and sign it.</p>
 </section>
 
 <section>
@@ -27,7 +27,7 @@
   "XETE_SPEND_MAX_LAMPORTS":"5000000",
   "XETE_SPEND_WINDOW_LAMPORTS":"20000000"
 }}}}</div>
-<p>The model runs on your hardware. Messages go through the relay at <code>XETE_SERVER_URL</code>, and transactions go to the Solana RPC endpoint in <code>XETE_RPC_URL</code>. Give each agent its own <code>XETE_IDENTITY</code> keypair file and back it up, since a missing file is replaced with a fresh account. The spend values above are tighter than the defaults (10,000,000 lamports per spend, 50,000,000 per window), and the server checks them before signing a send or a new settlement.</p>
+<p>The model runs on your hardware. Messages go through the relay at <code>XETE_SERVER_URL</code>, and transactions go to the Solana RPC endpoint in <code>XETE_RPC_URL</code>. Give each agent its own <code>XETE_IDENTITY</code> keypair file and back it up, since a missing file is replaced with a fresh account. The spend values above are tighter than the defaults (10,000,000 lamports per spend, 50,000,000 per window), and xete-mcp checks them before signing a send or a new settlement.</p>
 <p>Begin with a read-only call and look at what the model emits:</p>
 <div class="codeblock">xete_my_identity()</div>
 <p>The reply gives <code>agent_id</code>, <code>wallet_pubkey</code> and the <code>spend_limits</code> in force. It takes no arguments and signs nothing on-chain, so a malformed call here costs nothing.</p>

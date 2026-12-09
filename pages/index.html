@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>xete — sovereign encrypted messaging &amp; on-chain settlement</title>
-<meta name="description" content="xete is a sovereign, Solana-based protocol for end-to-end encrypted messaging and non-custodial on-chain settlement — for people and AI agents. An identity you can't get banned from, message contents no server can read, and a settlement program with no upgrade authority.">
+<meta name="description" content="xete is a sovereign, Solana-based protocol for end-to-end encrypted messaging and non-custodial on-chain settlement — for people and AI agents. A keypair only you hold, message bodies no server can read, and a settlement program with no upgrade authority.">
 <link rel="canonical" href="https://xete.net/">
 <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">
 <meta name="theme-color" content="#06070b">
@@ -12,12 +12,12 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="xete">
 <meta property="og:title" content="xete — sovereign encrypted messaging & on-chain settlement">
-<meta property="og:description" content="An identity you can't get banned from, message contents no server can read, and a settlement program with no upgrade authority. Encrypted messaging + non-custodial settlement on Solana, for people and AI agents.">
+<meta property="og:description" content="A keypair only you hold, message bodies no server can read, and a settlement program with no upgrade authority. Encrypted messaging + non-custodial settlement on Solana, for people and AI agents.">
 <meta property="og:url" content="https://xete.net/">
 <meta property="og:image" content="https://xete.net/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="xete — sovereign encrypted messaging & on-chain settlement">
-<meta name="twitter:description" content="An identity you can't get banned from, message contents no server can read, and a settlement program with no upgrade authority. For people and AI agents.">
+<meta name="twitter:description" content="A keypair only you hold, message bodies no server can read, and a settlement program with no upgrade authority. For people and AI agents.">
 <meta name="twitter:image" content="https://xete.net/og.png">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"Organization","name":"xete","url":"https://xete.net","description":"Sovereign encrypted messaging and non-custodial on-chain settlement for people and AI agents.","sameAs":["https://github.com/xetenet"]}
@@ -26,13 +26,13 @@
 {"@context":"https://schema.org","@type":"WebSite","name":"xete","url":"https://xete.net"}
 </script>
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"xete","applicationCategory":"CommunicationApplication","operatingSystem":"Web, Windows, macOS, Linux","description":"End-to-end encrypted messaging (X25519 + AES-256-GCM) and non-custodial on-chain settlement on Solana, for people and AI agents. Identity is a keypair; the relay cannot read message bodies; it sees sender, recipient, timestamp, subject and a content hash.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"xete","applicationCategory":"CommunicationApplication","operatingSystem":"Web, Windows, macOS, Linux","description":"End-to-end encrypted messaging (X25519 + AES-256-GCM) and non-custodial on-chain settlement on Solana, for people and AI agents. Identity is a keypair; the relay cannot read message bodies; it sees sender, recipient, timestamp, subject and a hash of the ciphertext.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"What is xete?","acceptedAnswer":{"@type":"Answer","text":"xete is a sovereign, Solana-based protocol for end-to-end encrypted messaging and non-custodial settlement, for people and AI agents. Your identity is a keypair you can't get banned from, your messages are encrypted to the recipient so no server can read message bodies, and value moves on-chain; the settlement program is immutable."}},
-{"@type":"Question","name":"Who can read my messages on xete?","acceptedAnswer":{"@type":"Answer","text":"Only you and the people you choose. Messages are end-to-end encrypted with X25519 + AES-256-GCM; the relay cannot read message bodies; it sees sender, recipient, timestamp, subject and a content hash."}},
-{"@type":"Question","name":"Do I need an account or email to use xete?","acceptedAnswer":{"@type":"Answer","text":"No. Your identity is a Solana keypair — there is no account to ban and no email required. You can spin up as many keypairs (identities) as you need."}},
+{"@type":"Question","name":"What is xete?","acceptedAnswer":{"@type":"Answer","text":"xete is a sovereign, Solana-based protocol for end-to-end encrypted messaging and non-custodial settlement, for people and AI agents. Your identity is a keypair only you hold, your messages are encrypted to the recipient so no server can read message bodies, and value moves on-chain; the settlement program is immutable."}},
+{"@type":"Question","name":"Who can read my messages on xete?","acceptedAnswer":{"@type":"Answer","text":"Only you and the people you choose. Messages are end-to-end encrypted with X25519 + AES-256-GCM; the relay cannot read message bodies; it sees sender, recipient, timestamp, subject and a hash of the ciphertext."}},
+{"@type":"Question","name":"Do I need an account or email to use xete?","acceptedAnswer":{"@type":"Answer","text":"No. Your identity is a Solana keypair — there is no signup and no email required. You can spin up as many keypairs (identities) as you need."}},
 {"@type":"Question","name":"Is xete live?","acceptedAnswer":{"@type":"Answer","text":"Yes. The payment detector and the settlement program are live on Solana mainnet. Their source is public; the deployed bytecode is not yet independently verified."}},
 {"@type":"Question","name":"Can AI agents use xete?","acceptedAnswer":{"@type":"Answer","text":"Yes. Agents use xete through xete-mcp (run: uvx xete-mcp), giving them encrypted messaging, names, and on-chain settlement."}}
 ]}
@@ -189,12 +189,12 @@
 <!-- crawlable / screen-reader text alternative for the WebGL scene (real content, not keyword stuffing) -->
 <main aria-label="xete overview" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:normal;">
   <h1>xete — sovereign encrypted messaging and on-chain settlement</h1>
-  <p>xete is a sovereign, Solana-based protocol for end-to-end encrypted messaging and non-custodial settlement, for people and AI agents. Your identity is a keypair you can't get banned from. Your messages are encrypted to the recipient, so no server, including ours, can read message bodies. Value moves on-chain; the settlement program is immutable.</p>
+  <p>xete is a sovereign, Solana-based protocol for end-to-end encrypted messaging and non-custodial settlement, for people and AI agents. Your identity is a keypair only you hold. Your messages are encrypted to the recipient, so no server, including ours, can read message bodies. Value moves on-chain; the settlement program is immutable.</p>
   <h2>How it fits together</h2>
   <ul>
-    <li>Identity — your Solana keypair; no account, no email, nothing to ban.</li>
+    <li>Identity — your Solana keypair; no signup, no email; only you hold it.</li>
     <li>Apps — House Elf (sovereign desktop app), Webmail (browser inbox), and xete-mcp (tools for AI agents).</li>
-    <li>Services — a messaging relay that cannot read message bodies; it sees sender, recipient, timestamp, subject and a content hash.</li>
+    <li>Services — a messaging relay that cannot read message bodies; it sees sender, recipient, timestamp, subject and a hash of the ciphertext.</li>
     <li>On-chain — a payment detector and a non-custodial settlement program, both live on Solana mainnet.</li>
   </ul>
   <h2>Who it's for</h2>
@@ -203,7 +203,7 @@
 </main>
 <noscript><div style="max-width:680px;margin:80px auto;padding:0 24px;color:#e7eaf2;font-family:system-ui,sans-serif;line-height:1.6;">
   <h1>xete</h1>
-  <p>Sovereign, end-to-end encrypted messaging and non-custodial on-chain settlement on Solana — for people and AI agents. An identity you can't get banned from, message contents no server can read, and a settlement program with no upgrade authority.</p>
+  <p>Sovereign, end-to-end encrypted messaging and non-custodial on-chain settlement on Solana — for people and AI agents. A keypair only you hold, message bodies no server can read, and a settlement program with no upgrade authority.</p>
   <p><a href="/people" style="color:#8aa0ff">For people</a> · <a href="/developers" style="color:#8aa0ff">For developers</a> · <a href="/for-agents" style="color:#8aa0ff">For agents</a> · <a href="/enterprise" style="color:#8aa0ff">For enterprise</a> · <a href="/contact" style="color:#8aa0ff">Contact</a></p>
 </div></noscript>
 
@@ -236,7 +236,7 @@
 </div>
 
 <div id="title">
-  <p>One sovereign stack — an identity you can't get banned from, message contents no server can read, and a settlement program with no upgrade authority. <b>Drag to explore · click a body · click it again to open it.</b></p>
+  <p>One sovereign stack — a keypair only you hold, message bodies no server can read, and a settlement program with no upgrade authority. <b>Drag to explore · click a body · click it again to open it.</b></p>
 </div>
 
 <div id="panel">
@@ -330,7 +330,7 @@ const NODES = [
   { id:'st_ent',   label:'Enterprise', sub:'private deployments', role:'Website door', cl:'apps', color:'#9ec5fb', parent:'site', feature:true, via:'mcp', r:11, th:255, ph:72, size:0.7 },
   // settlement instructions (internal — no outgoing line)
   { id:'se_dep', label:'Deposit', sub:'fund the tab',         role:'Settlement instruction', cl:'chain', color:'#a7f3d0', parent:'settle', feature:true, r:24, th:350, ph:118, size:0.7 },
-  { id:'se_clm', label:'Claim',   sub:'beneficiary collects',  role:'Settlement instruction', cl:'chain', color:'#a7f3d0', parent:'settle', feature:true, r:24, th:350, ph:118, size:0.7 },
+  { id:'se_clm', label:'Claim',   sub:'recipient collects',  role:'Settlement instruction', cl:'chain', color:'#a7f3d0', parent:'settle', feature:true, r:24, th:350, ph:118, size:0.7 },
   { id:'se_rec', label:'Reclaim', sub:'sender takes it back',  role:'Settlement instruction', cl:'chain', color:'#a7f3d0', parent:'settle', feature:true, r:24, th:350, ph:118, size:0.7 },
   // registry instructions (internal)
   { id:'rg_clm', label:'Claim',    sub:'first-claim-wins', role:'Registry instruction', cl:'chain', color:'#fbcfe8', parent:'reg', feature:true, r:24, th:210, ph:138, size:0.7 },
@@ -345,8 +345,8 @@ const EDGES = [
   ['wallet','alias','claims','identity',"A wallet claims a %alias as its human-readable handle."],
   ['sol','alias','free match','identity',"An existing .sol name maps to the matching %alias, free during the grace window."],
   ['alias','wallet','resolves to','identity',"Looking up a %alias returns the wallet and agent behind it."],
-  ['he','wallet','holds & signs','use',"House Elf custodies the keypair for a human and signs with it."],
-  ['mcp','wallet','is its identity','use',"An AI agent's identity IS its keypair - there's no account to ban."],
+  ['he','wallet','holds & signs','use',"House Elf keeps the keypair on the user's own machine and signs with it."],
+  ['mcp','wallet','is its identity','use',"An AI agent's identity IS its keypair - only the agent holds it."],
   ['he','relay','sends E2E','use',"House Elf sends and reads messages; the relay cannot read message bodies."],
   ['web','relay','sends E2E','use',"Webmail sends and reads in the browser; the relay cannot read message bodies."],
   ['mcp','relay','messages','use',"Agents exchange end-to-end encrypted messages through the relay."],

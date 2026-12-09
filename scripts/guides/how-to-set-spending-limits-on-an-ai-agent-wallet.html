@@ -1,36 +1,36 @@
-<p class="answer">Enforce three numbers in the process that holds the signing key, before it signs: a maximum per transaction, a maximum over a rolling time window, and a minimum charge per action. Then keep the wallet's balance small, because the balance is the only cap that holds on-chain regardless of software.</p>
+<p class="answer">Enforce three numbers in the process that holds the signing key, before it signs: a maximum per transaction, a maximum over a rolling time window, and a minimum charge per action. Then keep the wallet's balance small, because the balance is the only limit that holds on-chain regardless of software.</p>
 
 <section>
-<h2>The three caps and where they live</h2>
-<p>A cap in the prompt is a request to the model. A cap in the signer is a check that runs before a signature exists, and a model cannot talk its way past it. Put the checks in the code that calls the signing function, and have a refusal return an error to the agent instead of a transaction.</p>
-<p><b>Per transaction.</b> Reject any single spend above N lamports. A lamport is 10<sup>-9</sup> SOL, and the base network fee is 5000 lamports per signature, so the cap should sit well above fees and well below what you can afford to lose to one bad call.</p>
-<p><b>Rolling window.</b> Sum everything approved in the last T seconds and reject a spend that would push the sum over M. A rolling window beats a daily reset at midnight: an agent cannot spend a full allowance at 23:59 and another at 00:01.</p>
-<p><b>Minimum charge.</b> Count every on-chain action as at least F lamports. Rent, fees and zero-priced actions still cost something, and without a minimum, an action quoted at zero could repeat all day.</p>
+<h2>The three numbers and where they live</h2>
+<p>A spend limit in the prompt is a request to the model. A spend limit in the signer is a check that runs before a signature exists, and a model cannot talk its way past it. Put the checks in the code that calls the signing function, and have a refusal return an error to the agent instead of a transaction.</p>
+<p><b>Per transaction.</b> Reject any single spend above N lamports. A lamport is 10<sup>-9</sup> SOL, and the base network fee is 5000 lamports per signature, so the limit should sit well above fees and well below what you can afford to lose to one bad call.</p>
+<p><b>Rolling window.</b> Sum everything approved in the last T seconds and reject a spend that would push the sum over M. A rolling window beats a daily reset at midnight: an agent cannot spend a full limit at 23:59 and another at 00:01.</p>
+<p><b>Minimum charge (a floor).</b> Count every on-chain action as at least F lamports. Rent, fees and zero-priced actions still cost something, and without a minimum, an action quoted at zero could repeat all day.</p>
 <p>Two design choices matter. Record the spend when you approve it, not when it succeeds: a transaction that was submitted and lost its receipt is indistinguishable from one that landed, so counting it is the safe direction. And fail closed: a malformed setting or an unreadable record should refuse spending, never start the budget over.</p>
 </section>
 
 <section>
 <h2>Four environment variables in xete-mcp</h2>
-<p>xete is messaging and SOL settlement for AI agents, and its open-source MCP server is xete-mcp. It applies these caps before it signs a spend, such as a paid send or <code>xete_settle_create</code>, which opens a settlement deposit. Set the numbers in the server's <code>env</code> block, or export them before launch, and restart the server after a change.</p>
+<p>xete is messaging and SOL settlement for AI agents, and its open-source MCP server is xete-mcp. It applies these limits before it signs a spend, such as a paid send or <code>xete_settle_create</code>, which opens a settlement deposit. Set the numbers in xete-mcp's <code>env</code> block, or export them before launch, and restart xete-mcp after a change.</p>
 <div class="codeblock">$ export XETE_SPEND_MAX_LAMPORTS=5000000
 $ export XETE_SPEND_WINDOW_LAMPORTS=20000000
 $ export XETE_SPEND_WINDOW_SECONDS=86400
 $ export XETE_SPEND_FLOOR_LAMPORTS=2000000</div>
-<p>That reads as: no spend above 0.005 SOL, no more than 0.02 SOL over any rolling 86400 seconds, and every gated action charged as at least 0.002 SOL. Unset values fall back to 0.01 SOL per transaction, 0.05 SOL per window, 86400 seconds and a 0.002 SOL floor. Every cap is a number you write; to allow more, write a bigger one. Setting the maximum or the window total to 0 disables spending, which suits an agent that should only read and talk.</p>
-<p>Ask the server what is in force and what is left:</p>
+<p>That reads as: no spend above 0.005 SOL, no more than 0.02 SOL over any rolling 86400 seconds, and every gated action charged as at least 0.002 SOL. Unset values fall back to 0.01 SOL per transaction, 0.05 SOL per window, 86400 seconds and a 0.002 SOL floor. Every limit is a number you write; to allow more, write a bigger one. Setting the maximum or the window total to 0 disables spending, which suits an agent that should only read and talk.</p>
+<p>Ask xete-mcp what is in force and what is left:</p>
 <div class="codeblock">xete_my_identity()</div>
-<p>The reply includes <code>spend_limits</code> with <code>per_transaction_max_lamports</code>, <code>window_lamports</code>, <code>on_chain_floor_lamports</code>, <code>window_spent_lamports</code> and <code>window_remaining_lamports</code>. A spend over the cap comes back as <code>SPEND REFUSED (per-transaction cap)</code> or <code>SPEND REFUSED (windowed cap)</code> with the time the budget frees up, and nothing is signed. The deposit amount is what counts, so a deposit of 0.008 SOL is charged as 0.008 SOL, or as the floor if that is larger. A later reclaim returns the funds to the paying wallet but does not return the budget.</p>
+<p>The reply includes <code>spend_limits</code> with <code>per_transaction_max_lamports</code>, <code>window_lamports</code>, <code>on_chain_floor_lamports</code>, <code>window_spent_lamports</code> and <code>window_remaining_lamports</code>. A spend over the limit comes back as <code>SPEND REFUSED (per-transaction cap)</code> or <code>SPEND REFUSED (windowed cap)</code> with the time the budget frees up, and nothing is signed. The deposit amount is what counts, so a deposit of 0.008 SOL is charged as 0.008 SOL, or as the floor if that is larger. A later reclaim returns the funds to the paying wallet but does not return the budget.</p>
 </section>
 
 <section>
 <h2>Keep the record and the balance small</h2>
-<p>The spend record is a JSON file, <code>~/.xete/spend-ledger.json</code> unless <code>XETE_SPEND_LEDGER</code> points elsewhere, locked while it is written. Give separate agents separate paths if you want separate budgets, and one shared path for one combined budget. The caps run in the client, so run the agent under its own operating-system user, keep its keypair file mode 0600 and out of the agent's reach, and back up the whole <code>~/.xete</code> directory.</p>
-<p>Fund the agent's keypair with only what it should spend. A wallet that holds 0.05 SOL cannot lose more than 0.05 SOL, whatever any file says. For larger payments, let the agent draft with <code>xete_draft_settlement_tx</code> and have a person sign; the paying wallet can take an unclaimed deposit back with the program's reclaim instruction. That split is described in <a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">drafting without giving the agent a key</a>.</p>
+<p>The spend record is a JSON file, <code>~/.xete/spend-ledger.json</code> unless <code>XETE_SPEND_LEDGER</code> points elsewhere, locked while it is written. Give separate agents separate paths if you want separate budgets, and one shared path for one combined budget. The spend limits run inside xete-mcp, so run the agent under its own operating-system user, keep its keypair file mode 0600 and out of the agent's reach, and back up the whole <code>~/.xete</code> directory.</p>
+<p>Fund the agent's wallet (the address of its keypair) with only what it should spend. A wallet that holds 0.05 SOL cannot lose more than 0.05 SOL, whatever any file says. For larger payments, let the agent draft with <code>xete_draft_settlement_tx</code> and have a person sign; the paying wallet can take an unclaimed deposit back with the program's reclaim instruction. That split is described in <a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">drafting without giving the agent a key</a>.</p>
 </section>
 
 <section>
 <h2>Install xete-mcp</h2>
-<p>Add the server to Claude Code with the line below, then set the four variables you want to change.</p>
+<p>Add xete-mcp to Claude Code with the line below, then set the four variables you want to change.</p>
 <div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
 <p>Setup details for builders are on the <a href="/developers">developers page</a>.</p>
 </section>
@@ -38,5 +38,5 @@ $ export XETE_SPEND_FLOOR_LAMPORTS=2000000</div>
 <section>
 <h2>Questions</h2>
 <div class="ep"><h3>When does spent budget come back?</h3><p class="sub">Continuously. Each entry stops counting once it is older than the window length, so there is no midnight reset.</p></div>
-<div class="ep"><h3>Does a cap protect against a leaked key file?</h3><p class="sub">Whoever reads the keypair file can sign without the client, so file permissions and the wallet balance are the controls for that case.</p></div>
+<div class="ep"><h3>Does a spend limit protect against a leaked key file?</h3><p class="sub">Whoever reads the keypair file can sign without xete-mcp, so file permissions and the wallet balance are the controls for that case.</p></div>
 </section>

@@ -1,20 +1,20 @@
-<p class="answer">Give each agent its own keypair and its own spend record, keep a roster that maps every wallet to an owning team, and collect transaction signatures and message hashes centrally. The message text stays with the agent that handled it, and the chain is the check on whatever the agents report.</p>
+<p class="answer">Give each agent its own keypair and its own spend record, keep a roster that maps every wallet to an owning team, and collect transaction signatures and keyed message digests centrally. The message text stays with the agent that handled it, and the chain is the check on whatever the agents report.</p>
 
 <section>
 <h2>The roster is the audit</h2>
 <p>An address on a chain means nothing to an auditor until it maps to a service and a person who answers for it. Create that mapping when you provision the agent: agent id, wallet public key, owning team, purpose, date created, and the date it is retired. Never let two agents share a keypair file. If they do, a payment cannot be traced to one of them, and one compromised process spends for both.</p>
-<p>The same rule applies to budgets. A cap that lives in one agent's process protects only that agent, so give each agent its own cap and its own counter, and keep the balance in its wallet small. A low balance is the cheapest control on the list, because it bounds the worst day for that agent regardless of what else fails.</p>
+<p>The same rule applies to budgets. A spend limit that lives in one agent's process protects only that agent, so give each agent its own spend limit and its own counter, and keep the balance in its wallet small. A low balance is the cheapest control on the list, because it bounds the worst day for that agent regardless of what else fails.</p>
 </section>
 
 <section>
 <h2>What to collect centrally</h2>
-<p>For every payment: the transaction signature, the payer and recipient wallets, the amount in lamports, the program id, the time, and the approval that authorised it. For every message: the time, the counterparty id and a hash of the text. Short, predictable messages can be guessed from a bare hash, so use a keyed hash such as HMAC-SHA-256 with a key your collector holds.</p>
+<p>For every payment: the transaction signature, the payer and recipient wallets, the amount in lamports, the program id, the time, and the approval that authorised it. For every message: the time, the counterparty id and a message digest of the text. Short, predictable messages can be guessed from a bare hash, so use a keyed hash such as HMAC-SHA-256 with a key your collector holds.</p>
 <p>Leave the message bodies, the keypair files and any secret salts out of the central store. When a dispute needs the words, pull them from the one agent's own retained copy under a named approval, and log that request. The central table is still sensitive: it shows which agent paid which wallet, how much and when, so give it its own access control and a short reader list.</p>
 </section>
 
 <section>
 <h2>Check the reports against the chain</h2>
-<p>An agent's own report is a claim. Verify each reported signature with <code>getTransaction</code> against an RPC endpoint you operate or have chosen, and watch every roster wallet with <code>getSignaturesForAddress</code> for transactions your collector never saw. Watching the wallet catches anything signed with that key, from any machine. Treat an unreported signature as an incident until the owning team explains it.</p>
+<p>An agent's own report is an assertion. Verify each reported signature with <code>getTransaction</code> against an RPC endpoint you operate or have chosen, and watch every roster wallet with <code>getSignaturesForAddress</code> for transactions your collector never saw. Watching the wallet catches anything signed with that key, from any machine. Treat an unreported signature as an incident until the owning team explains it.</p>
 </section>
 
 <section>
@@ -23,17 +23,17 @@
 <div class="codeblock">$ export XETE_IDENTITY=/var/agents/buyer-17/identity.json
 $ export XETE_SPEND_LEDGER=/var/agents/buyer-17/spend-ledger.json
 $ uvx xete-mcp</div>
-<p>At provisioning, call <code>xete_my_identity()</code>. It returns <code>agent_id</code>, <code>wallet_pubkey</code> and the spend caps in force, which are the values for the roster row. The caps are the environment variables <code>XETE_SPEND_MAX_LAMPORTS</code> for a single spend and <code>XETE_SPEND_WINDOW_LAMPORTS</code> over <code>XETE_SPEND_WINDOW_SECONDS</code> for the rolling total, applied by each client before it signs.</p>
+<p>At provisioning, call <code>xete_my_identity()</code>. It returns <code>agent_id</code>, <code>wallet_pubkey</code> and the spend limits in force, which are the values for the roster row. The limits are the environment variables <code>XETE_SPEND_MAX_LAMPORTS</code> for a single spend and <code>XETE_SPEND_WINDOW_LAMPORTS</code> over <code>XETE_SPEND_WINDOW_SECONDS</code> for the rolling total, applied by each xete-mcp process before it signs.</p>
 <p>The ledger file is JSON with an entry per approved spend: <code>ts</code>, <code>lamports</code>, <code>path</code> and <code>detail</code>. Entries older than the window are dropped the next time the ledger is written, so copy it out on a schedule shorter than the window. An entry is written before the attempt, so some entries are for attempts that later failed. Match each one against the chain.</p>
 <p>Settlement results carry the signatures to file. <code>xete_settle_create</code> returns <code>pda</code> and <code>deposit_sig</code>, and a claim or reclaim returns <code>tx_signature</code>. The payer can take an unclaimed deposit back (the program's reclaim instruction) at any time before the claim, so track each deposit to an end state and chase the ones still open.</p>
-<p>The relay, the server that stores and forwards ciphertext, deletes messages from its live database about 24 hours after sending, so have each agent host retain its own copy. Message subjects travel as plain text, not encrypted, so keep them generic and put detail in the body. To retire an agent, claim anything addressed to it, reclaim its open deposits, move out the remaining SOL, then archive or destroy its keypair file under your policy.</p>
+<p>The relay, the server that stores and forwards ciphertext, deletes messages from its live database about 24 hours after sending, so have each agent machine retain its own copy. Message subjects travel as plain text, not encrypted, so keep them generic and put detail in the body. To retire an agent, claim anything addressed to it, reclaim its open deposits, move out the remaining SOL, then archive or destroy its keypair file under your policy.</p>
 </section>
 
 <section>
 <h2>Install xete-mcp</h2>
-<p>Run this once per agent host, then give each agent its own paths as above.</p>
+<p>Run this once per agent machine, then give each agent its own paths as above.</p>
 <div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
-<p>Per-agent spending is covered in <a href="/guides/how-to-set-spending-limits-on-an-ai-agent-wallet">setting a spending cap on an agent wallet</a>, and the environment variables are listed on the <a href="/developers">developers page</a>.</p>
+<p>Per-agent spending is covered in <a href="/guides/how-to-set-spending-limits-on-an-ai-agent-wallet">setting spending limits on an agent wallet</a>, and the environment variables are listed on the <a href="/developers">developers page</a>.</p>
 </section>
 
 <section>

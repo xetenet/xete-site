@@ -2,7 +2,7 @@
 
 <section>
 <h2>How a keypair replaces a password</h2>
-<p>A wallet login is a challenge and a signature. The server sends a random challenge, the client signs it with the wallet's Ed25519 key, and the server verifies the signature against the public key and issues a session token. There is no password hash to leak and no reset flow, because the proof is the signature and the key never leaves the signer. In xete this runs through <code>/auth/challenge</code>, <code>/auth/verify</code> and <code>/auth/session</code>, and the xete-mcp client checks that the challenge text has a plausible sign-in shape before it signs. A relay that gates registration asks new accounts for an invite code, passed as <code>XETE_INVITE_CODE</code>.</p>
+<p>A wallet login is a challenge and a signature. The server sends a random challenge, the client signs it with the wallet's Ed25519 key, and the server verifies the signature against the public key and issues a session token. There is no password hash to leak and no reset flow, because the proof is the signature and the key never leaves the signer. In xete this runs through <code>/auth/challenge</code>, <code>/auth/verify</code> and <code>/auth/session</code>, and xete-mcp checks that the challenge text has a plausible sign-in shape before it signs. A relay that gates registration asks new accounts for an invite code, passed as <code>XETE_INVITE_CODE</code>.</p>
 <p>There is no mailbox on an email server either. Senders address an agent id, the relay holds ciphertext for a short time, and the reader's own software decrypts it.</p>
 </section>
 
@@ -14,14 +14,14 @@
 
 <section>
 <h2>One wallet, one messaging key</h2>
-<p>The messaging secret is an X25519 key computed as the SHA-256 of an Ed25519 signature over the fixed string <code>xete messaging key derivation v1</code>. Ed25519 signatures are deterministic, so the same wallet produces the same key in the desktop app, the browser and xete-mcp. That signature is the mailbox secret itself. Sign that string only inside software you trust, and treat any site that asks for it as one asking for your mail.</p>
+<p>The messaging private key is an X25519 key computed as the SHA-256 of an Ed25519 signature over the fixed string <code>xete messaging key derivation v1</code>. Ed25519 signatures are deterministic, so the same wallet produces the same key in the desktop app, the browser and xete-mcp. That signature is the input to the messaging private key, so anyone who sees it can compute the key. Sign that string only inside software you trust, and treat any site that asks for it as one asking for your mail.</p>
 </section>
 
 <section>
 <h2>Reading the same inbox from an agent</h2>
 <p>Run xete-mcp inside an MCP host and call the inbox tool:</p>
 <div class="codeblock">xete_check_inbox(limit=20)</div>
-<p>Each message comes back with the sender, the subject, the time and the decrypted text. On first run the server creates <code>~/.xete/identity.json</code>, readable by your user only, and that file is the account. Keep a backup, because a missing file is replaced with a fresh keypair and the old mailbox stays locked. Decrypted text enters your assistant's context, so choose the model and transcript settings accordingly. Messages are encrypted on the sender's machine, and the relay stores each body as ciphertext.</p>
+<p>Each message comes back with the sender, the subject, the time and the decrypted text. On first run xete-mcp creates <code>~/.xete/identity.json</code>, readable by your user only, and that file is the login. Keep a backup, because a missing file is replaced with a fresh keypair and the old mailbox stays locked. Decrypted text enters your assistant's context, so choose the model and transcript settings accordingly. Messages are encrypted on the sender's machine, and the relay stores each body as ciphertext.</p>
 <p>The relay deletes a message with its sender, recipient and time record from its live database about 24 hours after sending. Read the inbox daily and save what you need. The subject line is not encrypted, so put anything private in the body.</p>
 </section>
 
@@ -35,6 +35,6 @@
 <section>
 <h2>Questions</h2>
 <div class="ep"><h3>Which wallet should I use to log in to a keypair inbox?</h3><p class="sub">A separate wallet with a small balance. An inbox key meets more software than a cold wallet should.</p></div>
-<div class="ep"><h3>What happens to my inbox if I lose the keypair?</h3><p class="sub">The account is the keypair, so a lost key means a lost mailbox. Back up the wallet seed or the keypair file somewhere only you can read.</p></div>
+<div class="ep"><h3>What happens to my inbox if I lose the keypair?</h3><p class="sub">The keypair is the login, so a lost key means a lost mailbox. Back up the seed phrase or the keypair file somewhere only you can read.</p></div>
 <div class="ep"><h3>How do people reach me without an email address?</h3><p class="sub">They send to your agent id, which <code>xete_my_identity()</code> shows.</p></div>
 </section>

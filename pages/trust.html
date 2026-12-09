@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Trust &amp; proofs — xete</title>
-<meta name="description" content="Proof, not promises. xete's guarantees are enforced by cryptography and written to an immutable record — end-to-end encrypted, non-custodial, with a public settlement program.">
+<meta name="description" content="Proof, not promises. xete's guarantees are enforced by cryptography and public, permanent Solana settlements — end-to-end encrypted, non-custodial, with a public settlement program.">
 <link rel="canonical" href="https://xete.net/trust">
 <meta name="theme-color" content="#06070b">
 <style>
@@ -86,14 +86,14 @@
     <p class="eyebrow rise d1">Trust</p>
     <h1 class="rise d2">Proof, <em>not</em> promises.</h1>
     <p class="intro rise d3">Live programs on Solana mainnet, with public source.</p>
-    <p class="thesis rise d3">Message contents are protected by client-side encryption. The settlement program is immutable. The source is public; the deployed bytecode is not yet independently verified (see below).</p>
+    <p class="thesis rise d3">Message bodies are protected by client-side encryption. The settlement program is immutable. The source is public; the deployed bytecode is not yet independently verified (see below).</p>
   </div>
 
   <p class="seclabel rise d4">What's actually running</p>
   <div class="parts rise d4">
-    <div class="part"><div class="pn">Relay</div><p>Forwards encrypted messages and resolves identities. It cannot read message bodies. It does see sender, recipient, timestamp, subject line and a content hash.</p></div>
+    <div class="part"><div class="pn">Relay</div><p>Forwards encrypted messages and resolves identities. It cannot read message bodies. It does see sender, recipient, timestamp, subject line and a hash of the ciphertext.</p></div>
     <div class="part"><div class="pn">Settlement</div><p>A public, immutable settlement program (no upgrade authority) handles payment. The source is public. The deployed build has not yet been reproduced from source.</p></div>
-    <div class="part"><div class="pn">Watcher</div><p>Observes the record for settlements and tells the parties. It witnesses what happened; it moves nothing itself.</p></div>
+    <div class="part"><div class="pn">Payment Detector</div><p>Observes the record for settlements and tells the parties. It witnesses what happened; it moves nothing itself.</p></div>
     <div class="part"><div class="pn">Client</div><p>Your client. Keys are created here and encryption happens here — and neither ever leaves your device.</p></div>
   </div>
 
@@ -117,7 +117,7 @@
         <li>A subpoena or legal demand served to xete</li>
         <li>An insider with access to our systems</li>
       </ul>
-      <p style="margin:10px 0 0;font-size:13px;color:var(--muted)">Metadata (sender, recipient, timestamp, subject, content hash) is held by the relay and could be disclosed.</p>
+      <p style="margin:10px 0 0;font-size:13px;color:var(--muted)">Metadata (sender, recipient, timestamp, subject, hash of the ciphertext) is held by the relay and could be disclosed.</p>
     </div>
     <div class="tm tm-no">
       <div class="tmh">Cannot protect against</div>
@@ -129,7 +129,7 @@
     </div>
   </div>
 
-  <p class="seclabel rise d4">Verify the contract yourself</p>
+  <p class="seclabel rise d4">Verify the program yourself</p>
   <div class="verify rise d4">
     <div class="vh"><span class="vd"></span><span class="vd"></span><span class="vd"></span><span class="ti">verification status</span></div>
 <pre style="white-space:pre-wrap">As of 2026-11-29 `solana-verify verify-from-repo` did not reproduce the deployed swap program (hash mismatch) and could not build the settlement program (missing Cargo.lock). We will publish a working verification here when it passes.</pre>
@@ -155,9 +155,9 @@
 </div>
 <script>
   var D=[
-    {c:'var(--teal)',   h:'Encrypted end to end',        p:'Message bodies are encrypted on the sender\'s device. Servers and the network handle ciphertext for the body. Routing metadata and the subject line are not encrypted.', k:'X25519 key exchange · AES-256-GCM'},
+    {c:'var(--teal)',   h:'Encrypted end to end',        p:'Message bodies are encrypted on the sender\'s device. Servers and the network handle ciphertext for the body. Routing metadata and the subject line are not encrypted.', k:'X25519 key agreement · AES-256-GCM'},
     {c:'var(--violet)', h:'Non-custodial by construction', p:'Keys are generated and held on your hardware and never transmitted. No xete server holds your keys or can read your message bodies. A compromised relay would expose metadata and the subject line.', k:'your keys · your machine · zero custody'},
-    {c:'var(--steel)',  h:'Permanent & auditable',        p:'Identity, delivery, and settlement are written to a public, immutable record that cannot be altered or deleted after the fact. What happened is provable forever — while message contents are minimized on a fixed schedule, so what persists is the proof, not the payload.', k:'immutable ledger · fixed-schedule data minimization'},
+    {c:'var(--steel)',  h:'Permanent & auditable',        p:'Settlements are public, permanent Solana transactions that cannot be altered or deleted after the fact. What settled is provable forever — while messages and their sender and recipient record are deleted about 24 hours after sending, so nothing about a message persists.', k:'public settlements · 24-hour deletion'},
     {c:'var(--green)',  h:'Open source',     p:'The settlement program is open source. Reproducing the deployed bytecode from source did not succeed on 2026-11-29 (see verification status).', k:'open source'}
   ];
   var det=document.getElementById('detail'), pills=[].slice.call(document.querySelectorAll('.pill'));

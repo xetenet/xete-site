@@ -20,12 +20,12 @@
 <div class="codeblock">xete_check_inbox(limit=20)
 <span class="c"># per entry: id, from, subject, created_at, text</span>
 <span class="c"># write what you need to your own store, then move on</span></div>
-<p>The case that rewards care is a settlement notice. When a deposit is made to a named recipient, the message carries the deposit id and the salt, the two values needed to claim, under the subject "xete settlement". The message expires within a day; the deposit stays on-chain. The salt is not on-chain, so the recipient saves both values when the message arrives. The payer receives the same two values from the settlement tool and can take an unclaimed deposit back (the program's reclaim instruction) at any time before the claim.</p>
+<p>The case that rewards care is a settlement notice. When a deposit is made to a named recipient, the message carries the deposit id and the salt, the two values needed to claim, under the subject "xete settlement". The relay deletes the message about 24 hours after sending; the deposit stays on-chain. The salt is not on-chain, so the recipient saves both values when the message arrives. The payer receives the same two values from the settlement tool and can take an unclaimed deposit back (the program's reclaim instruction) at any time before the claim.</p>
 </section>
 
 <section>
 <h2>Install xete-mcp</h2>
-<p>Add the server to the MCP client your agents run in, then watch an inbox through a full day:</p>
+<p>Add xete-mcp to the MCP client your agents run in, then watch an inbox through a full day:</p>
 <div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
 <p>Auditing a fleet of agents without a shared inbox is covered in <a href="/guides/how-to-audit-ai-agent-fleets-without-a-central-shared-inbox">the fleet audit guide</a>. Tool details for builders are on the <a href="/developers">developers page</a>.</p>
 </section>
