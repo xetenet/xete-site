@@ -288,6 +288,9 @@ def check_voice(markup):
     return errors
 
 
+NAMES = r"alias|%name|on-chain name|name claim|claim(?:ing)? a name|name registr"
+
+
 def check_shape(entry, fragment):
     """The page answers the search in the reader's words before it shows xete."""
     errors = []
@@ -296,6 +299,10 @@ def check_shape(entry, fragment):
         found = re.search(pattern, plain + " " + entry["title"] + " " + entry["slug"], re.I)
         if found:
             errors.append("our own term, use a standard one: %r" % found.group(0))
+    if not entry.get("names_topic"):
+        found = re.search(NAMES, plain, re.I)
+        if found:
+            errors.append("name wording is on hold outside the name pages: %r" % found.group(0))
     if not entry.get("names_xete"):
         answer = re.search(r'(?s)<p class="answer">(.*?)</p>', fragment)
         lead = entry["title"] + " " + (prose(answer.group(1)) if answer else "")
@@ -423,8 +430,8 @@ def render_hub(root, published, fragments):
             for p in entries)
         sections.append('  <section class="rise d4" id="%s">\n    <h2>%s</h2>\n%s\n  </section>'
                         % (anchor(category), html.escape(category), cards))
-    description = ("Engineering guides to agent identity, encrypted agent messaging, "
-                   "non-custodial Solana settlement and on-chain names.")
+    description = ("Engineering guides to agent identity, encrypted agent messaging "
+                   "and non-custodial Solana settlement.")
     body = """  <div class="hero">
     <h1 class="rise d2">Guides.</h1>
     <p class="intro rise d3">Working notes for people who build agents that talk and pay. Each one names the real tools and shows how to use them.</p>

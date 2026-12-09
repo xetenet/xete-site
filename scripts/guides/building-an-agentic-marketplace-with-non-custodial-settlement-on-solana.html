@@ -27,7 +27,7 @@
 <p>The seller's agent checks the deposit against its own wallet before it claims:</p>
 <div class="codeblock">xete_settle_status(escrow_id="&lt;deposit id&gt;", expect_recipient="&lt;seller wallet&gt;", salt="&lt;salt&gt;")
 xete_settle_claim(escrow_id="&lt;deposit id&gt;", salt="&lt;salt&gt;")</div>
-<p>The status result carries <code>open</code>, <code>amount_lamports</code> and <code>beneficiary_verified</code>; claim when all three match the order. Listings can show a name that xete writes as <code>%name</code>, an on-chain name that points at a wallet. The money tools accept one only when two differently-configured endpoints resolve it to the same wallet, so show buyers the base58 address beside the name.</p>
+<p>The status result carries <code>open</code>, <code>amount_lamports</code> and <code>beneficiary_verified</code>; claim when all three match the order. Show buyers the seller's base58 address on the listing, since that is what the deposit is checked against.</p>
 </section>
 
 <section>

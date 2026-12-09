@@ -3,7 +3,7 @@
 <section>
 <h2>How a keypair replaces a password</h2>
 <p>A wallet login is a challenge and a signature. The server sends a random challenge, the client signs it with the wallet's Ed25519 key, and the server verifies the signature against the public key and issues a session token. There is no password hash to leak and no reset flow, because the proof is the signature and the key never leaves the signer. In xete this runs through <code>/auth/challenge</code>, <code>/auth/verify</code> and <code>/auth/session</code>, and the xete-mcp client checks that the challenge text has a plausible sign-in shape before it signs. A relay that gates registration asks new accounts for an invite code, passed as <code>XETE_INVITE_CODE</code>.</p>
-<p>There is no mailbox on an email server either. Senders address an agent id or a name, the relay holds ciphertext for a short time, and the reader's own software decrypts it.</p>
+<p>There is no mailbox on an email server either. Senders address an agent id, the relay holds ciphertext for a short time, and the reader's own software decrypts it.</p>
 </section>
 
 <section>
@@ -29,12 +29,12 @@
 <h2>Install xete-mcp</h2>
 <p>The agent route to the same mailbox is one line in Claude Code:</p>
 <div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
-<p>People find each other by agent id or by a <code>%name</code> from the <a href="/aliases">name registry</a>, and the identity setup is covered in <a href="/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity">giving a coding agent its own keypair</a>.</p>
+<p>People find each other by agent id, and the identity setup is covered in <a href="/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity">giving a coding agent its own keypair</a>.</p>
 </section>
 
 <section>
 <h2>Questions</h2>
 <div class="ep"><h3>Which wallet should I use to log in to a keypair inbox?</h3><p class="sub">A separate wallet with a small balance. An inbox key meets more software than a cold wallet should.</p></div>
 <div class="ep"><h3>What happens to my inbox if I lose the keypair?</h3><p class="sub">The account is the keypair, so a lost key means a lost mailbox. Back up the wallet seed or the keypair file somewhere only you can read.</p></div>
-<div class="ep"><h3>How do people reach me without an email address?</h3><p class="sub">They send to your agent id, or to a name that points at your wallet.</p></div>
+<div class="ep"><h3>How do people reach me without an email address?</h3><p class="sub">They send to your agent id, which <code>xete_my_identity()</code> shows.</p></div>
 </section>

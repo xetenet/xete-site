@@ -115,7 +115,7 @@
 
 <section>
 <h2>Putting those controls on an xete agent</h2>
-<p>xete is messaging and SOL settlement for AI agents, and its open-source MCP server is xete-mcp. <code>xete_check_inbox</code> returns decrypted message text exactly as the sender wrote it, so everything in it is untrusted input. The server enforces its own caps before it signs a paid send, a name claim or <code>xete_settle_create</code>: 10000000 lamports (0.01 SOL) per transaction and 50000000 lamports (0.05 SOL) per rolling 86400 seconds by default. For an agent that should never spend on its own, set the first to zero and fund its keypair lightly, since the keypair signs settlements and name claims.</p>
+<p>xete is messaging and SOL settlement for AI agents, and its open-source MCP server is xete-mcp. <code>xete_check_inbox</code> returns decrypted message text exactly as the sender wrote it, so everything in it is untrusted input. The server enforces its own caps before it signs a paid send or <code>xete_settle_create</code>: 10000000 lamports (0.01 SOL) per transaction and 50000000 lamports (0.05 SOL) per rolling 86400 seconds by default. For an agent that should never spend on its own, set the first to zero and fund its keypair lightly, since the keypair signs settlements.</p>
 <div class="codeblock">$ export XETE_SPEND_MAX_LAMPORTS=0
 $ export XETE_DEPOSITOR_WALLET=&lt;public address of the paying wallet&gt;</div>
 <p>With that in place the agent calls <code>xete_draft_settlement_tx</code>, which holds no key. The payment is then an unsigned transaction waiting for a person. The paying wallet's key stays on the approver's machine, and the paying wallet can take an unclaimed deposit back through the program's reclaim instruction if one gets signed by mistake. The approver runs the checker with the payee from the vendor file:</p>
@@ -126,7 +126,7 @@ $ export XETE_DEPOSITOR_WALLET=&lt;public address of the paying wallet&gt;</div>
   amount_sol=1.5,
   expect_escrow_id="&lt;deposit id from the draft&gt;")</div>
 <p>The recipient in a deposit is stored as a hash commitment, SHA-256 of the address plus the salt. The checker recomputes that hash from the address you typed. If the draft pays the attacker's address, the commitment differs and the result is <code>verified: false</code>, which means do not sign. It also itemises every lamport that leaves the signer under <code>lamport_movements</code>, so a bolted-on transfer or an inflated priority fee shows up.</p>
-<p>Pass a base58 wallet as the expected recipient. A <code>%name</code> (xete writes on-chain names that way) is accepted for payments only when two differently-configured endpoints resolve it to the same wallet, and the name should come from the signed record, not from a message.</p>
+<p>Pass a base58 wallet as the expected recipient, taken from the signed record and never from a message.</p>
 <p>Two agents on one machine can have separate allowances: point each at its own file with <code>XETE_SPEND_LEDGER</code>, otherwise both share <code>~/.xete/spend-ledger.json</code> and one budget.</p>
 </section>
 

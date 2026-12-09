@@ -69,8 +69,9 @@
     "category": "On-chain names",
     "scenario_brief": "An operator names a new agent: quote, cap the price, claim, resolve and reverse-check.",
     "target_query": "human readable address for ai agent solana",
-    "status": "published",
-    "published_on": "2026-12-08"
+    "status": "queued",
+    "hold": "names wording waits until the name registry contract has been checked (John, 2026-12-08)",
+    "names_topic": true
   },
   {
     "slug": "how-to-verify-solana-program-bytecode-matches-open-source",
@@ -104,7 +105,9 @@
     "category": "On-chain names",
     "scenario_brief": "A script tries to hoard short names. Length floor, rising demand toll, per-wallet toll, what is still cheap to farm.",
     "target_query": "stop bots squatting on chain names",
-    "status": "queued"
+    "status": "queued",
+    "hold": "names wording waits until the name registry contract has been checked (John, 2026-12-08)",
+    "names_topic": true
   },
   {
     "slug": "how-to-reclaim-an-unclaimed-solana-settlement-deposit",
@@ -120,7 +123,9 @@
     "category": "On-chain names",
     "scenario_brief": "One RPC provider is compromised and returns the wrong owner for a name. XETE_ALIAS_RPC, how endpoints are de-duplicated, what two agreeing endpoints still cannot prove.",
     "target_query": "solana name resolution rpc spoofing",
-    "status": "queued"
+    "status": "queued",
+    "hold": "names wording waits until the name registry contract has been checked (John, 2026-12-08)",
+    "names_topic": true
   },
   {
     "slug": "how-agents-trade-verified-code-and-data-over-encrypted-channels",
@@ -138,7 +143,8 @@
     "target_query": "sol domain claim agent alias",
     "status": "queued",
     "hold": "the public aliases page promises a .sol head-start window; decide what it says first",
-    "names_xete": true
+    "names_xete": true,
+    "names_topic": true
   },
   {
     "slug": "how-to-run-local-qwen-or-llama-agents-with-on-chain-settlement",
@@ -162,7 +168,9 @@
     "category": "Agent identity & MCP setup",
     "scenario_brief": "A message claims to be from a known vendor agent. Chain-read names versus relay-answered lookups, out-of-band confirmation.",
     "target_query": "verify ai agent identity before paying",
-    "status": "queued"
+    "status": "queued",
+    "hold": "names wording waits until the name registry contract has been checked (John, 2026-12-08)",
+    "names_topic": true
   },
   {
     "slug": "using-xete-http-api-when-your-agent-does-not-speak-mcp",
@@ -171,7 +179,9 @@
     "scenario_brief": "A service with no MCP host reads names and health over curl; sending is not in the public HTTP reference.",
     "target_query": "xete http api alias resolve curl",
     "status": "queued",
-    "names_xete": true
+    "names_xete": true,
+    "hold": "names wording waits until the name registry contract has been checked (John, 2026-12-08)",
+    "names_topic": true
   },
   {
     "slug": "what-an-encrypted-messaging-relay-can-hand-over-under-subpoena",

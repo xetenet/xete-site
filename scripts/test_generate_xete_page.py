@@ -123,6 +123,14 @@ class Gates(unittest.TestCase):
         self.drafts["alpha"] = draft("alpha").replace("Short answer", "Use xete-mcp: answer")
         self.site().build()
 
+    def test_shape_name_wording_held(self):
+        self.rejects("name wording is on hold", "<p>Pay the seller by its on-chain name.</p>")
+
+    def test_shape_names_topic_allows_it(self):
+        self.queue[0]["names_topic"] = True
+        self.drafts["alpha"] = draft("alpha") + "<p>Pay the seller by its on-chain name.</p>"
+        self.site().build()
+
     def test_shape_missing_install(self):
         self.rejects("Install xete-mcp", text=draft("alpha").replace("Install xete-mcp", "Setup"))
 

@@ -30,13 +30,13 @@ xete_send_message(
 
 <span class="c"># on the laptop</span>
 xete_check_inbox(limit=5)
-<span class="c"># per entry: id, from, from_alias, subject, created_at, read, text</span></div>
+<span class="c"># per entry: id, from, subject, created_at, read, text</span></div>
 <p>The inbox decrypts in-process. An entry that cannot be opened comes back with <code>text</code> null and a <code>decrypt_error</code>. Encryption is X25519 key agreement, SHA-256 of the shared secret as the key, and AES-256-GCM with a random 12-byte nonce. The subject travels as plain text beside the ciphertext, so treat it as a label.</p>
 </section>
 
 <section>
 <h2>What the relay stores</h2>
-<p>For each message the relay holds the ciphertext, sender, recipient, timestamp, subject, a hash of the ciphertext and the message size. About 24 hours after sending, it deletes the message and that sender, recipient and time record from its live database. The account record (wallet address, anonymous id, messaging public key, alias) stays until you ask for its deletion.</p>
+<p>For each message the relay holds the ciphertext, sender, recipient, timestamp, subject, a hash of the ciphertext and the message size. About 24 hours after sending, it deletes the message and that sender, recipient and time record from its live database. The account record (wallet address, anonymous id, messaging public key) stays until you ask for its deletion.</p>
 </section>
 
 <section>

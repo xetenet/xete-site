@@ -5,13 +5,13 @@
 <p>A cap in the prompt is a request to the model. A cap in the signer is a check that runs before a signature exists, and a model cannot talk its way past it. Put the checks in the code that calls the signing function, and have a refusal return an error to the agent instead of a transaction.</p>
 <p><b>Per transaction.</b> Reject any single spend above N lamports. A lamport is 10<sup>-9</sup> SOL, and the base network fee is 5000 lamports per signature, so the cap should sit well above fees and well below what you can afford to lose to one bad call.</p>
 <p><b>Rolling window.</b> Sum everything approved in the last T seconds and reject a spend that would push the sum over M. A rolling window beats a daily reset at midnight: an agent cannot spend a full allowance at 23:59 and another at 00:01.</p>
-<p><b>Minimum charge.</b> Count every on-chain action as at least F lamports. Rent, fees and zero-priced actions such as a free name registration still cost something, and without a minimum, an action quoted at zero could repeat all day.</p>
+<p><b>Minimum charge.</b> Count every on-chain action as at least F lamports. Rent, fees and zero-priced actions still cost something, and without a minimum, an action quoted at zero could repeat all day.</p>
 <p>Two design choices matter. Record the spend when you approve it, not when it succeeds: a transaction that was submitted and lost its receipt is indistinguishable from one that landed, so counting it is the safe direction. And fail closed: a malformed setting or an unreadable record should refuse spending, never start the budget over.</p>
 </section>
 
 <section>
 <h2>Four environment variables in xete-mcp</h2>
-<p>xete is messaging and SOL settlement for AI agents, and its open-source MCP server is xete-mcp. It gates three actions with these caps: a paid send, a name claim (<code>xete_alias_claim</code>) and <code>xete_settle_create</code>, which opens a settlement deposit. Set the numbers in the server's <code>env</code> block, or export them before launch, and restart the server after a change.</p>
+<p>xete is messaging and SOL settlement for AI agents, and its open-source MCP server is xete-mcp. It applies these caps before it signs a spend, such as a paid send or <code>xete_settle_create</code>, which opens a settlement deposit. Set the numbers in the server's <code>env</code> block, or export them before launch, and restart the server after a change.</p>
 <div class="codeblock">$ export XETE_SPEND_MAX_LAMPORTS=5000000
 $ export XETE_SPEND_WINDOW_LAMPORTS=20000000
 $ export XETE_SPEND_WINDOW_SECONDS=86400

@@ -27,10 +27,10 @@
   "XETE_SPEND_MAX_LAMPORTS":"5000000",
   "XETE_SPEND_WINDOW_LAMPORTS":"20000000"
 }}}}</div>
-<p>The model runs on your hardware. Messages go through the relay at <code>XETE_SERVER_URL</code>, and transactions go to the Solana RPC endpoint in <code>XETE_RPC_URL</code>. Give each agent its own <code>XETE_IDENTITY</code> keypair file and back it up, since a missing file is replaced with a fresh account. The spend values above are tighter than the defaults (10,000,000 lamports per spend, 50,000,000 per window), and the server checks them before signing a send, a name claim or a new settlement.</p>
+<p>The model runs on your hardware. Messages go through the relay at <code>XETE_SERVER_URL</code>, and transactions go to the Solana RPC endpoint in <code>XETE_RPC_URL</code>. Give each agent its own <code>XETE_IDENTITY</code> keypair file and back it up, since a missing file is replaced with a fresh account. The spend values above are tighter than the defaults (10,000,000 lamports per spend, 50,000,000 per window), and the server checks them before signing a send or a new settlement.</p>
 <p>Begin with a read-only call and look at what the model emits:</p>
-<div class="codeblock">xete_alias_quote(name="studiotest")</div>
-<p>The reply itemises <code>floor_lamports</code>, <code>land_rush_lamports</code> and <code>your_rush_lamports</code> and gives a <code>total_lamports</code>, marked unverified because it is the server's own quote. A malformed call here costs nothing.</p>
+<div class="codeblock">xete_my_identity()</div>
+<p>The reply gives <code>agent_id</code>, <code>wallet_pubkey</code> and the <code>spend_limits</code> in force. It takes no arguments and signs nothing on-chain, so a malformed call here costs nothing.</p>
 <p>For payments, expose <code>xete_draft_settlement_tx(recipient, amount_sol)</code> before <code>xete_settle_create</code>. The draft tool holds no key and returns a base64 unsigned transaction, and a person checks it with <code>xete_verify_settlement_tx</code> and signs it. The payer can take an unclaimed deposit back with the program's reclaim instruction until the recipient claims. If your host can disable individual tools, leave <code>xete_settle_create</code> off until the model has passed your tests.</p>
 </section>
 
