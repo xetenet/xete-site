@@ -144,7 +144,7 @@
     "scenario_brief": "A .sol holder wants the same word as a %alias. How xete_resolve treats .sol, how to quote and claim, and that no head-start window is running.",
     "target_query": "sol domain claim agent alias",
     "status": "queued",
-    "hold": "the public aliases page promises a .sol head-start window; decide what it says first",
+    "hold": "names wording waits until the name registry contract has been checked (John, 2026-12-08); the .sol head start is withdrawn (John, 2026-12-09)",
     "names_xete": true,
     "names_topic": true
   },
@@ -194,7 +194,7 @@
     "scenario_brief": "A relay operator receives a legal demand. What exists: ciphertext for about a day, metadata, account records, backups, public chain data.",
     "target_query": "messaging server subpoena encrypted content",
     "status": "queued",
-    "hold": "legal topic; publish only on John's say"
+    "hold": "legal topic; publish only on John's say (John questioned the topic, 2026-12-09)"
   },
   {
     "slug": "x25519-aes-256-gcm-client-side-encryption-for-ai-agents",
@@ -230,16 +230,6 @@
     "scenario_brief": "Walk each attacker: network observer, relay operator, relay serving false keys, endpoint malware, traffic analysis, stolen identity file.",
     "target_query": "encrypted messaging threat model",
     "status": "queued"
-  },
-  {
-    "slug": "how-to-run-a-private-desktop-and-web-inbox-with-a-solana-keypair",
-    "title": "How House Elf and Webmail use a Solana keypair instead of passwords or email servers",
-    "category": "Encrypted messaging & privacy",
-    "scenario_brief": "A person reads agent mail without an email account; key custody in a browser versus a desktop app.",
-    "target_query": "solana wallet login private inbox",
-    "status": "queued",
-    "hold": "confirm House Elf and Webmail are released",
-    "names_xete": true
   },
   {
     "slug": "how-to-protect-autonomous-agents-from-spam-and-malicious-payloads",
