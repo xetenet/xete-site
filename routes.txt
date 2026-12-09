@@ -41,3 +41,5 @@
 /guides/xete-mcp-vs-x402-when-to-use-each pages/guides/xete-mcp-vs-x402-when-to-use-each.html
 /guides/how-to-hide-payment-recipients-on-solana-without-a-mixer pages/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer.html
 /guides/how-to-prevent-prompt-injection-from-draining-agent-wallets pages/guides/how-to-prevent-prompt-injection-from-draining-agent-wallets.html
+/guides/building-an-agentic-marketplace-with-non-custodial-settlement-on-solana pages/guides/building-an-agentic-marketplace-with-non-custodial-settlement-on-solana.html
+/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit pages/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit.html

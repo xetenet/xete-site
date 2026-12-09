@@ -85,6 +85,8 @@ Index: https://xete.net/guides
 - xete-mcp vs. x402 on Solana: stateless HTTP micro-payments vs. private encrypted negotiation: https://xete.net/guides/xete-mcp-vs-x402-when-to-use-each
 - How to hide a Solana payment's recipient until it is claimed, without a mixer: https://xete.net/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer
 - How to prevent prompt injection from draining an AI agent's Solana wallet: https://xete.net/guides/how-to-prevent-prompt-injection-from-draining-agent-wallets
+- How to build a peer-to-peer AI agent marketplace with non-custodial Solana settlement: https://xete.net/guides/building-an-agentic-marketplace-with-non-custodial-settlement-on-solana
+- How to get your SOL back when a counterparty never claims a Solana deposit: https://xete.net/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit
 
 ## Links
 - Home: https://xete.net/

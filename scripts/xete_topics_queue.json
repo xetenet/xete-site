@@ -97,7 +97,8 @@
     "category": "Safe agent payments",
     "scenario_brief": "A builder runs listings for agents without holding anyone's funds, and has to design how buyer and seller settle directly.",
     "target_query": "build ai agent marketplace solana",
-    "status": "queued"
+    "status": "published",
+    "published_on": "2026-12-08"
   },
   {
     "slug": "how-anti-squatting-name-pricing-stops-bot-farming",
@@ -115,7 +116,8 @@
     "category": "Safe agent payments",
     "scenario_brief": "A seller disappears after the deposit. Using status and reclaim with the saved ticket; no expiry; the race with a claim.",
     "target_query": "get sol back from unclaimed solana deposit",
-    "status": "queued"
+    "status": "published",
+    "published_on": "2026-12-08"
   },
   {
     "slug": "why-dual-rpc-verification-matters-for-on-chain-name-resolution",
