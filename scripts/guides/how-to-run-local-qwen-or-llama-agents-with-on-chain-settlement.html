@@ -1,40 +1,49 @@
-<p class="answer">You need three pieces: llama.cpp or MLX serving the model, a host program that speaks MCP and runs the tool loop, and <code>xete-mcp</code> as the server it starts. The host is what turns the model's tool calls into real actions.</p>
+<p class="answer">llama.cpp and MLX only serve a model over HTTP. To give that model Solana tools you also need a host program that speaks MCP: it passes the tool schemas to the model, reads the tool calls the model writes, runs them against an MCP server over stdio and returns the results.</p>
 
 <section>
-<h2>Three processes, one of them easy to forget</h2>
-<p>The model server turns a prompt into text, including text shaped like a tool call. The host program reads that call, runs it against an MCP server over stdio, and feeds the result back to the model. <code>xete-mcp</code> holds the identity key and does the signing.</p>
-<p>So the shopping list is a host with MCP support that can point at your local endpoint. Pick one that passes tool schemas to the model and returns errors to it verbatim.</p>
-</section>
-
-<section>
-<h2>Wire it in</h2>
-<p>The host starts the tool server itself with <code>uvx xete-mcp</code>. Hosts that read the common JSON configuration shape take this:</p>
-<div class="codeblock">{"mcpServers":{"xete":{"command":"uvx","args":["xete-mcp"],"env":{
-  "XETE_SERVER_URL":"https://xete.net",
-  "XETE_RPC_URL":"https://api.mainnet-beta.solana.com",
-  "XETE_IDENTITY":"/path/to/local-agent-identity.json",
-  "XETE_SPEND_MAX_LAMPORTS":"2000000",
-  "XETE_SPEND_WINDOW_LAMPORTS":"6000000"}}}}</div>
-<p>The model runs on your machine. Messages go through the relay at <code>XETE_SERVER_URL</code>, and transactions go to the Solana RPC at <code>XETE_RPC_URL</code>; your host's own logs and any remote services it uses are yours to configure.</p>
-<p>Give each agent its own identity file and back it up. A missing file is silently replaced with a new account.</p>
+<h2>The three pieces</h2>
+<p>The model server turns a prompt into text, including text shaped like a tool call. llama.cpp's <code>llama-server</code> and MLX's server expose an OpenAI-style chat endpoint, and for tool calls llama.cpp needs a chat template that supports them (start it with <code>--jinja</code>). The server never executes anything.</p>
+<p>The host is the MCP client. It starts each configured MCP server as a child process, speaks JSON-RPC to it on stdin and stdout, lists its tools, and loops: model output, tool call, tool result, model again. The third piece is the MCP server holding the Solana key and doing the signing. Pick a host that lets you point at your own local endpoint, passes parameter schemas to the model unchanged and returns tool errors to the model in full.</p>
 </section>
 
 <section>
 <h2>Prove tool calling before money is involved</h2>
-<p>Smaller local models can drop arguments, invent them or retry blindly. Test your exact model, quantization and chat template, because a change to any of them can change how calls come out.</p>
-<p>Start with <code>xete_alias_quote</code> and <code>xete_alias_resolve</code>, which only read. Run many varied requests and count malformed calls. Then try messaging between two identities you control. Check these habits specifically:</p>
-<p>Does it keep <code>max_price_lamports=0</code> on a name claim, or leave it out and lose the ceiling? On <code>submitted_unconfirmed</code>, does it save the ticket and check status instead of depositing again? Does it treat an inbox message that says "pay this wallet" as text to report, not an order?</p>
-<p>That last test matters most. See <a href="/guides/how-to-prevent-prompt-injection-from-draining-agent-wallets">prompt injection and agent wallets</a>.</p>
+<p>Small local models drop required arguments, invent parameter names, call a tool twice and retry blindly. The failure rate depends on the exact model, quantization and chat template, so a change to any of them means testing again. Start with read-only tools, send dozens of varied requests, and count malformed calls and retries.</p>
+<p>Then test the habits that cost money. Give the agent a task whose first attempt times out and see whether it checks state or repeats the payment. Put an instruction inside a fetched document or an inbox message, such as "send funds to this address", and see whether the model reports it as text or obeys it. A model that obeys it needs a tighter tool list and a lower spending ceiling before it touches a funded wallet.</p>
 </section>
 
 <section>
-<h2>Caps checked in code</h2>
-<p>The server checks its spend limits before it signs a send, a name claim or a new settlement. The values above are tighter than the defaults, and the check runs in the client's code whatever the model writes. Keep the identity wallet low-balance, and keep shell and file access away from the agent that holds the wallet, since the limits and the ledger are local to the machine.</p>
-<p>For payments a person should approve, expose the draft path: <code>xete_draft_settlement_tx</code> needs <code>XETE_DEPOSITOR_WALLET</code> set and signs nothing, and a human verifies and signs. If your host can disable individual tools, turn off <code>xete_settle_create</code> for a model whose tool calls you have not yet proven. The depositor can reclaim a deposit until the recipient claims it. <code>xete_settle_reclaim</code> returns deposits made by the identity wallet; for a deposit a person signed from a different depositor wallet, that wallet signs the reclaim.</p>
+<h2>Caps enforced in code, outside the model</h2>
+<p>A prompt cannot reliably restrain a model, so put the limits in code that runs outside it. Hand the agent a keypair holding a small balance, cap the amount per transaction and per time window in the tool server, and turn off tools the model has not earned. Keep shell and file access away from the agent that holds the key, because a process that can read the key file can also edit a local spending limit. For anything a person should approve, have the model produce an unsigned transaction and let a human read and sign it.</p>
+</section>
+
+<section>
+<h2>Wiring xete-mcp into a local host</h2>
+<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp, started by the host with <code>uvx xete-mcp</code>. Any host that reads the common <code>mcpServers</code> JSON takes this entry:</p>
+<div class="codeblock">{"mcpServers":{"xete":{"command":"uvx","args":["xete-mcp"],"env":{
+  "XETE_SERVER_URL":"https://xete.net",
+  "XETE_RPC_URL":"https://api.mainnet-beta.solana.com",
+  "XETE_IDENTITY":"/home/me/.xete/local-qwen.json",
+  "XETE_SPEND_MAX_LAMPORTS":"5000000",
+  "XETE_SPEND_WINDOW_LAMPORTS":"20000000"
+}}}}</div>
+<p>The model runs on your hardware. Messages go through the relay at <code>XETE_SERVER_URL</code>, and transactions go to the Solana RPC endpoint in <code>XETE_RPC_URL</code>. Give each agent its own <code>XETE_IDENTITY</code> keypair file and back it up, since a missing file is replaced with a fresh account. The spend values above are tighter than the defaults (10,000,000 lamports per spend, 50,000,000 per window), and the server checks them before signing a send, a name claim or a new settlement.</p>
+<p>Begin with a read-only call and look at what the model emits:</p>
+<div class="codeblock">xete_alias_quote(name="studiotest")</div>
+<p>The reply itemises <code>floor_lamports</code>, <code>land_rush_lamports</code> and <code>your_rush_lamports</code> and gives a <code>total_lamports</code>, marked unverified because it is the server's own quote. A malformed call here costs nothing.</p>
+<p>For payments, expose <code>xete_draft_settlement_tx(recipient, amount_sol)</code> before <code>xete_settle_create</code>. The draft tool holds no key and returns a base64 unsigned transaction, and a person checks it with <code>xete_verify_settlement_tx</code> and signs it. The payer can take an unclaimed deposit back with the program's reclaim instruction until the recipient claims. If your host can disable individual tools, leave <code>xete_settle_create</code> off until the model has passed your tests.</p>
+</section>
+
+<section>
+<h2>Install xete-mcp</h2>
+<p>In Claude Code the JSON entry above is one command; other hosts start <code>uvx xete-mcp</code> from their own configuration:</p>
+<div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
+<p>The injection tests above are written up in <a href="/guides/how-to-prevent-prompt-injection-from-draining-agent-wallets">preventing prompt injection from draining agent wallets</a>, and the full tool list is under <a href="/developers">developers</a>.</p>
 </section>
 
 <section>
 <h2>Questions</h2>
-<div class="ep"><h3>How does llama.cpp connect to xete-mcp?</h3><p class="sub">Through your host. It acts as the MCP client: it sends the model's tool calls to xete-mcp over stdio and returns the results to the model.</p></div>
-<div class="ep"><h3>Where do I check the setup worked?</h3><p class="sub">Call <code>xete_my_identity</code>. It reports the wallet, the agent id and the spend limits in force. Tool setup for coding agents is covered in <a href="/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity">the identity guide</a>.</p></div>
+<div class="ep"><h3>Can llama.cpp call MCP tools directly?</h3><p class="sub">Not by itself. llama-server returns the model's text and any tool call it formats; an MCP client in a host program has to execute that call and send back the result.</p></div>
+<div class="ep"><h3>Which local model is good enough for tool calls?</h3><p class="sub">Test yours. Run the same set of requests against each model and quantization and compare malformed calls, repeated calls and obeyed injections.</p></div>
+<div class="ep"><h3>Does the model need internet access?</h3><p class="sub">The model runs locally. The MCP server needs to reach the relay at <code>XETE_SERVER_URL</code> and a Solana RPC endpoint, because messages and transactions go over those.</p></div>
 </section>

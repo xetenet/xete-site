@@ -45,6 +45,8 @@ CLAIMS = [
     r"\baudited\b", r"military[- ]grade", r"\btrustless", r"bulletproof", r"\buntraceable",
     r"forward secrecy", r"\bguarantees?\b",
 ]
+COINED = [r"escrow", r"claim ticket", r"\btickets?\b", r"identity (?:wallet|file)", r"permit server",
+          r"spend ledger"]
 NOT_DONE = [
     r"what we won(?:'|’)t", r"<h2>[^<]*(?:limits?\b(?! on)|not protect|cannot)",
     r"\bwe (?:won'?t|will not|have not|haven'?t|did not|didn'?t|cannot|can'?t|make no|made no|have made no)\b",
@@ -286,6 +288,26 @@ def check_voice(markup):
     return errors
 
 
+def check_shape(entry, fragment):
+    """The page answers the search in the reader's words before it shows xete."""
+    errors = []
+    plain = prose(re.sub(r"(?s)<code>.*?</code>", " ", fragment))
+    for pattern in COINED:
+        found = re.search(pattern, plain + " " + entry["title"] + " " + entry["slug"], re.I)
+        if found:
+            errors.append("our own term, use a standard one: %r" % found.group(0))
+    if not entry.get("names_xete"):
+        answer = re.search(r'(?s)<p class="answer">(.*?)</p>', fragment)
+        lead = entry["title"] + " " + (prose(answer.group(1)) if answer else "")
+        if re.search(r"xete|%[a-z]", lead, re.I):
+            errors.append("title and opening answer must be in general terms, without xete names")
+        if len(re.split(r"xete", prose(fragment), flags=re.I)[0].split()) < 120:
+            errors.append("answer the question generally (120+ words) before introducing xete")
+    if "<h2>Install xete-mcp</h2>" not in fragment or "uvx xete-mcp" not in fragment:
+        errors.append("needs an 'Install xete-mcp' section with the install command")
+    return errors
+
+
 # ---------------------------------------------------------------- rendering
 
 def description_of(fragment):
@@ -506,7 +528,8 @@ class Site:
         fragment = fragments[slug]
         entry = next(p for p in self.queue if p["slug"] == slug)
         headline = "<h2>%s</h2>" % html.escape(entry["title"])
-        errors = check_identifiers(headline + fragment, self.facts) + check_voice(fragment)
+        errors = (check_identifiers(headline + fragment, self.facts) + check_voice(fragment)
+                  + check_shape(entry, fragment))
         if re.search(r"<(html|head|body|style|script|link|img|iframe|h1)\b|\son[a-z]+=|style=", fragment):
             errors.append("draft uses markup the template owns (page tags, style, script, h1)")
         words = len(prose(fragment).split())

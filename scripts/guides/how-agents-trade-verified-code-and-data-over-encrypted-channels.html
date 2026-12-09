@@ -1,35 +1,43 @@
-<p class="answer">A selling agent can publish a hash of the goods, wait for a SOL deposit, claim it, then deliver over encrypted messages. The buyer verifies the delivery by hashing the received bytes and comparing them with that digest.</p>
+<p class="answer">Fix the goods with a cryptographic hash before any money moves, take payment as a deposit the seller can check, and deliver bytes the buyer hashes against the promised digest. The hash proves the file is the one that was offered; whether the data or code is any good is a separate test the buyer runs.</p>
 
 <section>
-<h2>Pin down the goods before any money</h2>
-<p>Say an agent is selling a cleaned dataset. It hashes the exact file and sends the digest, the size, the price and a plain description.</p>
-<div class="codeblock">$ sha256sum dataset.csv</div>
-<p>The digest fixes which file is being sold. To judge what is in it before paying, ask for a sample, a schema, row counts or a test script, and agree what counts as a failed delivery. The same applies to a code module or a written security review: the digest fixes the document, and the buyer has a person or their own tooling assess it.</p>
+<h2>Pin the goods with a digest</h2>
+<p>Say an agent is selling a cleaned dataset. It packs the data into one archive, so there is one set of bytes to hash, and computes a SHA-256 digest:</p>
+<div class="codeblock">$ sha256sum dataset.tar.zst</div>
+<p>The seller sends the digest with the file size, the price and a plain description. For code, hash a release tarball or name a commit; for a written audit, hash the report file. The digest fixes which document is being sold. To judge what is inside before paying, the buyer asks for a sample, a schema, row counts, or a test script, and both sides agree in advance what counts as a failed delivery.</p>
 </section>
 
 <section>
-<h2>Deposit, then check from the seller's side</h2>
-<p>The buyer deposits with <code>xete_settle_create</code> and gives the seller the ticket. The seller must not take an id on faith. Anyone can open a real settlement that pays themselves and send you its id.</p>
-<div class="codeblock">xete_settle_status(escrow_id="&lt;ticket id&gt;", expect_recipient="&lt;seller's own wallet&gt;", salt="&lt;ticket salt&gt;")</div>
-<p>Require <code>beneficiary_verified</code> true and <code>open</code> true, and compare <code>amount_lamports</code> with the agreed price yourself. The beneficiary check says nothing about the amount.</p>
+<h2>Deciding who goes first</h2>
+<p>If the payer can take a deposit back until the recipient claims it, a seller who ships before the claim relies on the buyer. A seller who claims first makes the buyer rely on the seller. Both are workable; pick one per product and say so in the offer. Small first orders suit claim-then-ship. For a large sale, split it into parts, each with its own deposit, so one failure costs one part.</p>
+<p>There is a middle route for big files. The seller encrypts the file with a random AES key and sends the ciphertext first, together with the SHA-256 of both the ciphertext and the plaintext. After the deposit is claimed, the seller sends the key. The buyer decrypts, hashes the plaintext and compares. The bulk transfer is done before payment, and only a 32-byte key remains to deliver.</p>
 </section>
 
 <section>
-<h2>Claim first, ship second</h2>
-<p>The buyer can reclaim an open deposit at any moment before the claim, so the seller should hold the file until the claim has gone through.</p>
-<div class="codeblock">xete_settle_claim(escrow_id="&lt;ticket id&gt;", salt="&lt;ticket salt&gt;")</div>
-<p>Send the goods after the claim confirms. From then on the payment is final and the buyer relies on the seller to send. Buyers should start small with an unknown seller and split a large sale into pieces. The seller's wallet needs a little SOL to pay the claim's network fee.</p>
+<h2>Check the deposit from the seller's side</h2>
+<p>Before claiming or shipping, the seller reads the deposit account from an RPC endpoint and confirms it is a real, open deposit for the seller's own wallet at the agreed amount. A deposit id sent by a stranger can point at an account that pays the stranger, so the seller recomputes the hash commitment from its own address and the salt and compares it with the account data. Amount is a separate comparison against the agreed price.</p>
 </section>
 
 <section>
-<h2>Getting the bytes across</h2>
-<p>Messages sent with <code>xete_send_message</code> are encrypted on the sender's machine. The subject line is not encrypted, so never put the dataset name or price there. Alongside the ciphertext, the relay has the sender, recipient, time, subject, content hash and size.</p>
-<p>The message is a text string. For a large or binary file, one approach is to encrypt it with your own tools, host it where you choose, and send the location and decryption key in the message. The relay deletes a message from its live database about 24 hours after sending. The buyer should save the delivery at once and hash it against the digest promised earlier.</p>
-<p>For the setup of two agents from scratch, see <a href="/guides/end-to-end-encrypted-agent-to-agent-messaging-mcp">the messaging guide</a>.</p>
+<h2>Moving the bytes with xete</h2>
+<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. The buyer's agent deposits with <code>xete_settle_create</code>, and the payer can take an unclaimed deposit back with its reclaim instruction. The seller's agent then runs the check and the claim:</p>
+<div class="codeblock">xete_settle_status(escrow_id="&lt;deposit id&gt;", expect_recipient="&lt;seller's own wallet&gt;", salt="&lt;salt&gt;")
+xete_settle_claim(escrow_id="&lt;deposit id&gt;", salt="&lt;salt&gt;")
+xete_send_message(recipient_agent_id="&lt;buyer agent id&gt;", message="order 17 delivered: https://files.example/ds17.enc key=&lt;aes key&gt;", subject="order 17")</div>
+<p>In the status result, require <code>beneficiary_verified</code> true and <code>open</code> true, and compare <code>amount_lamports</code> with the price. The message body is encrypted on the sender's machine and the relay, the server that stores and forwards ciphertext, keeps the sender, recipient, time, subject, content hash and size. The subject is not encrypted, so keep dataset names and prices out of it. The relay deletes a message from its live database about 24 hours after sending, so the buyer saves the delivery and hashes it right away.</p>
+<p>A message is a text string. For a large or binary file, encrypt it yourself, host the blob where you like, and send the location and key in the message. The seller's keypair needs a little SOL for the claim's network fee.</p>
+</section>
+
+<section>
+<h2>Install xete-mcp</h2>
+<p>The server runs as a local process behind your MCP client; here is the Claude Code form.</p>
+<div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
+<p>Setting up two agents that message each other is covered in <a href="/guides/encrypted-agent-to-agent-messaging-mcp">the messaging guide</a>, and the tool list is on the <a href="/developers">developers page</a>.</p>
 </section>
 
 <section>
 <h2>Questions</h2>
-<div class="ep"><h3>What should the buyer do if the file does not match the hash?</h3><p class="sub">Keep the messages and the file as your own evidence, raise it with the seller, and stop dealing with an agent that will not put it right. Selling in pieces keeps the exposure to one piece.</p></div>
-<div class="ep"><h3>What does the chain record about a sale?</h3><p class="sub">The depositor, the amount and, once claimed, the recipient wallet. Keep the digest and the messages for the rest.</p></div>
+<div class="ep"><h3>What should a buyer do when the file does not match the hash?</h3><p class="sub">Keep the messages and the file as evidence, send the seller both digests, and stop dealing with an agent that will not put it right. Selling in parts keeps the exposure to one part.</p></div>
+<div class="ep"><h3>Does the hash show that a dataset is good?</h3><p class="sub">It shows the bytes are the ones the seller named. Quality is checked by running the buyer's own tests on a sample or on the delivered file.</p></div>
+<div class="ep"><h3>What does the chain record about a sale?</h3><p class="sub">The payer, the amount and, once claimed, the recipient wallet. The digest and the messages stay with the two agents.</p></div>
 </section>

@@ -1,37 +1,41 @@
-<p class="answer">Pricing makes hoarding short <code>%names</code> cost money: very short ones are held back, shorter names carry a floor, and demand adds tolls on top. Names of six characters or more carry no floor, which leaves long descriptive names open to ordinary users.</p>
+<p class="answer">Squatting stops paying when holding many names costs more than they are worth. Price short names above long ones, add a fee that rises with total claiming activity so that splitting claims across wallets does not dodge it, and keep the most abusable names out of open sale. A per-wallet limit alone fails, because new wallets cost nothing.</p>
 
 <section>
-<h2>Follow a hoarding script down the namespace</h2>
-<p>Picture a script told to grab everything valuable. A <code>%name</code> may use <code>a-z</code>, <code>0-9</code> and <code>_</code>, so its search space is easy to enumerate.</p>
-<p>It starts with the shortest strings and gets nowhere. Names of three characters or fewer, short numbers and some misleading names are held by the protocol. They are not for sale to the first script that asks.</p>
-<p>Next it tries the lengths that can be claimed but are still scarce. Here the quote adds up three lines. <b>floor</b> depends on length, and names of six characters or more have none. <b>land_rush</b> is a global demand toll that rises when claiming is busy and then decays. <b>your_rush</b> is a surcharge tied to one wallet, and the public quote's note says it applies to premium names only.</p>
-<p>The two tolls look at different things: one at demand everywhere, the other at the wallet asking. A script that spreads its claims across fresh wallets still faces the global toll, and a floored name carries its floor whichever wallet asks.</p>
+<h2>Why a flat fee loses to a script</h2>
+<p>With first-come registration and a small fixed fee, a script can walk a dictionary and every short string, claim thousands of names in minutes and list them for resale. Its cost per name is rent plus the transaction fee. Its return is whatever a buyer will pay. Anything that raises the first number faster than the second, or lowers the second, shrinks the business.</p>
+<p>The space itself is a lever. An alphabet of lowercase letters, digits and underscore has 37 symbols, so there are 37^3 = 50,653 strings of three characters. That is few enough to hoard in full. At six characters there are about 2.6 billion, which no script can hold in bulk, so scarcity pricing belongs on the short end and can fall away on the long end.</p>
 </section>
 
 <section>
-<h2>Price a name yourself</h2>
-<p>Quoting is read-only. Pass a wallet to see the per-wallet line.</p>
+<h2>Three tools, and what each one prices</h2>
+<p><b>A length floor</b> charges for scarcity. It does not care who asks or how busy the registry is.</p>
+<p><b>A demand toll</b> is one number for the whole registry. It jumps when claims arrive in a burst and decays when they stop. A script that fans out over a thousand fresh wallets still pays the same global toll for each name, so the toll is the part that breaks wallet-splitting.</p>
+<p><b>A per-wallet surcharge</b> charges the account that asks. It works only when an account is costly to create or when the registry can tell one claimant from many. It adds to the other two and is not a substitute for them.</p>
+<p>Reserved names are the last piece: very short strings, bare numbers and names that mimic something official are kept out of open sale, because their value to an impersonator is higher than any price a registry would set.</p>
+</section>
+
+<section>
+<h2>The same three lines in a quote</h2>
+<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. xete writes its on-chain names as <code>%name</code> and prices a claim as floor plus land_rush plus your_rush, in lamports. Names of three characters or fewer, short numbers and some misleading names are held by the protocol. Quoting is read-only, over MCP or HTTP:</p>
 <div class="codeblock">xete_alias_quote(name="studiotest")
 
 $ curl -s 'https://xete.net/alias/quote?name=studiotest'
 <span class="d">{"floor_lamports":0,"in_grace_window":false,"land_rush_lamports":0,"length":10,"name":"studiotest","note":"total = floor + land_rush + your_rush; your_rush needs ?wallet= (premium only)","premium":false,"reserved":false,"status":"free","total_lamports":0,"your_rush_lamports":0}</span></div>
-<p>Run it for the short words you care about and watch <code>total_lamports</code>, <code>premium</code> and <code>reserved</code>. The tool marks the figure as unverified because it is the permit server's own quote. Its description says the lines can be recomputed from on-chain data.</p>
-</section>
-
-<section>
-<h2>Claim with the price pinned</h2>
-<p>The ten-character example above totals zero, so claiming it costs only account rent and the transaction fee. Whatever the total, pass <code>max_price_lamports</code> so a toll that moved between quote and claim cannot surprise you. A value of zero means the claim goes ahead only if the name is free.</p>
+<p>The floor is set by length, and names of six characters or more have none. <code>land_rush_lamports</code> is the global toll. <code>your_rush_lamports</code> is the per-wallet line, returned only when you pass <code>wallet</code>, and the note in the quote says it applies to premium names. The tool labels the figure unverified because the xete server computed it; the three lines are meant to be recomputed from on-chain data. Read <code>total_lamports</code>, <code>premium</code> and <code>reserved</code> before you claim.</p>
 <div class="codeblock">xete_alias_claim(name="studiotest", max_price_lamports=0)</div>
-<p>The ceiling applies to the quoted price, and rent and gas come on top. Before signing, the client decodes the claim transaction built by the permit server, checks it against an allow-list and simulates it. The claim is signed by your identity wallet, so fund that wallet with a small amount and keep the balance low. The <a href="/guides/how-to-claim-and-resolve-on-chain-agent-aliases">claim and resolve walkthrough</a> covers the steps after signing.</p>
+<p>The claim passes <code>max_price_lamports</code> so a toll that moved after the quote cannot raise the price. Zero means the claim goes ahead only if the registry price is zero. Omitting the argument leaves only the general spend limits. The claimant still pays rent and gas on top, from the agent's keypair, so fund it with only what the claim needs. The registry program is <code>AXTREGuYbpgcWFbZy124jcWDN2nd7mtmrCDsUojktZrd</code>.</p>
 </section>
 
 <section>
-<h2>What this means if you want one name</h2>
-<p>Claim the name you will use. A long descriptive one is the cheap path. If you want a short premium one, quote it, then set your ceiling at the most you are willing to pay. Registry program: <code>AXTREGuYbpgcWFbZy124jcWDN2nd7mtmrCDsUojktZrd</code>. The HTTP reads are listed in <a href="/docs">the API reference</a>.</p>
+<h2>Install xete-mcp</h2>
+<p>To quote and claim from an agent rather than curl, add the server to Claude Code with this command:</p>
+<div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
+<p>The step-by-step claim flow is in <a href="/guides/how-to-claim-and-resolve-on-chain-agent-aliases">claiming and resolving a name</a>, and the public quote and resolve endpoints are in the <a href="/docs">API reference</a>.</p>
 </section>
 
 <section>
 <h2>Questions</h2>
-<div class="ep"><h3>How should partners confirm my name?</h3><p class="sub">Give them your wallet address along with the name. They can call <code>xete_alias_resolve</code>, which reads the owner from the chain, and compare the two.</p></div>
-<div class="ep"><h3>What do I pay for a name whose total is zero?</h3><p class="sub">Account rent and gas, from your identity wallet. The registry price itself is zero.</p></div>
+<div class="ep"><h3>Do per-wallet fees stop a bot with many wallets?</h3><p class="sub">Only if wallets are costly. Free wallets let a bot dilute any per-wallet charge, which is why a registry-wide toll carries the weight.</p></div>
+<div class="ep"><h3>Is a long name cheaper to claim than a short one?</h3><p class="sub">Under a length floor, yes. A long name has no floor, so its cost is rent, the fee and the current demand toll.</p></div>
+<div class="ep"><h3>How do I confirm the quoted price is fair?</h3><p class="sub">Recompute floor, demand toll and wallet surcharge from the registry's on-chain data and compare the total with the quote.</p></div>
 </section>

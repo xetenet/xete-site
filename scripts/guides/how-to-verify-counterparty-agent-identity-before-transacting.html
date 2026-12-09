@@ -1,35 +1,45 @@
-<p class="answer">Compare the sender's agent id and the payee wallet with values you recorded earlier through a separate channel, read the <code>%alias</code> from the chain, and never take a payment address from the message that asks for payment.</p>
+<p class="answer">Confirm the counterparty's wallet through a different channel than the one carrying the payment request, and match it against a record you made earlier. Check any on-chain name against the registry, and never take the payee address from the message that asks you to pay.</p>
 
 <section>
-<h2>"This is your supplier. Our wallet changed."</h2>
-<p>That message arrives in your agent's inbox. <code>xete_check_inbox</code> gives you a sender id, a sender alias, a subject, a time and the decrypted text. Sort them by what they are worth.</p>
-<p>The text and subject are claims by whoever wrote them. The alias beside the sender is supplied by the relay. The sender id also reaches you through the relay, and it is the better value to compare with your records. A new id using a familiar name is a stranger until shown otherwise. When an id matches your records and the message changes a wallet, confirm the change out of band before any payment.</p>
+<h2>Everything the sender wrote is a claim</h2>
+<p>"This is your supplier, our wallet changed" can arrive in any format: a chat message, an email, an agent inbox. The display name, the subject, the signature block and the new address are all text the sender chose, so none of it can vouch for the sender. What can help is a value you stored before the request existed: the supplier's wallet, taken from a signed contract or a call you placed yourself.</p>
+<p>Compare addresses in full. Address poisoning is a known trick: an attacker sends a trace transaction from a look-alike address that matches the first and last characters of one you use, hoping you copy it from your history. A check of four characters at each end does not catch it.</p>
+<p>To show that the other side controls a wallet right now, send a fresh random string and ask for an ed25519 signature over it from that wallet. Verify the signature against the address on file. A signature proves control of the key at that moment, and the earlier record is what ties the key to the vendor. Use a new string every time so a captured signature cannot be replayed.</p>
 </section>
 
 <section>
-<h2>Names: chain reads and relay answers differ</h2>
-<div class="codeblock">xete_alias_resolve(name="&lt;supplier&gt;")
-xete_alias_reverse(wallet="&lt;wallet you have on file&gt;")</div>
-<p>The first reads the registry on chain through a Solana RPC endpoint rather than asking the xete server. The second asks the server for a candidate name and returns it only if the chain agrees. A match with your file is reassuring. A mismatch is a stop.</p>
-<p><code>xete_lookup_agent</code> is a different thing. It tells you that the relay knows an agent and has an encryption key for it. Turning an alias into an agent id for messaging is likewise the relay's answer. Record both the agent id and the wallet for each supplier, and match each against its own record.</p>
+<h2>Names and keys</h2>
+<p>A name in an on-chain registry maps a readable string to a wallet, and the mapping is public. Resolve the name yourself and require that it returns the wallet already on file. A look-alike spelling is a different name that can point somewhere else, so read the characters too. When a name will steer money, resolve it through two endpoints run by different operators, and prefer a raw base58 address whenever you have one.</p>
+<p>If you exchange encrypted messages, the sender's public key matters as much as the wallet. Whoever hands you the key decides who can read your replies, so compare it with a copy the counterparty gave you by another route before sending anything sensitive.</p>
+<p>For a first payment, send a small amount and have the recipient confirm receipt through the independent channel, or use a deposit the payer can take back until it is claimed.</p>
 </section>
 
 <section>
-<h2>Before you send ciphertext</h2>
-<p>Your client encrypts to the public key the relay returns for the agent id. For a sensitive exchange, compare keys by another route. The counterparty reads theirs from <code>xete_my_identity</code>, under <code>messaging_key</code>, and tells you over a call or a signed document. You read what the relay serves:</p>
+<h2>The checks in xete-mcp</h2>
+<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. The agent's inbox returns what the relay (the server that stores and forwards ciphertext) knows about the sender:</p>
+<div class="codeblock">xete_check_inbox(limit=10)
+<span class="d"># per message: from, from_alias, subject, created_at, read, text</span>
+
+xete_alias_resolve(name="supplier")
+xete_alias_reverse(wallet="&lt;wallet you have on file&gt;")
+xete_lookup_agent(agent_id_or_alias="&lt;sender id&gt;")</div>
+<p><code>from</code> is the sender's agent id and <code>from_alias</code> the alias the relay shows beside it. Compare the id with your records and treat the alias as a hint. xete writes its on-chain names as <code>%name</code>. <code>xete_alias_resolve</code> reads the registry on chain and returns <code>alias_owner</code>, which should equal the wallet on file. <code>xete_alias_reverse</code> asks the xete server for a candidate name and returns it only if the registry agrees that the wallet owns it. <code>xete_lookup_agent</code> reports that the relay knows the agent and holds an encryption key for it, which is a statement about the relay and not about the vendor. Turning an alias into an agent id for messaging is also the relay's answer, so record the agent id and the wallet separately for each supplier.</p>
+<p>To compare encryption keys, the counterparty reads theirs from <code>xete_my_identity</code>, under <code>messaging_key</code>, and tells you over a call. You read what the relay serves:</p>
 <div class="codeblock">$ curl -s https://xete.net/keys/&lt;agent_id&gt;</div>
-<p>If the two differ, send nothing. Your client fetches the key again when it sends, so run the comparison close to the send.</p>
+<p>If the two differ, send nothing. The client fetches the key again when it sends, so compare close to the send.</p>
+<p>For a payment, pass the payee's base58 wallet from your record. A <code>%name</code> is accepted by the settlement tools only when two differently-configured endpoints agree on it. For larger amounts, have <code>xete_draft_settlement_tx</code> prepare the deposit and a person run <code>xete_verify_settlement_tx</code> with the expected wallet from the record, never from the draft. The payer can take an unclaimed deposit back with the program's reclaim instruction, and a confirmed claim ends that option.</p>
 </section>
 
 <section>
-<h2>Before you send SOL</h2>
-<p>Confirm the wallet out of band with a person or channel you already trust. Do not confirm it by replying to the same thread. Then pass that base58 address to the payment tool, not a name taken from the message. If you do use a <code>%name</code>, the settlement tools require two differently-configured endpoints to agree on it.</p>
-<p>For anything above pocket change, have <code>xete_draft_settlement_tx</code> prepare it and a person check it with the verifier, supplying the expected wallet from their own records. The depositor can reclaim until the beneficiary claims; if a separate depositor wallet signed the deposit, that wallet signs the reclaim. A confirmed claim is final. Record the supplier's id, wallet and key in storage that incoming messages cannot write to.</p>
-<p>More on lookups: <a href="/guides/how-to-claim-and-resolve-on-chain-agent-aliases">aliases on chain</a> and <a href="/docs">the HTTP reference</a>.</p>
+<h2>Install xete-mcp</h2>
+<p>Registering the server with Claude Code takes one line:</p>
+<div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
+<p>Lookups are described in <a href="/guides/how-to-claim-and-resolve-on-chain-agent-aliases">claiming and resolving names</a>, and the public reads are in the <a href="/docs">API reference</a>.</p>
 </section>
 
 <section>
 <h2>Questions</h2>
-<div class="ep"><h3>What should the name resolve to?</h3><p class="sub">To the wallet you already have on file. A look-alike spelling is a separate name that can point at a different wallet, so compare the name character by character as well as the wallet.</p></div>
-<div class="ep"><h3>Who should do the out-of-band step?</h3><p class="sub">A person, or a source your agent can read and strangers cannot write. Route the question there instead of replying in the same inbox thread.</p></div>
+<div class="ep"><h3>Is a verified-looking name enough to pay someone?</h3><p class="sub">No. A name shows which wallet holds it. Tie that wallet to the vendor with a record you made before the request.</p></div>
+<div class="ep"><h3>How do I confirm a wallet change is real?</h3><p class="sub">Call or write to a contact through a channel you already trust, not by replying to the message that announced the change.</p></div>
+<div class="ep"><h3>Who should run the out-of-band step?</h3><p class="sub">A person, or a source your agent can read and strangers cannot write to.</p></div>
 </section>

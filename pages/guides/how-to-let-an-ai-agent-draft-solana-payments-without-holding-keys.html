@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>How to let an AI agent draft Solana payments without giving it a private key — xete</title>
-<meta name="description" content="Give the agent only the public address of the paying wallet and have it call xete_draft_settlement_tx, which returns an unsigned transaction. A person who...">
+<meta name="description" content="Have the agent build an unsigned transaction that names the paying wallet&#x27;s public address as fee payer. The agent never holds a keypair. The person or...">
 <link rel="canonical" href="https://xete.net/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="xete">
 <meta property="og:title" content="How to let an AI agent draft Solana payments without giving it a private key — xete">
-<meta property="og:description" content="Give the agent only the public address of the paying wallet and have it call xete_draft_settlement_tx, which returns an unsigned transaction. A person who...">
+<meta property="og:description" content="Have the agent build an unsigned transaction that names the paying wallet&#x27;s public address as fee payer. The agent never holds a keypair. The person or...">
 <meta property="og:url" content="https://xete.net/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">
 <meta name="theme-color" content="#06070b">
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to let an AI agent draft Solana payments without giving it a private key", "description": "Give the agent only the public address of the paying wallet and have it call xete_draft_settlement_tx, which returns an unsigned transaction. A person who...", "inLanguage": "en", "url": "https://xete.net/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys", "datePublished": "2026-12-08", "publisher": {"@type": "Organization", "name": "xete", "url": "https://xete.net"}}
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to let an AI agent draft Solana payments without giving it a private key", "description": "Have the agent build an unsigned transaction that names the paying wallet's public address as fee payer. The agent never holds a keypair. The person or...", "inLanguage": "en", "url": "https://xete.net/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys", "datePublished": "2026-12-08", "publisher": {"@type": "Organization", "name": "xete", "url": "https://xete.net"}}
 </script>
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://xete.net/guides"}, {"@type": "ListItem", "position": 2, "name": "How to let an AI agent draft Solana payments without giving it a private key", "item": "https://xete.net/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys"}]}
 </script>
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What happens if the amount needs to change after approval?", "acceptedAnswer": {"@type": "Answer", "text": "The signature covers the bytes, so a different amount means a new draft, a new check and a new signature."}}, {"@type": "Question", "name": "Who controls the size of a drafted payment?", "acceptedAnswer": {"@type": "Answer", "text": "The person who signs it. The spend limits apply to what the server signs itself."}}]}
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can an AI agent prepare a Solana transaction without a private key?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Compiling a message needs only public keys, and a separate signer adds the signature afterwards."}}, {"@type": "Question", "name": "How long does an unsigned transaction stay valid?", "acceptedAnswer": {"@type": "Answer", "text": "With a recent blockhash, about a minute. With a durable nonce, until that nonce account is advanced."}}, {"@type": "Question", "name": "Who should choose the payee and amount the approver compares against?", "acceptedAnswer": {"@type": "Answer", "text": "Whoever authorised the payment, from a record the agent cannot write, such as a signed purchase order."}}]}
 </script>
 <style>
   :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399;
@@ -94,43 +94,58 @@
 
   <div class="hero">
     <h1 class="rise d2">How to let an AI agent draft Solana payments without giving it a private key</h1>
-    <p class="intro rise d3">Give the agent only the public address of the paying wallet and have it call <code>xete_draft_settlement_tx</code>, which returns an unsigned transaction. A person who holds the key checks it with <code>xete_verify_settlement_tx</code> and signs it with their own wallet software, one that accepts a serialized transaction.</p>
+    <p class="intro rise d3">Have the agent build an unsigned transaction that names the paying wallet's public address as fee payer. The agent never holds a keypair. The person or service that owns the key decodes the transaction, checks it against their own records, and signs it in their own wallet.</p>
     <div class="meta rise d3">guide · Safe agent payments</div>
   </div>
 
   <article class="rise d4">
 <section>
-<h2>Split the accounts-payable job in two</h2>
-<p>Picture an agent that reads supplier invoices and a controller who approves them. The agent's side needs to know which wallet will pay. It does not need that wallet's key. You set the address in the environment as <code>XETE_DEPOSITOR_WALLET</code>. It is deliberately not a tool argument, so the payer comes from your configuration rather than from anything the agent reads. Without it, both draft and verify answer <code>unconfigured</code>.</p>
+<h2>Building a transaction needs no secret</h2>
+<p>A Solana transaction is a message plus a list of signatures. The message holds the account keys (the first is the fee payer), the instructions, and either a recent blockhash or a durable nonce. A library compiles that message from public keys alone, then serialises it with empty signature slots and base64-encodes it. A signature is made later, over the message bytes, by whoever holds the keypair. So drafting and signing are two separate jobs, and only the second needs a secret.</p>
+<p>A recent blockhash expires after roughly 150 blocks, on the order of a minute. An approval queue is slower than that. For a draft that has to wait for a person, use a durable nonce: the nonce account stores a value that stands in for the blockhash, and the transaction's first instruction advances it. The draft stays valid until that nonce is advanced, which means one nonce account backs one outstanding draft. The nonce authority must sign the advance, so make it the paying wallet and the approver's single signature covers everything.</p>
+</section>
+
+<section>
+<h2>Who checks, and against what</h2>
+<p>Splitting the roles only helps if the approver brings something the drafter did not write. The agent can hand over a tidy summary and still have built a transaction that pays someone else. The approver therefore decodes the base64, lists the programs and signers, adds up the lamports each instruction moves, and compares the destination with a vendor record or purchase order that the agent cannot edit. Type the expected address in from your own file; an address copied out of the draft only proves the draft agrees with itself.</p>
+<p>Any wallet or signer that accepts a serialised transaction can finish the job, including a hardware wallet. If the amount or payee changes after approval, the old signature is worthless: the bytes changed, so draft again and sign again. The read-through itself is covered in <a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">how to verify an unsigned transaction</a>.</p>
+</section>
+
+<section>
+<h2>The split as xete tool calls</h2>
+<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. Its drafting tool, <code>xete_draft_settlement_tx</code>, holds no key and submits nothing. The payer comes from your configuration as <code>XETE_DEPOSITOR_WALLET</code>, a public address, and is deliberately not a tool argument, so nothing the agent reads can change who pays. Add <code>XETE_NONCE_ACCOUNT</code> for the durable nonce; the nonce authority defaults to the paying wallet.</p>
 <div class="codeblock">{"mcpServers":{"xete":{"command":"uvx","args":["xete-mcp"],"env":{
   "XETE_SERVER_URL":"https://xete.net",
   "XETE_DEPOSITOR_WALLET":"&lt;controller-public-address&gt;",
+  "XETE_NONCE_ACCOUNT":"&lt;nonce-account-address&gt;",
   "XETE_SPEND_MAX_LAMPORTS":"0"
 }}}}</div>
-<p>The third setting matters. The same server also exposes <code>xete_settle_create</code>, which signs with the agent's own identity wallet. Setting the per-transaction limit to zero makes this server refuse to open settlements, claim names or pay for sends with its own keys. Drafting is unaffected, because a draft spends nothing. Leave that identity wallet unfunded as well.</p>
+<div class="codeblock">xete_draft_settlement_tx(recipient="&lt;supplier-base58-wallet&gt;", amount_sol=0.25)</div>
+<p>Setting <code>XETE_SPEND_MAX_LAMPORTS</code> to 0 makes the server refuse every spend it could sign itself, such as <code>xete_settle_create</code>, so this agent can only draft. The reply has <code>status: "drafted"</code> and <code>signed: false</code>, plus <code>unsigned_tx_b64</code>, a plain-English summary, the settlement account (a PDA) and the deposit id and salt the recipient needs in order to claim. It also lists the arguments for <code>xete_verify_settlement_tx</code> with <code>expect_recipient</code> left for the approver to fill from their own records.</p>
+<p>The transaction pays into the settlement account, and the supplier appears there only as a hash commitment: SHA-256 of their address plus the salt. Hand over the deposit id and salt after the deposit confirms. Until the supplier claims, the paying wallet can take the deposit back by signing the program's reclaim instruction. The approver then runs:</p>
+<div class="codeblock">xete_verify_settlement_tx(
+  unsigned_tx_b64="&lt;from the draft&gt;",
+  expect_recipient="&lt;wallet from the vendor file&gt;",
+  salt="&lt;from the draft&gt;",
+  amount_sol=0.25,
+  expect_escrow_id="&lt;deposit id from the draft&gt;")</div>
+<p>A <code>verified: false</code> result means do not sign. The approver's machine needs the same <code>XETE_DEPOSITOR_WALLET</code> and <code>XETE_NONCE_ACCOUNT</code> values, set from their own records.</p>
 </section>
 
 <section>
-<h2>What the agent hands over</h2>
-<div class="codeblock">xete_draft_settlement_tx(recipient="&lt;supplier-wallet&gt;", amount_sol=0.25)</div>
-<p>The reply carries <code>unsigned_tx_b64</code>, a written summary, the escrow address, and a claim ticket made of <code>escrow_id</code> and <code>salt</code>. The transaction pays into a settlement account, not straight to the supplier. The supplier's address appears there only as a hash of address plus salt, and the supplier needs the ticket to claim. Send it after the deposit confirms, not before. The paying wallet can reclaim the deposit until the supplier claims it, by signing the program's reclaim instruction.</p>
-<p>The reply also lists the arguments for verification, with one left blank on purpose: <code>expect_recipient</code>. The controller fills it from the vendor file or the signed purchase order. Copying it back from the draft would only confirm that the agent agrees with itself.</p>
-<p>A <code>%name</code> is accepted as recipient only when two differently-configured endpoints resolve it to the same wallet. A base58 address needs no lookup.</p>
-</section>
-
-<section>
-<h2>Keep the draft alive until someone approves</h2>
-<p>An ordinary draft carries a recent blockhash and expires in about 90 seconds. Approval queues are slower than that. Set <code>XETE_NONCE_ACCOUNT</code> to a durable nonce account and the draft stays valid until that nonce is advanced. One account therefore backs one outstanding draft at a time: submitting any transaction that advances it invalidates the others.</p>
-<p>Make the depositor the nonce authority, which is the default when <code>XETE_NONCE_AUTHORITY</code> is unset. The verifier insists on exactly one required signer.</p>
-<p>The controller's machine needs the same <code>XETE_DEPOSITOR_WALLET</code> and <code>XETE_NONCE_ACCOUNT</code> values, set from their own records. A nonce instruction they did not configure fails the check. See <a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">how to read the verifier output</a>.</p>
+<h2>Install xete-mcp</h2>
+<p>One command adds the server to Claude Code, and any MCP client can run the same package.</p>
+<div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
+<p>Related: capping what the agent signs for itself, and the <a href="/developers">developers page</a>.</p>
 </section>
 
 <section>
 <h2>Questions</h2>
-<div class="ep"><h3>What happens if the amount needs to change after approval?</h3><p class="sub">The signature covers the bytes, so a different amount means a new draft, a new check and a new signature.</p></div>
-<div class="ep"><h3>Who controls the size of a drafted payment?</h3><p class="sub">The person who signs it. The spend limits apply to what the server signs itself.</p></div>
+<div class="ep"><h3>Can an AI agent prepare a Solana transaction without a private key?</h3><p class="sub">Yes. Compiling a message needs only public keys, and a separate signer adds the signature afterwards.</p></div>
+<div class="ep"><h3>How long does an unsigned transaction stay valid?</h3><p class="sub">With a recent blockhash, about a minute. With a durable nonce, until that nonce account is advanced.</p></div>
+<div class="ep"><h3>Who should choose the payee and amount the approver compares against?</h3><p class="sub">Whoever authorised the payment, from a record the agent cannot write, such as a signed purchase order.</p></div>
 </section>
-  <div class="toc"><a href="/guides">All guides</a><a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">How to verify an unsigned Solana transaction before signing it</a><a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">How two AI agents negotiate off-chain and settle on Solana in two steps</a><a href="/guides/xete-mcp-vs-x402-when-to-use-each">xete-mcp vs. x402 on Solana: stateless HTTP micro-payments vs. private encrypted negotiation</a><a href="/developers">Developers</a><a href="/docs">HTTP API</a></div>
+  <div class="toc"><a href="/guides">All guides</a><a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">How to verify an unsigned Solana transaction before signing it</a><a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">How two AI agents negotiate off-chain and settle on Solana</a><a href="/guides/xete-mcp-vs-x402-when-to-use-each">xete-mcp vs. x402 on Solana: stateless HTTP micro-payments vs. private encrypted negotiation</a><a href="/developers">Developers</a><a href="/docs">HTTP API</a></div>
   </article>
 
   <div class="doors rise d4">

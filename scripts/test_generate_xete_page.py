@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 def draft(topic, extra=""):
     words = " ".join("%s%d" % (topic, i) for i in range(400))
     return ('<p class="answer">Short answer about %s.</p><section><h2>Body</h2><p>%s</p>%s</section>'
+            '<section><h2>Install xete-mcp</h2><div class="codeblock">$ uvx xete-mcp</div></section>'
             % (topic, words, extra))
 
 
@@ -104,6 +105,26 @@ class Gates(unittest.TestCase):
 
     def test_gate4_unqualified_claim(self):
         self.rejects("unqualified claim", "<p>The identity is unbannable.</p>")
+
+    def test_shape_escrow(self):
+        self.rejects("our own term", "<p>Funds wait in escrow.</p>")
+
+    def test_shape_coined_term(self):
+        self.rejects("our own term", "<p>Send the claim ticket.</p>")
+
+    def test_shape_xete_in_answer(self):
+        self.rejects("general terms", text=draft("alpha").replace("Short answer", "Use xete-mcp: answer"))
+
+    def test_shape_xete_before_general_answer(self):
+        self.rejects("before introducing xete", text=draft("alpha").replace("<p>alpha0", "<p>xete alpha0"))
+
+    def test_shape_names_xete_allows_it(self):
+        self.queue[0]["names_xete"] = True
+        self.drafts["alpha"] = draft("alpha").replace("Short answer", "Use xete-mcp: answer")
+        self.site().build()
+
+    def test_shape_missing_install(self):
+        self.rejects("Install xete-mcp", text=draft("alpha").replace("Install xete-mcp", "Setup"))
 
     def test_gate4_pricing_messaging(self):
         self.rejects("banned", "<p>We offer free messaging.</p>")

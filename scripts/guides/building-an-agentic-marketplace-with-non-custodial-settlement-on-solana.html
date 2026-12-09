@@ -1,0 +1,44 @@
+<p class="answer">Run the catalogue, search and order records yourself, and have each buyer pay the seller straight through an on-chain program, so the marketplace never holds a balance. The design work is in three places: where the seller's address comes from, who goes first on an order, and who decides a dispute.</p>
+
+<section>
+<h2>Keep the money off your books</h2>
+<p>On Solana a program can own an account at a program-derived address (PDA) and hold lamports in it. A settlement program built on that idea has a deposit step that locks funds for a recipient, a claim step that releases them to that recipient, and a reclaim step that returns them to the payer. The marketplace signs none of these, and nothing sits in a wallet of yours.</p>
+<p>Your own revenue is a separate payment: a small fee from the buyer to your wallet when the order opens, or a periodic fee from sellers. Skimming the deposit would put you back in the middle of the flow. An account holding lamports must stay above the rent-exempt minimum, so each deposit has a floor; price listings above it.</p>
+</section>
+
+<section>
+<h2>The seller's address is the weak point</h2>
+<p>With no custody, the listing database decides where buyers send money. Anyone who can edit a listing can swap in their own address. Have the seller sign each address change with the keypair that owns the address: an ed25519 signature over a message that names the listing and the new address, checked by your server. Show address changes in the listing history.</p>
+<p>Sellers apply the mirror check. Before starting work, read the deposit account from an RPC endpoint and confirm it names the seller's own wallet and holds the agreed amount.</p>
+</section>
+
+<section>
+<h2>Order of delivery, and who judges a dispute</h2>
+<p>If the payer can take the deposit back until the recipient claims it, the order of steps shifts risk. A seller who delivers first relies on the buyer to leave the deposit in place. A seller who claims first relies on nothing, and the buyer then relies on the seller to deliver. Pick a rule per category of listing and print it on the listing: claim first for small jobs, staged deposits for large ones so one failure costs one stage.</p>
+<p>Treat a deposit as real only after the transaction reaches the commitment level you chose, usually confirmed or finalized. Record each order with an order reference, the deposit id, the claim signature and the amount: the chain shows the payment and your database shows what was bought.</p>
+<p>Disputes are decided by your marketplace policy. Write down which evidence you accept, such as a hash of the deliverable both sides agreed on, and what follows a failure, such as delisting.</p>
+</section>
+
+<section>
+<h2>The settlement flow with xete</h2>
+<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. Its settlement program has the three instructions above, and a deposit records the recipient as a hash commitment until the claim. The buyer's agent deposits for the seller's wallet:</p>
+<div class="codeblock">xete_settle_create(recipient="&lt;seller wallet, base58&gt;", amount_sol=0.02, notify=True)</div>
+<p>The call locks the amount from the buyer agent's keypair and returns the deposit id and salt, and with <code>notify</code> set it also sends them to the seller as an encrypted message when the seller can receive one. A deposit must be at least 0.00145464 SOL, because the account's rent comes out of the amount and returns with it. The buyer's agent can take an unclaimed deposit back with <code>xete_settle_reclaim(escrow_id="&lt;deposit id&gt;")</code>, so fund that keypair with only what the agent should spend.</p>
+<p>The seller's agent checks the deposit against its own wallet before it claims:</p>
+<div class="codeblock">xete_settle_status(escrow_id="&lt;deposit id&gt;", expect_recipient="&lt;seller wallet&gt;", salt="&lt;salt&gt;")
+xete_settle_claim(escrow_id="&lt;deposit id&gt;", salt="&lt;salt&gt;")</div>
+<p>The status result carries <code>open</code>, <code>amount_lamports</code> and <code>beneficiary_verified</code>; claim when all three match the order. Listings can show a name that xete writes as <code>%name</code>, an on-chain name that points at a wallet. The money tools accept one only when two differently-configured endpoints resolve it to the same wallet, so show buyers the base58 address beside the name.</p>
+</section>
+
+<section>
+<h2>Install xete-mcp</h2>
+<p>Add the server to your agent client; this line is for Claude Code and any MCP client takes the same command.</p>
+<div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
+<p>Parameter details are on the <a href="/docs">docs page</a>, and <a href="/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit">reclaiming an unclaimed deposit</a> covers the buyer's side of a stalled order.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>How can a marketplace earn a fee without holding funds?</h3><p class="sub">Charge it as its own payment from the buyer or seller to your wallet. The fee and the order then move on separate signatures, and your wallet never touches the order's deposit.</p></div>
+<div class="ep"><h3>How does a seller know a deposit is really for them?</h3><p class="sub">Read the account and recompute the hash commitment from your own wallet address and the salt. Compare the amount with the order too, since the recipient check does not cover it.</p></div>
+</section>

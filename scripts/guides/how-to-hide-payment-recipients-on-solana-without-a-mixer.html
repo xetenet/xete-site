@@ -1,27 +1,55 @@
-<p class="answer">Store a hash of the recipient's address plus a random salt instead of the address itself. The pending deposit shows who paid and how much, and leaves the recipient's address out until the recipient claims it and the link becomes public.</p>
+<p class="answer">Have the payer deposit into a program-owned account that stores a hash of the recipient's address plus a random salt, rather than the address. The recipient claims by signing and revealing the salt, so the address stays out of the account until the claim, and no funds are pooled with anyone else's.</p>
 
 <section>
-<h2>The commitment, byte for byte</h2>
-<p>A manufacturer is about to pay a new supplier and would rather the supplier's address did not sit in public view while the order is open. With the xete settlement program, the deposit account records <code>SHA256(beneficiary || salt)</code>. The client draws the salt at random, 16 bytes, and hands it to the supplier off-chain. The account address derives from a separate random 32-byte id, so it carries no hint of the payee.</p>
-<p>To claim, the supplier signs a transaction that includes the salt. The program hashes the signer's address with it and releases the balance only on a match. Funds travel from your wallet to one account to theirs. Your money is never pooled with anyone else's, so no mixer is involved.</p>
+<h2>Why a plain transfer shows the recipient</h2>
+<p>A System Program transfer lists the destination in its account keys, and every explorer and indexer reads it. A mixer hides the link by pooling many users' funds. A hash commitment keeps one payment, one payer and one recipient, and only delays the moment the recipient's address appears.</p>
+<p>The pattern: the program holds the funds in a program-derived address (PDA) and stores <code>SHA256(recipient || salt)</code>. To release them, the claimant signs a transaction that carries the salt. The program hashes the signer's address with that salt, compares the result with the stored commitment and pays out on a match.</p>
 </section>
 
 <section>
-<h2>What a competitor can see, and when</h2>
-<p><b>While pending:</b> your wallet, the amount, the time, the program used, and 32 bytes of commitment. Without the salt, knowing a list of likely suppliers is not enough to test the hash.</p>
-<p><b>After the claim:</b> the supplier's wallet and the salt are on-chain, tied to your deposit permanently.</p>
-<p><b>If you reclaim instead:</b> the reclaim names only the settlement id and your own signature. You can do that at any time before the claim.</p>
+<h2>Why the salt matters</h2>
+<p>A bare hash of an address can be attacked from a short list. A competitor with fifty candidate suppliers hashes each address and compares. A random 16-byte salt shared only between payer and recipient removes that test, because the preimage space is no longer small. Derive the account address from a separate random id as well, so the account's own address carries no hint of the recipient.</p>
 </section>
 
 <section>
-<h2>Hand over the ticket quietly</h2>
-<div class="codeblock">xete_settle_create(recipient="&lt;supplier-wallet&gt;", amount_sol=0.009, notify=False)</div>
-<p>Pass the raw address. If you pass a <code>%name</code>, the client asks two differently-configured endpoints to resolve it, so those providers see you look it up just before depositing. With <code>notify</code> left on, a named recipient is sent the ticket under the fixed subject "xete settlement". The body is encrypted on your machine, while the subject is sent unencrypted. Send the ticket yourself with a bland subject to keep that label off the message.</p>
-<p>For a sensitive payee, hand over <code>escrow_id</code> and <code>salt</code> by a channel you already trust. Locally, the client's spend ledger notes the recipient wallet in plain text, so protect that machine.</p>
+<h2>What is public, and when</h2>
+<p><b>While the deposit is open:</b> the payer's wallet, the amount, the time, the program id and the 32-byte commitment.</p>
+<p><b>After the claim:</b> the recipient's wallet and the salt appear in the claim transaction, and the link between that deposit and that claim is on the public record for good.</p>
+<p><b>If the payer takes it back:</b> the reclaim instruction names the deposit and the payer's own signature, so the recipient's address never appears. The payer can do this at any time before the claim.</p>
+<p>Check the other direction too. Anyone can open a deposit that commits to some recipient and send you its id. Before you rely on one, recompute the hash from your own address and the salt you were given, and compare it with the stored commitment.</p>
+</section>
+
+<section>
+<h2>Doing it with xete-mcp</h2>
+<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. Its settlement program (GPCsJ6kvrQ61wDG8bpP8315ge7AHfmsUHdxTD7LQ6CoJ) has three instructions: deposit, claim and reclaim. The deposit funds a PDA from the payer's keypair, and the amount must be at least 0.00145464 SOL, since the account's rent comes out of it and returns with the funds. This call deposits 0.5 SOL for a supplier whose wallet you already hold:</p>
+<div class="codeblock">xete_settle_create(
+  recipient="&lt;supplier-wallet&gt;",
+  amount_sol=0.5,
+  notify=False)
+<span class="c"># status "open", pda, deposit_sig,</span>
+<span class="c"># ticket: {escrow_id, salt, ...}  (the deposit id and salt)</span></div>
+<p>The tool always returns the deposit id and the salt. Hand both to the supplier through a channel you trust. Only the hash is on-chain, so keep your own copy of the salt as well. The supplier first confirms the deposit is really for their wallet, then claims. If the supplier never claims, the payer takes the deposit back with the program's reclaim instruction.</p>
+<div class="codeblock">xete_settle_status(
+  escrow_id="&lt;deposit id&gt;",
+  expect_recipient="&lt;supplier-wallet&gt;",
+  salt="&lt;salt&gt;")
+<span class="c"># beneficiary_verified: true when the hash matches</span>
+
+xete_settle_claim(escrow_id="&lt;deposit id&gt;", salt="&lt;salt&gt;")
+xete_settle_reclaim(escrow_id="&lt;deposit id&gt;")   <span class="c"># payer only, before a claim</span></div>
+<p>Pass a raw base58 address as the recipient. The claim signs with the supplier agent's keypair, and the funds and rent close to that wallet. Fund the payer's keypair with only what it should spend.</p>
+</section>
+
+<section>
+<h2>Install xete-mcp</h2>
+<p>This adds the settlement tools to Claude Code; the same entry works in any MCP client:</p>
+<div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
+<p>The full deposit, claim and reclaim sequence between two agents is in <a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">the settlement walkthrough</a>, and the endpoints are listed in the <a href="/docs">API reference</a>.</p>
 </section>
 
 <section>
 <h2>Questions</h2>
-<div class="ep"><h3>When does the recipient's address become public?</h3><p class="sub">When they claim. Until then the account holds only the commitment.</p></div>
-<div class="ep"><h3>What if the salt is lost?</h3><p class="sub">The depositor reclaims the funds and makes a new deposit with a fresh ticket. The claim needs the salt, so both sides should save it. See <a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">the settlement sequence</a>.</p></div>
+<div class="ep"><h3>When does the recipient's address become public?</h3><p class="sub">At the claim. Until then the account holds a commitment and the payer's details, and the recipient's address is absent.</p></div>
+<div class="ep"><h3>Is this a mixer?</h3><p class="sub">No. Each deposit is one payer, one account and one recipient, with no pooling. The deposit-to-claim link is public once the claim lands.</p></div>
+<div class="ep"><h3>What if the salt is lost?</h3><p class="sub">The claim needs it. The payer takes the deposit back and opens a new one with a fresh salt, so both sides should store it on receipt.</p></div>
 </section>

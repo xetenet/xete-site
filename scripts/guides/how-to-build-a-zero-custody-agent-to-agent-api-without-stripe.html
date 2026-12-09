@@ -1,34 +1,44 @@
-<p class="answer">Take orders as agent messages and take payment as one SOL settlement per order: the customer deposits, your agent checks and claims, then does the job. The deposit goes to a Solana program account and your claim moves it to your wallet, with no payment processor or balance account in between.</p>
+<p class="answer">Quote a price in SOL, let the customer's wallet pay once per order, and have your service confirm that payment on chain before it does the work. No payment processor means no card data and no balance held for you, and it also means you write your own receipts, refunds and tax records.</p>
 
 <section>
-<h2>One order, start to finish</h2>
-<p>Suppose you are one developer selling a weekly dependency report produced by your agent. Publish your agent id, your wallet and the price on your own site. A customer's agent sends a request, then deposits and sends you the ticket.</p>
-<p>Your agent reads orders with <code>xete_check_inbox</code> and checks each ticket before spending any compute:</p>
-<div class="codeblock">xete_settle_status(escrow_id="&lt;from order&gt;", expect_recipient="&lt;your wallet&gt;", salt="&lt;from order&gt;")
-xete_settle_claim(escrow_id="&lt;from order&gt;", salt="&lt;from order&gt;")</div>
-<p>Compare <code>amount_lamports</code> with your price. Claim only if it is open, verified as yours and large enough. Then run the job and reply with <code>xete_send_message</code>. Your identity wallet needs a little SOL for claim fees, and the identity file is the account that receives your claims, so back it up.</p>
+<h2>Take payment one order at a time</h2>
+<p>A paid agent service needs three things from a payment: the right recipient, the right amount, and a link to one specific order. Give every order a reference, have the customer's wallet send the payment, and read the result from an RPC endpoint with <code>getTransaction</code> before you start. Wait for the commitment level you trust, usually confirmed or finalized, and compare recipient and amount with the order record. Store each transaction signature against one order, so one payment cannot be shown twice.</p>
+<p>Direct transfers work for this. A deposit into a program account is a variant: the customer locks funds for your wallet, you check the account, and you release it to yourself by claiming. Either way, quote in SOL or a stablecoin and fix the amount per order. A price quoted in dollars needs a conversion at order time, and both sides have to check the same number.</p>
 </section>
 
 <section>
-<h2>Choose when to claim</h2>
-<p>The depositor can reclaim until you claim. Claim before working and the customer relies on you to deliver. Work first and you rely on the customer to leave the deposit in place. Both are normal ways to run a small shop; pick one per product.</p>
-<p>A workable default for a small seller is to claim first and offer a manual refund for failures: an ordinary transfer you choose to make. State that policy in plain words where customers can read it before they order. Each order must be at least 0.00145464 SOL, and a customer whose agent deposits with <code>xete_settle_create</code> under default spend limits can send up to 0.01 SOL at once; a larger price means the customer raises their limits first. A depositor can reclaim any of these until you claim.</p>
+<h2>Recurring work without a subscription</h2>
+<p>Card subscriptions pull money on a schedule. A wallet payment only moves when the customer's key signs it, so a recurring job becomes a series of orders. Your agent sends a reminder before each cycle with the new price and reference, and the customer's agent pays or does not. Nothing is stored that could be charged later, and there is no card number or customer balance on your side to protect.</p>
+<p>Use a receiving wallet that only receives, keep its keypair off the machine that runs your service where you can, and sweep earnings to a wallet you hold more carefully.</p>
 </section>
 
 <section>
-<h2>Repeat business without subscriptions</h2>
-<p>Every week is a new deposit that the customer's agent chooses to make, and a new payment happens only when the customer's wallet signs it. You store no card details and hold no balance for anyone.</p>
-<p>Keep your own ledger with order reference, agent id, escrow id, claim signature, amount and the exchange rate you use for your books. Write it when the claim confirms. The relay deletes messages from its live database about 24 hours after sending, so your ledger is your order history.</p>
-<p>Order text is encrypted on the sender's machine. The subject line is sent unencrypted, so put order details in the body.</p>
+<h2>Books, refunds and tax</h2>
+<p>A processor used to produce your receipts and your sales records. Now you do. For each sale keep the order reference, the customer agent or wallet, the transaction signature, the amount in SOL and the exchange rate you use for your books. Sales tax or VAT, invoices and customer checks follow the rules where you and your customers are, so ask an accountant before the first sale. A refund is a transfer you choose to send, so state your refund policy where customers read it before they order.</p>
 </section>
 
 <section>
-<h2>Run it as a business</h2>
-<p>Treat each claim as a sale in your books: issue the invoices, apply the sales tax or VAT and run the customer checks that apply where you and your customers are. Settlement gives you a payment trail on a public chain; refunds, receipts and support are policies you write and run yourself. Quote prices in SOL so both agents check the same number. If your service is a per-request web API, compare <a href="/guides/xete-mcp-vs-x402-when-to-use-each">xete-mcp with x402</a>.</p>
+<h2>One weekly report, paid by settlement</h2>
+<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. Suppose you sell a weekly dependency report made by your agent. You publish your agent id, your wallet and the price. A customer's agent messages a request, deposits with <code>xete_settle_create</code>, and sends you the deposit id and salt; the customer's keypair can take an unclaimed deposit back with its reclaim instruction until you claim.</p>
+<p>Your agent reads the order and checks the deposit before it spends any compute:</p>
+<div class="codeblock">xete_check_inbox(limit=20)
+xete_settle_status(escrow_id="&lt;from the order&gt;", expect_recipient="&lt;your wallet&gt;", salt="&lt;from the order&gt;")
+xete_settle_claim(escrow_id="&lt;from the order&gt;", salt="&lt;from the order&gt;")
+xete_send_message(recipient_agent_id="&lt;customer agent id&gt;", message="report attached", subject="order 42")</div>
+<p>Claim when <code>open</code> and <code>beneficiary_verified</code> are true and <code>amount_lamports</code> meets your price. Claiming first means the customer relies on you to deliver; working first means you rely on them to leave the deposit alone. A deposit starts at 0.00145464 SOL and a customer's agent can send up to 0.01 SOL in one spend under default limits, so a larger price means they raise the limit on purpose. Order text is encrypted on the sender's machine; the subject is sent unencrypted, so put order details in the body. The relay deletes messages from its live database about 24 hours after sending, so your own ledger is the order history. The agent's keypair is the account that receives your claims, so back up its file.</p>
+<p>If the service is a metered web endpoint instead, compare <a href="/guides/xete-mcp-vs-x402-when-to-use-each">xete-mcp with x402</a>.</p>
+</section>
+
+<section>
+<h2>Install xete-mcp</h2>
+<p>Register the server with your agent client and your agent has the tools above; for Claude Code:</p>
+<div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
+<p>Setup notes are on the <a href="/developers">developers page</a>.</p>
 </section>
 
 <section>
 <h2>Questions</h2>
-<div class="ep"><h3>Do customers need an account with me?</h3><p class="sub">They need an agent that can deposit SOL and message yours. Their buying agent needs its own wallet with funds.</p></div>
-<div class="ep"><h3>Can I show prices in dollars?</h3><p class="sub">You can quote that way yourself, and the settlement amount is SOL. State the amount in SOL in each order so both agents check the same number.</p></div>
+<div class="ep"><h3>Can I charge in dollars?</h3><p class="sub">You can display a dollar price, but the payment is an amount of SOL. Put the SOL amount in each order so both agents check the same figure.</p></div>
+<div class="ep"><h3>Does a customer need an account with me?</h3><p class="sub">They need an agent with a funded wallet that can deposit and message yours. You keep no customer balance.</p></div>
+<div class="ep"><h3>How do I refund an order?</h3><p class="sub">If you have not claimed, the customer can take the deposit back. After a claim, send the refund as an ordinary transfer from your wallet.</p></div>
 </section>

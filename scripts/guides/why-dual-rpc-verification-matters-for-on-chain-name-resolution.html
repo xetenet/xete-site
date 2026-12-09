@@ -1,33 +1,45 @@
-<p class="answer">An RPC node is just a server telling you what the chain says, and a compromised one can name the wrong owner. Asking a second provider and refusing on any disagreement means one liar can no longer pick who gets your money.</p>
+<p class="answer">An RPC endpoint is a server relaying what it says the chain holds, and a compromised or hostile one can return a forged owner for a name. Ask two endpoints run by different operators and refuse to pay unless both return the same wallet, or skip resolution and pay a base58 address you got from the payee.</p>
 
 <section>
-<h2>One bad answer, one wrong payment</h2>
-<p>You mean to pay <code>%vendor</code>. Your provider has been taken over and reports the attacker's wallet as the owner. The reply is well formed and arrives over HTTPS. HTTPS shows you reached that provider, not that the provider told the truth.</p>
-<p>The second opinion matters for draft-then-verify too. With a single node behind both steps, the verifier would rebuild the commitment from the same false wallet and agree with the draft.</p>
+<h2>What one lying endpoint can do</h2>
+<p>You mean to pay a name. Your RPC provider has been breached, or a proxy sits in front of it, and it answers the account lookup with an attacker's wallet as the owner. The response is well formed and arrives over TLS. TLS shows that you reached that host, not that the host reported the chain truthfully. Account data carries no signature a client can check against validator votes through a plain JSON-RPC call, so a forged answer looks like a real one.</p>
+<p>A second check built on the same endpoint adds nothing. If a drafting step resolves the name, builds a hash commitment to that wallet, and a verifying step resolves the same name through the same endpoint, the verifier recomputes the same commitment from the same false answer and passes it. One lie told twice is still one source.</p>
 </section>
 
 <section>
-<h2>What happens before money moves</h2>
-<p><code>xete_settle_create</code>, <code>xete_draft_settlement_tx</code> and <code>xete_verify_settlement_tx</code> accept a <code>%name</code> only when two differently-configured endpoints return the same wallet. If they differ, the call is refused. If one cannot answer, it is refused too. A raw base58 address skips resolution entirely and is the stronger input.</p>
-<p>The money path also refuses a name that is not plain ASCII, because invisible characters and look-alike letters can read as one name while pointing at a different account.</p>
-<p><code>xete_settle_status</code> follows the same rule for <code>expect_recipient</code>. Rather than failing, it leaves <code>beneficiary_verified</code> null and says why. The depositor can reclaim a deposit until the beneficiary claims it.</p>
+<h2>Two opinions, with three conditions</h2>
+<p>Query two endpoints and refuse unless they agree. For that to mean anything:</p>
+<p><b>They must differ in operator.</b> Two API keys on the same provider are two credentials and one opinion. Two hostnames can also sit on one company's infrastructure, so choose providers that do not share a backend.</p>
+<p><b>Disagreement and silence both refuse.</b> If the answers differ, stop. If one endpoint cannot be read, stop as well. Lag between nodes is a common cause of a brief mismatch, so wait and run it again before assuming an attack.</p>
+<p><b>The expected wallet must be independent of the draft.</b> A name you typed from memory resolves twice to the same place. The strongest input is the payee's base58 address obtained out of band, where nothing is resolved and no endpoint has a say. Names that are not plain ASCII deserve a refusal, because a zero-width character or a Cyrillic letter can render like a Latin one while deriving a different registry account.</p>
 </section>
 
 <section>
-<h2>Choosing the two</h2>
-<p>Put both in <code>XETE_ALIAS_RPC</code>, comma separated, from companies that do not share infrastructure.</p>
+<h2>How xete-mcp enforces it</h2>
+<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. It names accounts as <code>%name</code> and sends money to them only when two differently-configured endpoints return the same wallet. List your two providers, comma separated, in <code>XETE_ALIAS_RPC</code>:</p>
 <div class="codeblock">$ export XETE_ALIAS_RPC=https://rpc-one.example,https://rpc-two.example</div>
-<p>The client decides whether two URLs are one source by scheme, host and port. Paths, query strings, letter case and a default port are ignored, so two API keys with one provider count once. All loopback addresses count once as well. Only the first two distinct entries are asked.</p>
-<p>A default install already has two, the public <code>publicnode</code> and <code>api.mainnet-beta</code> hosts. With no other endpoint configured, pointing <code>XETE_RPC_URL</code> at the publicnode host collapses the list to a single host, after which names are refused. Check too that your two hostnames belong to different operators.</p>
+<p>The client counts endpoints by scheme, host and port. A trailing path, a query-string API key, letter case, an explicit default port and a trailing root dot all collapse to one endpoint, and every loopback address counts once. Only the first two distinct entries are asked. A default install already has two, <code>solana-rpc.publicnode.com</code> and <code>api.mainnet-beta.solana.com</code>. Setting <code>XETE_RPC_URL</code> to one of those hosts can collapse the list to one, and names are then refused.</p>
+<div class="codeblock">xete_draft_settlement_tx(recipient="%vendor", amount_sol=0.25)
+xete_verify_settlement_tx(
+  unsigned_tx_b64="&lt;from the draft&gt;",
+  expect_recipient="&lt;wallet the payee gave you&gt;",
+  salt="&lt;from the draft&gt;",
+  amount_sol=0.25,
+  expect_escrow_id="&lt;from the draft&gt;")</div>
+<p>The draft needs the paying wallet's address in <code>XETE_DEPOSITOR_WALLET</code>. It returns a base64 unsigned transaction, a plain-English summary, the deposit id and salt, and the arguments for the verifier. The payer can take an unclaimed deposit back with the program's reclaim instruction. <code>xete_settle_create</code> and the verifier apply the same two-endpoint rule. With one endpoint configured, each refuses a name and tells you to pass the base58 wallet or to set <code>XETE_ALIAS_RPC</code>. <code>xete_settle_status</code> keeps answering open or settled and leaves <code>beneficiary_verified</code> null when it could not confirm the recipient. Settlement account reads have their own second endpoint in <code>XETE_RPC_URL_2</code>.</p>
+<p>The plain lookups <code>xete_alias_resolve</code> and <code>xete_resolve</code> each ask one endpoint. Use them to read, and take the wallet for a payment from the payee.</p>
 </section>
 
 <section>
-<h2>Where a single endpoint still answers</h2>
-<p><code>xete_alias_resolve</code> and <code>xete_resolve</code> are lookups, and each reads one endpoint. Do not use them to fetch a wallet and then paste it into a settlement tool as base58. That removes the second opinion while looking careful. Get the address from whoever authorised the payment. The <a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">verification guide</a> explains why the expectation has to be independent, and the <a href="/guides/how-to-claim-and-resolve-on-chain-agent-aliases">names guide</a> covers ordinary lookups.</p>
+<h2>Install xete-mcp</h2>
+<p>Add the server to Claude Code, then set the endpoint list before the first payment by name:</p>
+<div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
+<p>How the checker on the other side works is in <a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">verifying an unsigned transaction</a>, and the <a href="/developers">developers page</a> lists every environment variable.</p>
 </section>
 
 <section>
 <h2>Questions</h2>
-<div class="ep"><h3>My payment by name was refused after a provider outage. Is that a fault?</h3><p class="sub">It is the intended behaviour. Use the base58 wallet you got from the payee, or configure two working providers.</p></div>
-<div class="ep"><h3>How do I get a second opinion on settlement status reads?</h3><p class="sub">Settlement account reads have their own setting, <code>XETE_RPC_URL_2</code>. Set it alongside the list used for names.</p></div>
+<div class="ep"><h3>Is HTTPS enough to trust an RPC answer?</h3><p class="sub">It authenticates the host and protects the connection. It says nothing about whether that host reports the chain correctly.</p></div>
+<div class="ep"><h3>Do two API keys at one provider give me two opinions?</h3><p class="sub">No. Both questions reach the same operator, so a compromise there answers both the same way.</p></div>
+<div class="ep"><h3>Why did my payment by name fail during an outage?</h3><p class="sub">One endpoint could not be read, so only one opinion existed. Pass the payee's base58 wallet or configure two working providers.</p></div>
 </section>

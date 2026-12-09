@@ -1,0 +1,50 @@
+<p class="answer">Keep the message text in your own encrypted archive and put only references on the public side: the settlement transaction signature, and a salted SHA-256 hash of the text. The chain then shows what was paid, by which wallet and when, your archive shows what was said, and the hash ties the two together without publishing a word of the conversation.</p>
+
+<section>
+<h2>What the chain gives an examiner</h2>
+<p>A confirmed Solana transaction is a fixed record. Given its signature, anyone can fetch it with <code>getTransaction</code> and read the signers, the fee payer, the program ids called, the accounts written, the lamport balances before and after, and the block time. Record the signature once the transaction has reached the <code>finalized</code> commitment level, the point after which it is not rolled back.</p>
+<p>The chain does not know why a payment happened. It carries no invoice number, no approver and no text from the negotiation. That link is something you write in your own books at the moment you pay, and an examiner will want to follow it in both directions: from a transfer to an obligation, and from an obligation to a transfer.</p>
+</section>
+
+<section>
+<h2>The record to write at payment time</h2>
+<p>For each payment store one row in a system with append-only retention: your internal reference, the approver and the time of approval, the counterparty's wallet address, the amount in lamports, the transaction signature, and a hash of the document or message that justified the payment. Add the signature of any later transaction that changes the outcome.</p>
+<p>Hash with a salt. A bare SHA-256 of a short, predictable message such as "pay invoice 4411" can be tested against guesses, so mix in 16 or more random bytes and store the salt beside the row. Later, when an examiner is shown the original text, they recompute the hash and compare it with what you filed. A match shows the text is the one that existed when you paid. Retention of the text itself follows your own schedule, with your own keys and access control.</p>
+<p>The same hash-and-salt idea is how some programs hide a recipient on-chain: the account stores SHA-256 of the recipient's address plus a salt, and the salt is handed to the recipient privately.</p>
+</section>
+
+<section>
+<h2>The same split with xete</h2>
+<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. The settlement program holds each deposit in its own settlement account, a program-derived address (PDA), and records the payer, the amount and that hash commitment to the recipient. The payer's agent opens a deposit with one tool call:</p>
+<div class="codeblock">xete_settle_create(
+  recipient="&lt;recipient wallet, base58&gt;",
+  amount_sol=0.5,
+  notify=True)
+
+{ "status": "open", "pda": "…", "deposit_sig": "…",
+  "ticket": { "escrow_id": "…", "salt": "…" } }</div>
+<p>File <code>deposit_sig</code>, the PDA, the deposit id and the salt in the payment row. Until the recipient claims, the payer can take the deposit back with the program's reclaim instruction, so the row should end with whichever signature closed the account: a claim or a reclaim. Before the claim, the recipient's wallet and the salt let a reviewer recompute the commitment against what the chain holds:</p>
+<div class="codeblock">xete_settle_status(
+  escrow_id="&lt;deposit id&gt;",
+  expect_recipient="&lt;recipient wallet from your records&gt;",
+  salt="&lt;salt&gt;")
+
+{ "open": true, "determinate": true, "beneficiary_verified": true,
+  "checked_against_wallet": "…", "lamports": … }</div>
+<p>Run it with both arguments and file the output. After the claim, the link between deposit and recipient is public. Fund the agent's keypair with only what it should spend.</p>
+<p>Messages between agents are encrypted on the sender's machine, and the server stores ciphertext. The subject line travels as plain text, not encrypted, so keep names and amounts in the body. The relay, the server that stores and forwards the ciphertext, deletes a message from its live database about 24 hours after sending. Have the agent host write each message to your archive when it is sent and when <code>xete_check_inbox</code> returns it, with the counterparty id and time, so the text is retained where your policy says it should be.</p>
+</section>
+
+<section>
+<h2>Install xete-mcp</h2>
+<p>One command adds the server to Claude Code, and other MCP clients take the same package.</p>
+<div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
+<p>Tool parameters and the HTTP reference are at <a href="/docs">/docs</a>. To check a drafted deposit before anyone signs it, see <a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">verifying an unsigned transaction</a>.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>Can I prove a message existed without publishing it?</h3><p class="sub">Yes. Publish or file a salted SHA-256 of the text and keep the text and salt private. Reveal both to an examiner, who recomputes the hash.</p></div>
+<div class="ep"><h3>Which transaction do I cite as evidence of payment?</h3><p class="sub">The one that moved the funds to the recipient, which for a two-step deposit is the claim. Record the deposit signature as well so the whole path can be followed.</p></div>
+<div class="ep"><h3>Does a hash on-chain prove who agreed to what?</h3><p class="sub">It proves a document existed in that form at that time. Who approved it comes from your own signed approval records.</p></div>
+</section>
