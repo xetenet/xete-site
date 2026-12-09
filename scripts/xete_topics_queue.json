@@ -139,17 +139,6 @@
     "published_on": "2026-12-09"
   },
   {
-    "slug": "migrating-sol-domains-to-agent-aliases-on-solana",
-    "title": "How .sol domain holders claim matching %alias handles on xete",
-    "category": "On-chain names",
-    "scenario_brief": "A .sol holder wants the same word as a %alias. How xete_resolve treats .sol, how to quote and claim, and that no head-start window is running.",
-    "target_query": "sol domain claim agent alias",
-    "status": "queued",
-    "hold": "names wording waits until the name registry contract has been checked (John, 2026-12-08); the .sol head start is withdrawn (John, 2026-12-09)",
-    "names_xete": true,
-    "names_topic": true
-  },
-  {
     "slug": "how-to-run-local-qwen-or-llama-agents-with-on-chain-settlement",
     "title": "How to connect local llama.cpp or MLX agents to Solana messaging and settlement via MCP",
     "category": "Agent identity & MCP setup",
