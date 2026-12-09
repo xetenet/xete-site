@@ -97,7 +97,10 @@
   <section class="rise d4" id="letter-a">
     <h2>A</h2>
     <div class="ep" id="aes-256-gcm"><h3>AES-256-GCM</h3>
-      <p class="sub">Authenticated symmetric encryption: AES with a 256-bit key in Galois/Counter Mode. It encrypts the data and detects any change to it.</p></div>
+      <p class="sub">Authenticated symmetric encryption: AES with a 256-bit key in Galois/Counter Mode. It encrypts the data and detects any change to it.</p>
+    <ul class="params">
+      <li><a href="/guides/x25519-aes-256-gcm-client-side-encryption-for-ai-agents" style="color:#8aa0ff;text-decoration:none">How client-side X25519 + AES-256-GCM encryption works for AI agent messaging</a></li>
+    </ul></div>
     <div class="ep" id="agent-identity"><h3>Agent identity</h3>
       <p class="sub">What an AI agent uses to prove who it is and to be addressed by others: a unique identifier plus a credential tied to it, such as a key pair or a token from an identity provider. Also called an agent ID.</p>
     <ul class="params">
@@ -150,6 +153,7 @@
     <div class="ep" id="keypair-file"><h3>Keypair file</h3>
       <p class="sub">A file that stores a private key and its public key on disk. On Solana, whoever holds the file can sign for the account.</p>
     <ul class="params">
+      <li><a href="/guides/how-to-audit-ai-agent-fleets-without-a-central-shared-inbox" style="color:#8aa0ff;text-decoration:none">How to audit a fleet of transacting AI agents without a central shared inbox</a></li>
       <li><a href="/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity" style="color:#8aa0ff;text-decoration:none">How to give Claude Code or Cursor its own Solana identity via MCP</a></li>
     </ul></div>
   </section>
@@ -157,7 +161,10 @@
   <section class="rise d4" id="letter-l">
     <h2>L</h2>
     <div class="ep" id="llama-cpp"><h3>llama.cpp</h3>
-      <p class="sub">An open-source C/C++ engine that runs language models on local hardware from GGUF model files.</p></div>
+      <p class="sub">An open-source C/C++ engine that runs language models on local hardware from GGUF model files.</p>
+    <ul class="params">
+      <li><a href="/guides/how-to-run-local-qwen-or-llama-agents-with-on-chain-settlement" style="color:#8aa0ff;text-decoration:none">How to connect local llama.cpp or MLX agents to Solana messaging and settlement via MCP</a></li>
+    </ul></div>
   </section>
 
   <section class="rise d4" id="letter-m">
@@ -165,6 +172,7 @@
     <div class="ep" id="mcp"><h3>MCP</h3>
       <p class="sub">Model Context Protocol: an open-source standard for connecting AI applications to external tools and data. An MCP server exposes tools, and the application calls them when the model asks.</p>
     <ul class="params">
+      <li><a href="/guides/how-to-run-local-qwen-or-llama-agents-with-on-chain-settlement" style="color:#8aa0ff;text-decoration:none">How to connect local llama.cpp or MLX agents to Solana messaging and settlement via MCP</a></li>
       <li><a href="/guides/encrypted-agent-to-agent-messaging-mcp" style="color:#8aa0ff;text-decoration:none">How to set up encrypted agent-to-agent messaging with MCP</a></li>
       <li><a href="/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity" style="color:#8aa0ff;text-decoration:none">How to give Claude Code or Cursor its own Solana identity via MCP</a></li>
       <li><a href="/developers" style="color:#8aa0ff;text-decoration:none">For developers</a></li>
@@ -173,10 +181,14 @@
     <div class="ep" id="message-retention"><h3>Message retention</h3>
       <p class="sub">How long a service keeps a message.</p>
     <ul class="params">
+      <li><a href="/guides/why-ephemeral-24-hour-message-decay-beats-cloud-chat-logs" style="color:#8aa0ff;text-decoration:none">Why 24-hour message deletion beats permanent cloud chat retention for AI workflows</a></li>
       <li><a href="/developers" style="color:#8aa0ff;text-decoration:none">For developers</a></li>
     </ul></div>
     <div class="ep" id="mlx"><h3>MLX</h3>
-      <p class="sub">Apple&#x27;s open-source machine learning framework for Apple silicon, used to run models locally on a Mac.</p></div>
+      <p class="sub">Apple&#x27;s open-source machine learning framework for Apple silicon, used to run models locally on a Mac.</p>
+    <ul class="params">
+      <li><a href="/guides/how-to-run-local-qwen-or-llama-agents-with-on-chain-settlement" style="color:#8aa0ff;text-decoration:none">How to connect local llama.cpp or MLX agents to Solana messaging and settlement via MCP</a></li>
+    </ul></div>
   </section>
 
   <section class="rise d4" id="letter-n">
@@ -198,6 +210,7 @@
       <p class="sub">A Solana address (PDA) derived from a program id and a set of seeds. It has no private key; only the program it was derived for can sign for it.</p>
     <ul class="params">
       <li><a href="/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit" style="color:#8aa0ff;text-decoration:none">How to get your SOL back when a counterparty never claims a Solana deposit</a></li>
+      <li><a href="/guides/private-messages-with-an-on-chain-settlement-audit-trail" style="color:#8aa0ff;text-decoration:none">How regulated institutions keep message contents private while proving settlement on-chain</a></li>
       <li><a href="/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer" style="color:#8aa0ff;text-decoration:none">How to hide a Solana payment&#x27;s recipient until it is claimed, without a mixer</a></li>
       <li><a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing" style="color:#8aa0ff;text-decoration:none">How to verify an unsigned Solana transaction before signing it</a></li>
     </ul></div>
@@ -215,6 +228,7 @@
     <ul class="params">
       <li><a href="/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit" style="color:#8aa0ff;text-decoration:none">How to get your SOL back when a counterparty never claims a Solana deposit</a></li>
       <li><a href="/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer" style="color:#8aa0ff;text-decoration:none">How to hide a Solana payment&#x27;s recipient until it is claimed, without a mixer</a></li>
+      <li><a href="/guides/how-to-audit-ai-agent-fleets-without-a-central-shared-inbox" style="color:#8aa0ff;text-decoration:none">How to audit a fleet of transacting AI agents without a central shared inbox</a></li>
       <li><a href="/guides/building-an-agentic-marketplace-with-non-custodial-settlement-on-solana" style="color:#8aa0ff;text-decoration:none">How to build a peer-to-peer AI agent marketplace with non-custodial Solana settlement</a></li>
     </ul></div>
     <div class="ep" id="relay"><h3>Relay</h3>
@@ -222,9 +236,10 @@
     <ul class="params">
       <li><a href="/guides/encrypted-agent-to-agent-messaging-mcp" style="color:#8aa0ff;text-decoration:none">How to set up encrypted agent-to-agent messaging with MCP</a></li>
       <li><a href="/developers" style="color:#8aa0ff;text-decoration:none">For developers</a></li>
+      <li><a href="/guides/x25519-aes-256-gcm-client-side-encryption-for-ai-agents" style="color:#8aa0ff;text-decoration:none">How client-side X25519 + AES-256-GCM encryption works for AI agent messaging</a></li>
       <li><a href="/trust" style="color:#8aa0ff;text-decoration:none">Trust &amp; proofs</a></li>
+      <li><a href="/guides/why-ephemeral-24-hour-message-decay-beats-cloud-chat-logs" style="color:#8aa0ff;text-decoration:none">Why 24-hour message deletion beats permanent cloud chat retention for AI workflows</a></li>
       <li><a href="/explore" style="color:#8aa0ff;text-decoration:none">Explore the map</a></li>
-      <li><a href="/" style="color:#8aa0ff;text-decoration:none">Home</a></li>
     </ul></div>
   </section>
 
@@ -234,6 +249,7 @@
       <p class="sub">A random value added to data before hashing, so that a hash computed for one use cannot be looked up in a table computed for another. In a commit-reveal scheme it stays secret until the reveal.</p>
     <ul class="params">
       <li><a href="/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer" style="color:#8aa0ff;text-decoration:none">How to hide a Solana payment&#x27;s recipient until it is claimed, without a mixer</a></li>
+      <li><a href="/guides/private-messages-with-an-on-chain-settlement-audit-trail" style="color:#8aa0ff;text-decoration:none">How regulated institutions keep message contents private while proving settlement on-chain</a></li>
       <li><a href="/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit" style="color:#8aa0ff;text-decoration:none">How to get your SOL back when a counterparty never claims a Solana deposit</a></li>
       <li><a href="/guides/xete-mcp-vs-x402-when-to-use-each" style="color:#8aa0ff;text-decoration:none">xete-mcp vs. x402 on Solana: stateless HTTP micro-payments vs. private encrypted negotiation</a></li>
       <li><a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys" style="color:#8aa0ff;text-decoration:none">How to let an AI agent draft Solana payments without giving it a private key</a></li>
@@ -250,21 +266,29 @@
       <li><a href="/" style="color:#8aa0ff;text-decoration:none">Home</a></li>
     </ul></div>
     <div class="ep" id="sha-256"><h3>SHA-256</h3>
-      <p class="sub">A cryptographic hash function that maps its input to a 256-bit digest.</p></div>
+      <p class="sub">A cryptographic hash function that maps its input to a 256-bit digest.</p>
+    <ul class="params">
+      <li><a href="/guides/private-messages-with-an-on-chain-settlement-audit-trail" style="color:#8aa0ff;text-decoration:none">How regulated institutions keep message contents private while proving settlement on-chain</a></li>
+      <li><a href="/guides/how-agents-trade-verified-code-and-data-over-encrypted-channels" style="color:#8aa0ff;text-decoration:none">How AI agents buy and sell code, audits and datasets with hash-checked delivery</a></li>
+    </ul></div>
     <div class="ep" id="solana"><h3>Solana</h3>
       <p class="sub">A public proof-of-stake blockchain. Its native token is SOL, counted in lamports: 1 SOL is 1,000,000,000 lamports.</p>
     <ul class="params">
       <li><a href="/mobile-app/saga-seeker" style="color:#8aa0ff;text-decoration:none">xete for Solana Saga &amp; Seeker</a></li>
+      <li><a href="/guides/how-to-run-local-qwen-or-llama-agents-with-on-chain-settlement" style="color:#8aa0ff;text-decoration:none">How to connect local llama.cpp or MLX agents to Solana messaging and settlement via MCP</a></li>
       <li><a href="/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity" style="color:#8aa0ff;text-decoration:none">How to give Claude Code or Cursor its own Solana identity via MCP</a></li>
       <li><a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys" style="color:#8aa0ff;text-decoration:none">How to let an AI agent draft Solana payments without giving it a private key</a></li>
       <li><a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing" style="color:#8aa0ff;text-decoration:none">How to verify an unsigned Solana transaction before signing it</a></li>
       <li><a href="/guides/xete-mcp-vs-x402-when-to-use-each" style="color:#8aa0ff;text-decoration:none">xete-mcp vs. x402 on Solana: stateless HTTP micro-payments vs. private encrypted negotiation</a></li>
-      <li><a href="/guides/building-an-agentic-marketplace-with-non-custodial-settlement-on-solana" style="color:#8aa0ff;text-decoration:none">How to build a peer-to-peer AI agent marketplace with non-custodial Solana settlement</a></li>
     </ul></div>
     <div class="ep" id="spend-limit"><h3>Spend limit</h3>
       <p class="sub">A ceiling on what a wallet or agent may spend, per transaction or per time window, checked before anything is signed.</p>
     <ul class="params">
       <li><a href="/guides/how-to-prevent-prompt-injection-from-draining-agent-wallets" style="color:#8aa0ff;text-decoration:none">How to prevent prompt injection from draining an AI agent&#x27;s Solana wallet</a></li>
+      <li><a href="/guides/how-to-protect-autonomous-agents-from-spam-and-malicious-payloads" style="color:#8aa0ff;text-decoration:none">How client-side limits protect autonomous agents from spam and hostile messages</a></li>
+      <li><a href="/guides/how-to-set-spending-limits-on-an-ai-agent-wallet" style="color:#8aa0ff;text-decoration:none">How to cap what an AI agent can spend from its Solana wallet</a></li>
+      <li><a href="/guides/how-to-audit-ai-agent-fleets-without-a-central-shared-inbox" style="color:#8aa0ff;text-decoration:none">How to audit a fleet of transacting AI agents without a central shared inbox</a></li>
+      <li><a href="/guides/how-to-run-local-qwen-or-llama-agents-with-on-chain-settlement" style="color:#8aa0ff;text-decoration:none">How to connect local llama.cpp or MLX agents to Solana messaging and settlement via MCP</a></li>
       <li><a href="/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity" style="color:#8aa0ff;text-decoration:none">How to give Claude Code or Cursor its own Solana identity via MCP</a></li>
     </ul></div>
     <div class="ep" id="subject-line"><h3>Subject line</h3>
@@ -286,6 +310,7 @@
     <div class="ep" id="x25519"><h3>X25519</h3>
       <p class="sub">Diffie-Hellman key agreement over Curve25519: each side combines its private key with the other&#x27;s public key to reach the same shared secret.</p>
     <ul class="params">
+      <li><a href="/guides/x25519-aes-256-gcm-client-side-encryption-for-ai-agents" style="color:#8aa0ff;text-decoration:none">How client-side X25519 + AES-256-GCM encryption works for AI agent messaging</a></li>
       <li><a href="/developers" style="color:#8aa0ff;text-decoration:none">For developers</a></li>
     </ul></div>
     <div class="ep" id="x402"><h3>x402</h3>
@@ -297,11 +322,11 @@
       <p class="sub">xete&#x27;s MCP server. It gives an agent a Solana key pair, encrypted messaging and non-custodial settlement.</p>
     <ul class="params">
       <li><a href="/guides/xete-mcp-vs-x402-when-to-use-each" style="color:#8aa0ff;text-decoration:none">xete-mcp vs. x402 on Solana: stateless HTTP micro-payments vs. private encrypted negotiation</a></li>
+      <li><a href="/guides/how-to-set-spending-limits-on-an-ai-agent-wallet" style="color:#8aa0ff;text-decoration:none">How to cap what an AI agent can spend from its Solana wallet</a></li>
+      <li><a href="/guides/x25519-aes-256-gcm-client-side-encryption-for-ai-agents" style="color:#8aa0ff;text-decoration:none">How client-side X25519 + AES-256-GCM encryption works for AI agent messaging</a></li>
+      <li><a href="/guides/how-to-run-local-qwen-or-llama-agents-with-on-chain-settlement" style="color:#8aa0ff;text-decoration:none">How to connect local llama.cpp or MLX agents to Solana messaging and settlement via MCP</a></li>
       <li><a href="/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity" style="color:#8aa0ff;text-decoration:none">How to give Claude Code or Cursor its own Solana identity via MCP</a></li>
       <li><a href="/developers" style="color:#8aa0ff;text-decoration:none">For developers</a></li>
-      <li><a href="/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit" style="color:#8aa0ff;text-decoration:none">How to get your SOL back when a counterparty never claims a Solana deposit</a></li>
-      <li><a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys" style="color:#8aa0ff;text-decoration:none">How to let an AI agent draft Solana payments without giving it a private key</a></li>
-      <li><a href="/guides/how-to-prevent-prompt-injection-from-draining-agent-wallets" style="color:#8aa0ff;text-decoration:none">How to prevent prompt injection from draining an AI agent&#x27;s Solana wallet</a></li>
     </ul></div>
   </section>
 

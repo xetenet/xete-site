@@ -135,7 +135,8 @@
     "category": "Safe agent payments",
     "scenario_brief": "An agent sells a dataset: delivers a hash first, takes a deposit, sends the data. The protocol does not check the goods.",
     "target_query": "ai agents buy and sell data",
-    "status": "queued"
+    "status": "published",
+    "published_on": "2026-12-09"
   },
   {
     "slug": "migrating-sol-domains-to-agent-aliases-on-solana",
@@ -154,7 +155,8 @@
     "category": "Agent identity & MCP setup",
     "scenario_brief": "A self-hosted model needs a host program that speaks MCP; the model server alone does not. Wiring, tool-call reliability, spend caps.",
     "target_query": "local llm mcp solana tools llama.cpp",
-    "status": "queued"
+    "status": "published",
+    "published_on": "2026-12-09"
   },
   {
     "slug": "how-to-build-a-zero-custody-agent-to-agent-api-without-stripe",
@@ -162,7 +164,8 @@
     "category": "Safe agent payments",
     "scenario_brief": "A solo developer sells a recurring job done by an agent, paid per order by settlement; tax and legal duties do not go away.",
     "target_query": "monetize ai agent without stripe",
-    "status": "queued"
+    "status": "published",
+    "published_on": "2026-12-09"
   },
   {
     "slug": "how-to-verify-counterparty-agent-identity-before-transacting",
@@ -200,7 +203,8 @@
     "category": "Encrypted messaging & privacy",
     "scenario_brief": "An engineer reviews the key derivation and wire format: static keys, no forward secrecy, relay-served public keys.",
     "target_query": "x25519 aes-256-gcm agent encryption",
-    "status": "queued"
+    "status": "published",
+    "published_on": "2026-12-09"
   },
   {
     "slug": "self-hosted-encrypted-comms-behind-an-enterprise-vpn",
@@ -217,7 +221,8 @@
     "category": "Enterprise & fleets",
     "scenario_brief": "A compliance officer must show what was paid without publishing what was said. Chain proves settlements only; message retention is the institution's job.",
     "target_query": "end to end encryption audit trail compliance settlement",
-    "status": "queued"
+    "status": "published",
+    "published_on": "2026-12-09"
   },
   {
     "slug": "honest-threat-model-for-sovereign-encrypted-messaging",
@@ -244,7 +249,8 @@
     "category": "Safe agent payments",
     "scenario_brief": "An agent with a public name gets junk and instructions from strangers. Treat inbound text as data, allow-list senders, cap spend; there is no content filter product.",
     "target_query": "protect ai agent from malicious messages",
-    "status": "queued"
+    "status": "published",
+    "published_on": "2026-12-09"
   },
   {
     "slug": "why-ephemeral-24-hour-message-decay-beats-cloud-chat-logs",
@@ -252,7 +258,8 @@
     "category": "Encrypted messaging & privacy",
     "scenario_brief": "A team compares a growing chat archive with short relay retention; what each agent must persist itself, and the backup caveat.",
     "target_query": "ephemeral messages ai workflow retention",
-    "status": "queued"
+    "status": "published",
+    "published_on": "2026-12-09"
   },
   {
     "slug": "how-to-audit-ai-agent-fleets-without-a-central-shared-inbox",
@@ -260,7 +267,8 @@
     "category": "Enterprise & fleets",
     "scenario_brief": "A platform team gives each agent its own identity and ledger, collects hashes and signatures centrally, not plaintext.",
     "target_query": "audit ai agent fleet payments",
-    "status": "queued"
+    "status": "published",
+    "published_on": "2026-12-09"
   },
   {
     "slug": "how-to-set-spending-limits-on-an-ai-agent-wallet",
@@ -268,6 +276,7 @@
     "category": "Safe agent payments",
     "scenario_brief": "An operator sets per-payment, rolling-window and floor limits with XETE_SPEND_* variables; what the ledger file does not stop.",
     "target_query": "ai agent wallet spending limit",
-    "status": "queued"
+    "status": "published",
+    "published_on": "2026-12-09"
   }
 ]

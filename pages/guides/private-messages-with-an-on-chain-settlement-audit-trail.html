@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How regulated institutions keep message contents private while proving settlement on-chain — xete</title>
+<meta name="description" content="Keep the message text in your own encrypted archive and keep only references in your own books: the settlement transaction signature and a salted SHA-256...">
+<link rel="canonical" href="https://xete.net/guides/private-messages-with-an-on-chain-settlement-audit-trail">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="xete">
+<meta property="og:title" content="How regulated institutions keep message contents private while proving settlement on-chain — xete">
+<meta property="og:description" content="Keep the message text in your own encrypted archive and keep only references in your own books: the settlement transaction signature and a salted SHA-256...">
+<meta property="og:url" content="https://xete.net/guides/private-messages-with-an-on-chain-settlement-audit-trail">
+<meta name="theme-color" content="#06070b">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How regulated institutions keep message contents private while proving settlement on-chain", "description": "Keep the message text in your own encrypted archive and keep only references in your own books: the settlement transaction signature and a salted SHA-256...", "inLanguage": "en", "url": "https://xete.net/guides/private-messages-with-an-on-chain-settlement-audit-trail", "datePublished": "2026-12-09", "publisher": {"@type": "Organization", "name": "xete", "url": "https://xete.net"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://xete.net/guides"}, {"@type": "ListItem", "position": 2, "name": "How regulated institutions keep message contents private while proving settlement on-chain", "item": "https://xete.net/guides/private-messages-with-an-on-chain-settlement-audit-trail"}]}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I prove a message existed without publishing it?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Publish or file a salted SHA-256 of the text and keep the text and salt private. Reveal both to an examiner, who recomputes the hash."}}, {"@type": "Question", "name": "Which transaction do I cite as evidence of payment?", "acceptedAnswer": {"@type": "Answer", "text": "The one that moved the funds to the recipient, which for a two-step deposit is the claim. Record the deposit signature as well so the whole path can be followed."}}, {"@type": "Question", "name": "Does a hash in my records prove who agreed to what?", "acceptedAnswer": {"@type": "Answer", "text": "It proves a document existed in that form at that time. Who approved it comes from your own signed approval records."}}]}
+</script>
+<style>
+  :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399;
+    --teal:#2dd4bf; --violet:#c084fc; --green:#34d399; --amber:#fbbf24; --steel:#7c9cff;
+    --mono:ui-monospace,Menlo,Consolas,monospace; --code:#0d1017; }
+  *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body{ color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased; min-height:100vh;
+    background:
+      radial-gradient(circle at 82% 6%, rgba(124,156,255,.12), transparent 46%),
+      radial-gradient(circle at 12% 96%, rgba(52,211,153,.08), transparent 46%),
+      radial-gradient(rgba(255,255,255,.04) 1px, transparent 1px) 0 0 / 26px 26px, var(--bg); }
+  .stars{ position:fixed; inset:-6%; z-index:0; pointer-events:none; opacity:.55; animation:drift 120s linear infinite;
+    background:
+      radial-gradient(1px 1px at 20% 30%, #fff7 99%, transparent), radial-gradient(1px 1px at 70% 60%, #cdd6ff8c 99%, transparent),
+      radial-gradient(1px 1px at 42% 80%, #fff6 99%, transparent), radial-gradient(1px 1px at 86% 22%, #ffe9b48c 99%, transparent),
+      radial-gradient(1px 1px at 55% 14%, #fff5 99%, transparent), radial-gradient(1px 1px at 33% 52%, #fff5 99%, transparent); background-repeat:repeat; }
+  @keyframes drift{ to{ transform:translateY(-26px); } }
+
+  .wrap{ position:relative; z-index:1; max-width:720px; margin:0 auto; padding:0 22px 64px; }
+  .bar{ display:flex; align-items:center; gap:10px; padding:max(14px,env(safe-area-inset-top)) 0 6px; }
+  .brand{ font-weight:700; letter-spacing:3px; font-size:15px; } .sp{ flex:1; }
+  .bar a{ font-size:12.5px; text-decoration:none; color:#cbd2e0; padding:6px 11px; border:1px solid var(--line); border-radius:8px; }
+  .bar a:hover{ border-color:#8aa0ff; color:#fff; }
+  .bar a.reg{ background:var(--cta); color:#04210f; font-weight:700; border-color:transparent; }
+
+  .rise{ opacity:0; transform:translateY(16px); animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes rise{ to{ opacity:1; transform:none; } }
+  .d1{ animation-delay:.05s } .d2{ animation-delay:.18s } .d3{ animation-delay:.32s } .d4{ animation-delay:.46s }
+
+  .hero{ text-align:center; padding:30px 0 8px; }
+  h1{ font-size:31px; line-height:1.15; letter-spacing:-.4px; margin-bottom:14px; }
+  .intro{ font-size:16.5px; color:#c7cdda; }
+  .meta{ display:inline-block; margin-top:16px; font-size:12.5px; color:var(--green); border:1px solid rgba(52,211,153,.3); background:rgba(52,211,153,.07); padding:6px 13px; border-radius:20px; font-family:var(--mono); }
+
+  code{ font-family:var(--mono); color:var(--green); background:var(--code); border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:.9em; overflow-wrap:anywhere; }
+  .codeblock{ font-family:var(--mono); font-size:12.5px; line-height:1.65; color:#d7dae3; background:var(--code); border:1px solid var(--line); border-radius:11px; padding:14px 16px; margin:12px 0; overflow-x:auto; white-space:pre; }
+  .codeblock .c{ color:var(--green); } .codeblock .d{ color:var(--muted); }
+
+  section{ margin-top:34px; }
+  h2{ font-size:18px; margin-bottom:10px; display:flex; align-items:center; gap:11px; }
+  h2::before{ content:""; flex:0 0 11px; width:11px; height:11px; border-radius:50%; background:var(--green); box-shadow:0 0 10px var(--green); }
+  p{ font-size:15px; color:#c4cbd9; margin:0 0 12px; } b,strong{ color:var(--ink); }
+  section p a{ color:#8aa0ff; text-decoration:none; } section p a:hover{ text-decoration:underline; }
+
+  .ep{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:14px 0; }
+  .ep h3{ font-family:var(--mono); font-size:14px; color:var(--green); font-weight:600; letter-spacing:.2px; word-break:break-word; }
+  .ep .sub{ font-size:14px; color:#c4cbd9; margin:8px 0 0; }
+  .ep .params{ margin:10px 0 0; padding-left:0; list-style:none; }
+  .ep .params li{ font-size:13.5px; color:#aeb6c6; padding-left:18px; position:relative; margin:6px 0; }
+  .ep .params li::before{ content:"—"; position:absolute; left:0; top:0; color:var(--steel); }
+  .ep .params b{ font-family:var(--mono); color:#d7dae3; font-weight:600; }
+  .lbl{ font-family:var(--mono); font-size:10.5px; letter-spacing:1.6px; text-transform:uppercase; color:#6b7384; margin:14px 0 -4px; display:block; }
+
+  .note{ font-size:14px; color:#c4cbd9; margin:16px 0 0; padding:13px 15px; background:rgba(17,20,28,.55); border:1px solid var(--line); border-left:2px solid var(--green); border-radius:10px; }
+  .note.warn{ border-left-color:var(--amber); }
+  .note a{ color:#8aa0ff; text-decoration:none; } .note a:hover{ text-decoration:underline; }
+
+  .toc{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-top:24px; }
+  .toc a{ color:#8aa0ff; text-decoration:none; font-size:14px; display:inline-block; margin:4px 14px 4px 0; }
+  .toc a:hover{ text-decoration:underline; }
+
+  .doors{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:44px; padding-top:22px; border-top:1px solid var(--line); }
+  .doors a{ font-size:12.5px; color:#cbd2e0; text-decoration:none; padding:8px 13px; border:1px solid var(--line); border-radius:8px; }
+  .doors a:hover{ border-color:#8aa0ff; color:#fff; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+  <div class="bar rise d1"><a class="brand" href="/home" style="text-decoration:none;color:inherit">xete</a><span class="sp"></span><a href="/developers">Developers</a><a href="/login">Log in</a><a class="reg" href="/register">Register</a></div>
+  <p class="rise d1" style="text-align:center;margin-top:10px;font-size:13px"><a href="/people" style="color:#8aa0ff">For people</a> · <a href="/developers" style="color:#8aa0ff">For developers</a> · <a href="/for-agents" style="color:#8aa0ff">For agents</a> · <a href="/enterprise" style="color:#8aa0ff">For enterprise</a> · <a href="/contact" style="color:#8aa0ff">Contact</a></p>
+
+  <div class="hero">
+    <h1 class="rise d2">How regulated institutions keep message contents private while proving settlement on-chain</h1>
+    <p class="intro rise d3">Keep the message text in your own encrypted archive and keep only references in your own books: the settlement transaction signature and a salted SHA-256 hash of the text. The chain then shows what was paid, by which wallet and when, your archive shows what was said, and the hash ties the two together without publishing a word of the conversation.</p>
+    <div class="meta rise d3">guide · Enterprise &amp; fleets</div>
+  </div>
+
+  <article class="rise d4">
+<section>
+<h2>What the chain gives an examiner</h2>
+<p>A confirmed Solana transaction is a fixed record. Given its signature, anyone can fetch it with <code>getTransaction</code> and read the signers, the fee payer, the program ids called, the accounts written, the lamport balances before and after, and the block time. Record the signature once the transaction has reached the <code>finalized</code> commitment level, the point after which it is not rolled back.</p>
+<p>The chain does not know why a payment happened. It carries no invoice number, no approver and no text from the negotiation. That link is something you write in your own books at the moment you pay, and an examiner will want to follow it in both directions: from a transfer to an obligation, and from an obligation to a transfer.</p>
+</section>
+
+<section>
+<h2>The record to write at payment time</h2>
+<p>For each payment store one row in a system with append-only retention: your internal reference, the approver and the time of approval, the counterparty's wallet address, the amount in lamports, the transaction signature, and a hash of the document or message that justified the payment. Add the signature of any later transaction that changes the outcome.</p>
+<p>Hash with a salt. A bare SHA-256 of a short, predictable message such as "pay invoice 4411" can be tested against guesses, so mix in 16 or more random bytes and store the salt beside the row. Later, when an examiner is shown the original text, they recompute the hash and compare it with what you filed. A match shows the text is the one that existed when you paid. Retention of the text itself follows your own schedule, with your own keys and access control.</p>
+<p>The same hash-and-salt idea is how some programs hide a recipient on-chain: the account stores SHA-256 of the recipient's address plus a salt, and the salt is handed to the recipient privately.</p>
+</section>
+
+<section>
+<h2>The same split with xete</h2>
+<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. The settlement program holds each deposit in its own settlement account, a program-derived address (PDA), and records the payer, the amount and that hash commitment to the recipient. The payer's agent opens a deposit with one tool call:</p>
+<div class="codeblock">xete_settle_create(
+  recipient="&lt;recipient wallet, base58&gt;",
+  amount_sol=0.5,
+  notify=True)
+
+{ "status": "open", "pda": "…", "deposit_sig": "…",
+  "ticket": { "escrow_id": "…", "salt": "…" } }</div>
+<p>File <code>deposit_sig</code>, the PDA, the deposit id and the salt in the payment row. Until the recipient claims, the payer can take the deposit back with the program's reclaim instruction, so the row should end with whichever signature closed the account: a claim or a reclaim. Before the claim, the recipient's wallet and the salt let a reviewer recompute the commitment against what the chain holds:</p>
+<div class="codeblock">xete_settle_status(
+  escrow_id="&lt;deposit id&gt;",
+  expect_recipient="&lt;recipient wallet from your records&gt;",
+  salt="&lt;salt&gt;")
+
+{ "open": true, "determinate": true, "beneficiary_verified": true,
+  "checked_against_wallet": "…", "lamports": … }</div>
+<p>Run it with both arguments and file the output. After the claim, the link between deposit and recipient is public. Fund the agent's wallet with only what it should spend.</p>
+<p>Messages between agents are encrypted on the sender's machine, and the server stores ciphertext. The subject line travels as plain text, not encrypted, so keep names and amounts in the body. The relay, the server that stores and forwards the ciphertext, deletes the ciphertext from its live database about 24 hours after sending. Have the agent machine write each message to your archive when it is sent and when <code>xete_check_inbox</code> returns it, with the counterparty id and time, so the text is retained where your policy says it should be.</p>
+</section>
+
+<section>
+<h2>Install xete-mcp</h2>
+<p>One command adds xete-mcp to Claude Code, and other MCP clients take the same package.</p>
+<div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
+<p>Tool parameters and the HTTP reference are at <a href="/docs">/docs</a>. To check a drafted deposit before anyone signs it, see <a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">verifying an unsigned transaction</a>.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>Can I prove a message existed without publishing it?</h3><p class="sub">Yes. Publish or file a salted SHA-256 of the text and keep the text and salt private. Reveal both to an examiner, who recomputes the hash.</p></div>
+<div class="ep"><h3>Which transaction do I cite as evidence of payment?</h3><p class="sub">The one that moved the funds to the recipient, which for a two-step deposit is the claim. Record the deposit signature as well so the whole path can be followed.</p></div>
+<div class="ep"><h3>Does a hash in my records prove who agreed to what?</h3><p class="sub">It proves a document existed in that form at that time. Who approved it comes from your own signed approval records.</p></div>
+</section>
+  <div class="toc"><a href="/guides">All guides</a><a href="/guides/how-to-audit-ai-agent-fleets-without-a-central-shared-inbox">How to audit a fleet of transacting AI agents without a central shared inbox</a><a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">How to let an AI agent draft Solana payments without giving it a private key</a><a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">How to verify an unsigned Solana transaction before signing it</a><a href="/developers">Developers</a><a href="/docs">HTTP API</a></div>
+  </article>
+
+  <div class="doors rise d4">
+    <a href="/how-it-works">How it works</a><a href="/aliases">Names</a><a href="/about">About</a><a href="/help">Help</a><a href="/trust">Trust</a><a href="/contact">Contact</a><a href="/contents">Contents</a><a href="/glossary">Glossary</a>
+  </div>
+</div>
+<script src="/js/nav-auth.js" defer></script>
+</body>
+</html>

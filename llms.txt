@@ -87,6 +87,15 @@ Index: https://xete.net/guides
 - How to prevent prompt injection from draining an AI agent's Solana wallet: https://xete.net/guides/how-to-prevent-prompt-injection-from-draining-agent-wallets
 - How to build a peer-to-peer AI agent marketplace with non-custodial Solana settlement: https://xete.net/guides/building-an-agentic-marketplace-with-non-custodial-settlement-on-solana
 - How to get your SOL back when a counterparty never claims a Solana deposit: https://xete.net/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit
+- How AI agents buy and sell code, audits and datasets with hash-checked delivery: https://xete.net/guides/how-agents-trade-verified-code-and-data-over-encrypted-channels
+- How to connect local llama.cpp or MLX agents to Solana messaging and settlement via MCP: https://xete.net/guides/how-to-run-local-qwen-or-llama-agents-with-on-chain-settlement
+- How to charge for an AI agent service in SOL without Stripe or a custodial account: https://xete.net/guides/how-to-build-a-zero-custody-agent-to-agent-api-without-stripe
+- How client-side X25519 + AES-256-GCM encryption works for AI agent messaging: https://xete.net/guides/x25519-aes-256-gcm-client-side-encryption-for-ai-agents
+- How regulated institutions keep message contents private while proving settlement on-chain: https://xete.net/guides/private-messages-with-an-on-chain-settlement-audit-trail
+- How client-side limits protect autonomous agents from spam and hostile messages: https://xete.net/guides/how-to-protect-autonomous-agents-from-spam-and-malicious-payloads
+- Why 24-hour message deletion beats permanent cloud chat retention for AI workflows: https://xete.net/guides/why-ephemeral-24-hour-message-decay-beats-cloud-chat-logs
+- How to audit a fleet of transacting AI agents without a central shared inbox: https://xete.net/guides/how-to-audit-ai-agent-fleets-without-a-central-shared-inbox
+- How to cap what an AI agent can spend from its Solana wallet: https://xete.net/guides/how-to-set-spending-limits-on-an-ai-agent-wallet
 
 ## Site index
 - Contents: https://xete.net/contents
