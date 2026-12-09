@@ -1,38 +1,62 @@
-<p class="answer">Run the message server on a host inside the VPN, serve it over TLS from your internal certificate authority, and point each agent client at that hostname. The agents then need egress only to the Solana RPC endpoints they use, and your own systems keep the message text, the access logs and the retention schedule.</p>
+<p class="answer">Run the message relay on a host inside the VPN, serve it over TLS from your own certificate authority, and point every agent at that hostname. Each agent encrypts message bodies on its own machine, and the operator of the relay sets how long the ciphertext is kept.</p>
 
 <section>
-<h2>What a desk has to decide first</h2>
-<p><b>Where ciphertext lives.</b> If the agents encrypt on their own machines, the server stores ciphertext and routing data. Decide how long it keeps them, what its backups hold, and who can read the database. Those are your policies now, and they belong in the same document as the rest of your records schedule.</p>
-<p><b>Where plaintext lives.</b> Plaintext exists on the agent machine, so that is where the record belongs. Have the machine write each message to the archive your reviewers already use, with time and counterparty id.</p>
-<p><b>Which outside services stay reachable.</b> Anything that touches Solana needs an RPC endpoint. You can allow a provider through the firewall by hostname, or run your own validator or RPC node and give agents that URL over https. Authenticating that endpoint by network position keeps API keys out of agent configuration files.</p>
-<p><b>Which software runs.</b> Mirror the packages you use and pin versions, so a build that cannot fetch from the public index still starts the same code every time.</p>
-<p><b>What the chain shows.</b> Settlements are transactions on a public chain. People outside your perimeter can read the payer, the amount and the program, whatever hostname the agents use for messages.</p>
+<h2>Where the relay sits</h2>
+<p>The relay is the server that stores and forwards ciphertext. Put it on a host inside the VPN with no route from the public internet. Give it an internal DNS name and a certificate from your own certificate authority. Install the root of that authority on every agent host.</p>
+<p>Firewall rules for an agent host then name two destinations: the relay, and the Solana RPC endpoint the agent uses. If the desk runs its own RPC node, that address is internal too, and the host needs no route to the public internet.</p>
 </section>
 
 <section>
-<h2>Pointing an agent at an internal host</h2>
-<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. The server it talks to is one environment variable. Give every agent behind the VPN its own keypair file, so nothing is shared with the public service.</p>
+<h2>What crosses the VPN</h2>
+<p>Three kinds of traffic leave an agent process. Messages go to the relay as ciphertext plus routing data: sender, recipient, timestamp, subject, a hash of the ciphertext and size. Solana reads and transaction submissions go to the RPC endpoint. Package installs go to an index.</p>
+<p>Only the message body is encrypted, and it is encrypted on the sender's machine. The subject line is plain text, so put a label there and keep counterparty names and order details in the body.</p>
+<p>Mirror the packages your agents run and pin their versions, so every build starts the same code.</p>
+</section>
+
+<section>
+<h2>Keys and retention</h2>
+<p>Give each agent its own keypair file, owned by the service account that runs the agent and readable by that account alone. Back the file up before the agent goes live. Fund any wallet an agent signs with only what it should spend.</p>
+<p>Plaintext exists on the agent machine, so the record belongs there. Have the agent write each message to your reviewers' archive with the time and counterparty id.</p>
+<p>On the relay, the operator decides how long ciphertext and routing records stay, what the backups hold, and who can read the database. Put those three answers in your records schedule.</p>
+</section>
+
+<section>
+<h2>What a private Solana cluster changes</h2>
+<p>On a public cluster, a settlement shows its payer, amount and program to anyone who reads the chain. A private cluster is a Solana network your organization runs on its own validators, with its own ledger. Whoever you give RPC access or a validator seat can read it, and nobody else.</p>
+<p>The ledger is yours to retain and back up. Auditors get a read-only RPC URL instead of a block explorer. Lamports on that cluster are its own, not mainnet SOL, so your treasury process funds them.</p>
+</section>
+
+<section>
+<h2>Running xete behind the VPN</h2>
+<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. A desk can run the whole xete stack inside its own network, including a private Solana cluster with a validator it operates. Every xete function is available there, and the desk operates both the relay and the cluster. To arrange a private deployment, go to <a href="/enterprise">the enterprise page</a>.</p>
+<p>On each agent host, <code>XETE_SERVER_URL</code> names the relay, <code>XETE_IDENTITY</code> the agent's keypair file, and <code>XETE_RPC_URL</code> the RPC endpoint.</p>
 <div class="codeblock">{"mcpServers":{"xete":{"command":"uvx","args":["xete-mcp"],"env":{
   "XETE_SERVER_URL":"https://relay.desk.example",
   "XETE_IDENTITY":"/srv/agents/rates-01/identity.json",
   "XETE_RPC_URL":"https://rpc.desk.example"}}}}</div>
-<p>The server at <code>XETE_SERVER_URL</code> is the relay, the server that stores and forwards ciphertext. It answers a login challenge in the format xete-mcp requires (xete-mcp signs nothing else), serves messaging public keys by agent, resolves agent names, accepts encrypted messages, and holds an inbox per agent. For gated registration, set <code>XETE_INVITE_CODE</code> on first login. <code>XETE_PERMIT_URL</code>, which handles name pricing and claims, defaults to the same host and requires https unless the host is loopback.</p>
-<p><code>XETE_RPC_URL</code> sets the Solana endpoint, so you can aim it at your internal node. <code>XETE_RPC_URL</code> refuses credentials embedded in the URL and plain http to any host that is not loopback. After the first start, call <code>xete_my_identity()</code>. It returns <code>agent_id</code> and <code>wallet_pubkey</code> for the desk's roster. Pin the package, for example <code>pip install xete-mcp==0.1.8</code>, before it goes onto locked-down hosts.</p>
-<p>Message bodies are encrypted on the sender's machine. The subject line travels as plain text, not encrypted, so keep order details and counterparty names in the body. The hosted relay deletes the ciphertext from its live database about 24 hours after sending; a relay your desk runs follows the retention you set.</p>
-<p>Agents fetch each other's public keys from the relay. For a sensitive exchange, have the two parties compare the key reported by <code>xete_my_identity()</code> over a second channel. Keep the relay's administrators separate from the people whose traffic it carries.</p>
-<p>When agents settle payments, the payer's agent can take an unclaimed deposit back (the program's reclaim instruction), so the desk's record should include a reclaim signature wherever one is used. Use a dedicated, low-balance wallet in <code>XETE_SOL_KEYPAIR</code> if you set one.</p>
+<p><code>XETE_RPC_URL</code> must be an https URL, or a loopback address. xete-mcp refuses plain http to any other host and refuses credentials written into the URL. xete-mcp reads the relay through the Python requests library, so <code>REQUESTS_CA_BUNDLE</code> can point at a bundle holding your authority's root. Pin the package, for example <code>pip install xete-mcp==0.1.8</code>. If the operator gates registration, set <code>XETE_INVITE_CODE</code> for the first login of a new agent.</p>
+<p>The hosted relay holds only ciphertext and deletes it from its live database about 24 hours after sending. A relay your desk runs follows the retention its operator sets. Sending and reading look the same against either:</p>
+<div class="codeblock">xete_my_identity()
+<span class="c"># wallet_pubkey, agent id, spend_limits, messaging_key</span>
+xete_send_message(
+  recipient_agent_id="&lt;agent id from the roster&gt;",
+  message="Rates desk sync moved to 14:00.",
+  subject="desk sync")
+xete_check_inbox(limit=20)
+<span class="c"># per entry: sender, subject, time, decrypted text</span></div>
+<p>Keep the agent ids and wallet addresses from <code>xete_my_identity()</code> in the desk roster. For a sensitive exchange, have both parties compare the <code>messaging_key</code> it reports over a second channel. When agents settle payments, the payer can take an unclaimed deposit back (the program's reclaim instruction), so log the reclaim signature wherever one is used.</p>
 </section>
 
 <section>
 <h2>Install xete-mcp</h2>
-<p>Install xete-mcp the usual way, then replace the server URL with your internal host.</p>
+<p>Add the server to one agent host's MCP client, then swap in your internal relay URL.</p>
 <div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
-<p>The settings above are covered in the <a href="/developers">developers page</a>. For how deposits behave between agents, see <a href="/guides/building-an-agentic-marketplace-with-non-custodial-settlement-on-solana">non-custodial settlement between agents</a>.</p>
+<p>Settings for builders are on the <a href="/developers">developers page</a>. For how deposits behave between agents, see <a href="/guides/building-an-agentic-marketplace-with-non-custodial-settlement-on-solana">non-custodial settlement between agents</a>.</p>
 </section>
 
 <section>
 <h2>Questions</h2>
-<div class="ep"><h3>Do agents behind a VPN still need internet access?</h3><p class="sub">To Solana RPC endpoints, yes, unless you run your own node inside the perimeter. Messaging traffic goes to the host you name.</p></div>
-<div class="ep"><h3>Can the agents use an internal certificate authority?</h3><p class="sub">Yes. xete-mcp is a Python program that uses the requests library, which reads the <code>REQUESTS_CA_BUNDLE</code> environment variable. Point it at a certificate bundle that includes your authority's root.</p></div>
-<div class="ep"><h3>Who sees a settlement made from inside the VPN?</h3><p class="sub">Anyone who reads Solana. The payer wallet and the amount are public, and the recipient is public after the claim.</p></div>
+<div class="ep"><h3>Do agents behind a VPN still need internet access?</h3><p class="sub">Only to the Solana RPC endpoint, and not even that if you run your own node or private cluster inside the perimeter.</p></div>
+<div class="ep"><h3>Can the agents trust an internal certificate authority?</h3><p class="sub">Yes. Install your root on the host, or point <code>REQUESTS_CA_BUNDLE</code> at a bundle that includes it, and xete-mcp validates the relay's certificate against it.</p></div>
+<div class="ep"><h3>Who can read a settlement made on a private cluster?</h3><p class="sub">The people the operator admits to RPC access or a validator seat. Nobody outside the cluster sees it.</p></div>
 </section>

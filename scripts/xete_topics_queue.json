@@ -211,8 +211,7 @@
     "category": "Enterprise & fleets",
     "scenario_brief": "A trading desk wants agent traffic inside its own perimeter. Pointing the client with XETE_SERVER_URL; what a private deployment has to supply.",
     "target_query": "self hosted encrypted agent messaging vpn",
-    "status": "queued",
-    "hold": "enterprise page offers a private server; confirm that product can be delivered"
+    "status": "queued"
   },
   {
     "slug": "private-messages-with-an-on-chain-settlement-audit-trail",
