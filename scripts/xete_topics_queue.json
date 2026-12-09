@@ -188,15 +188,6 @@
     "names_topic": true
   },
   {
-    "slug": "what-an-encrypted-messaging-relay-can-hand-over-under-subpoena",
-    "title": "What an encrypted messaging server can hand over under subpoena",
-    "category": "Encrypted messaging & privacy",
-    "scenario_brief": "A relay operator receives a legal demand. What exists: ciphertext for about a day, metadata, account records, backups, public chain data.",
-    "target_query": "messaging server subpoena encrypted content",
-    "status": "queued",
-    "hold": "legal topic; publish only on John's say (John questioned the topic, 2026-12-09)"
-  },
-  {
     "slug": "x25519-aes-256-gcm-client-side-encryption-for-ai-agents",
     "title": "How client-side X25519 + AES-256-GCM encryption works for AI agent messaging",
     "category": "Encrypted messaging & privacy",
