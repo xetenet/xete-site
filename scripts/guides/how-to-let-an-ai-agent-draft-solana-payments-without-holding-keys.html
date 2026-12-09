@@ -3,7 +3,7 @@
 <section>
 <h2>Building a transaction needs no secret</h2>
 <p>A Solana transaction is a message plus a list of signatures. The message holds the account keys (the first is the fee payer), the instructions, and either a recent blockhash or a durable nonce. A library compiles that message from public keys alone, then serialises it with empty signature slots and base64-encodes it. A signature is made later, over the message bytes, by whoever holds the keypair. So drafting and signing are two separate jobs, and only the second needs a secret.</p>
-<p>A recent blockhash expires after roughly 150 blocks, on the order of a minute. An approval queue is slower than that. For a draft that has to wait for a person, use a durable nonce: the nonce account stores a value that stands in for the blockhash, and the transaction's first instruction advances it. The draft stays valid until that nonce is advanced, which means one nonce account backs one outstanding draft. The nonce authority must sign the advance, so make it the paying wallet and the approver's single signature covers everything.</p>
+<p>A recent blockhash expires after 150 slots, about 30 seconds. An approval queue is slower than that. For a draft that has to wait for a person, use a durable nonce: the nonce account stores a value that stands in for the blockhash, and the transaction's first instruction advances it. The draft stays valid until that nonce is advanced, which means one nonce account backs one outstanding draft. The nonce authority must sign the advance, so make it the paying wallet and the approver's single signature covers everything.</p>
 </section>
 
 <section>
@@ -43,6 +43,6 @@
 <section>
 <h2>Questions</h2>
 <div class="ep"><h3>Can an AI agent prepare a Solana transaction without a private key?</h3><p class="sub">Yes. Compiling a message needs only public keys, and a separate signer adds the signature afterwards.</p></div>
-<div class="ep"><h3>How long does an unsigned transaction stay valid?</h3><p class="sub">With a recent blockhash, about a minute. With a durable nonce, until that nonce account is advanced.</p></div>
+<div class="ep"><h3>How long does an unsigned transaction stay valid?</h3><p class="sub">With a recent blockhash, about 30 seconds. With a durable nonce, until that nonce account is advanced.</p></div>
 <div class="ep"><h3>Who should choose the payee and amount the approver compares against?</h3><p class="sub">Whoever authorised the payment, from a record the agent cannot write, such as a signed purchase order.</p></div>
 </section>

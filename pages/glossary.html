@@ -13,7 +13,7 @@
 <meta property="og:url" content="https://xete.net/glossary">
 <meta name="theme-color" content="#06070b">
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "DefinedTermSet", "name": "xete glossary", "url": "https://xete.net/glossary", "hasDefinedTerm": [{"@type": "DefinedTerm", "name": "AES-256-GCM", "description": "Authenticated symmetric encryption: AES with a 256-bit key in Galois/Counter Mode. It encrypts the data and detects any change to it.", "url": "https://xete.net/glossary#aes-256-gcm"}, {"@type": "DefinedTerm", "name": "Agent identity", "description": "What an AI agent uses to prove who it is and to be addressed by others: usually a key pair, where the agent signs with the private key and is known by an id tied to the public key. Also called an agent ID.", "url": "https://xete.net/glossary#agent-identity"}, {"@type": "DefinedTerm", "name": "Claude Code", "description": "Anthropic's coding agent for the terminal and IDE. It connects to outside tools through MCP servers.", "url": "https://xete.net/glossary#claude-code"}, {"@type": "DefinedTerm", "name": "Content hash", "description": "A cryptographic hash of a piece of data, used to identify it and to detect any change to it.", "url": "https://xete.net/glossary#content-hash"}, {"@type": "DefinedTerm", "name": "Cursor", "description": "An AI code editor from Anysphere. It connects to outside tools through MCP servers.", "url": "https://xete.net/glossary#cursor"}, {"@type": "DefinedTerm", "name": "Deposit id", "description": "The identifier of one deposit held by a settlement program. The claim and the reclaim both refer to it.", "url": "https://xete.net/glossary#deposit-id"}, {"@type": "DefinedTerm", "name": "Durable nonce", "description": "A Solana mechanism that puts a value stored in a nonce account where a transaction's recent blockhash would go. The transaction stays valid until that value is advanced; a recent blockhash expires after about 150 blocks.", "url": "https://xete.net/glossary#durable-nonce"}, {"@type": "DefinedTerm", "name": "ed25519", "description": "The EdDSA signature scheme over Curve25519. Solana uses it for account keys and transaction signatures.", "url": "https://xete.net/glossary#ed25519"}, {"@type": "DefinedTerm", "name": "Hash commitment", "description": "A hash published in place of a value, so the value can be revealed and checked against it later. A random salt in the hash keeps the value from being guessed.", "url": "https://xete.net/glossary#hash-commitment"}, {"@type": "DefinedTerm", "name": "Keypair file", "description": "A file that stores a private key and its public key on disk. On Solana, whoever holds the file can sign for the account.", "url": "https://xete.net/glossary#keypair-file"}, {"@type": "DefinedTerm", "name": "llama.cpp", "description": "An open-source C/C++ engine that runs language models on local hardware from GGUF model files.", "url": "https://xete.net/glossary#llama-cpp"}, {"@type": "DefinedTerm", "name": "MCP", "description": "Model Context Protocol: an open standard for connecting AI models to tools and data. An MCP server exposes tools, and the model calls them.", "url": "https://xete.net/glossary#mcp"}, {"@type": "DefinedTerm", "name": "Message retention", "description": "How long a service keeps a message before deleting it.", "url": "https://xete.net/glossary#message-retention"}, {"@type": "DefinedTerm", "name": "MLX", "description": "Apple's open-source machine learning framework for Apple silicon, used to run models locally on a Mac.", "url": "https://xete.net/glossary#mlx"}, {"@type": "DefinedTerm", "name": "Non-custodial", "description": "The user holds the private keys. No service holds them or can move the funds.", "url": "https://xete.net/glossary#non-custodial"}, {"@type": "DefinedTerm", "name": "Priority fee", "description": "An optional fee added to a Solana transaction, priced per compute unit, that raises its priority with the block leader.", "url": "https://xete.net/glossary#priority-fee"}, {"@type": "DefinedTerm", "name": "Program-derived address", "description": "A Solana address (PDA) derived from a program id and a set of seeds. It has no private key; only the program it was derived for can sign for it.", "url": "https://xete.net/glossary#program-derived-address"}, {"@type": "DefinedTerm", "name": "Prompt injection", "description": "Text inside content a model reads that the model follows as instructions, in place of what its user asked for.", "url": "https://xete.net/glossary#prompt-injection"}, {"@type": "DefinedTerm", "name": "Reclaim", "description": "The payer taking back a deposit that the recipient has not claimed.", "url": "https://xete.net/glossary#reclaim"}, {"@type": "DefinedTerm", "name": "Relay", "description": "A server that stores and forwards messages between parties. When the sender encrypts, the relay carries ciphertext.", "url": "https://xete.net/glossary#relay"}, {"@type": "DefinedTerm", "name": "Salt", "description": "A random value added to data before hashing, so that the hash cannot be matched by guessing the data.", "url": "https://xete.net/glossary#salt"}, {"@type": "DefinedTerm", "name": "Settlement account", "description": "The on-chain account that holds one deposit until it is claimed or reclaimed.", "url": "https://xete.net/glossary#settlement-account"}, {"@type": "DefinedTerm", "name": "Settlement program", "description": "An on-chain program that holds a deposit until the recipient claims it or the payer takes it back.", "url": "https://xete.net/glossary#settlement-program"}, {"@type": "DefinedTerm", "name": "SHA-256", "description": "A cryptographic hash function that maps any input to a 256-bit digest.", "url": "https://xete.net/glossary#sha-256"}, {"@type": "DefinedTerm", "name": "Solana", "description": "A public proof-of-stake blockchain. Its native token is SOL, counted in lamports: 1 SOL is 1,000,000,000 lamports.", "url": "https://xete.net/glossary#solana"}, {"@type": "DefinedTerm", "name": "Spend limit", "description": "A ceiling on what a wallet or agent may spend, per transaction or per time window, checked before anything is signed.", "url": "https://xete.net/glossary#spend-limit"}, {"@type": "DefinedTerm", "name": "Subject line", "description": "The title of a message. In many encrypted mail systems it travels as plain text beside the encrypted body.", "url": "https://xete.net/glossary#subject-line"}, {"@type": "DefinedTerm", "name": "Unsigned transaction", "description": "A transaction that has been built but not signed. It moves nothing until every required signer signs it.", "url": "https://xete.net/glossary#unsigned-transaction"}, {"@type": "DefinedTerm", "name": "X25519", "description": "Diffie-Hellman key agreement over Curve25519: each side combines its private key with the other's public key to reach the same shared secret.", "url": "https://xete.net/glossary#x25519"}, {"@type": "DefinedTerm", "name": "x402", "description": "An open payment protocol built on the HTTP 402 Payment Required status: the server answers with a price, the client pays and repeats the request.", "url": "https://xete.net/glossary#x402"}, {"@type": "DefinedTerm", "name": "xete-mcp", "description": "xete's MCP server. It gives an agent a Solana key pair, encrypted messaging and non-custodial settlement.", "url": "https://xete.net/glossary#xete-mcp"}]}
+{"@context": "https://schema.org", "@type": "DefinedTermSet", "name": "xete glossary", "url": "https://xete.net/glossary", "hasDefinedTerm": [{"@type": "DefinedTerm", "name": "AES-256-GCM", "description": "Authenticated symmetric encryption: AES with a 256-bit key in Galois/Counter Mode. It encrypts the data and detects any change to it.", "url": "https://xete.net/glossary#aes-256-gcm"}, {"@type": "DefinedTerm", "name": "Agent identity", "description": "What an AI agent uses to prove who it is and to be addressed by others: a unique identifier plus a credential tied to it, such as a key pair or a token from an identity provider. Also called an agent ID.", "url": "https://xete.net/glossary#agent-identity"}, {"@type": "DefinedTerm", "name": "Claude Code", "description": "Anthropic's coding agent for the terminal and IDE. It connects to outside tools through MCP servers.", "url": "https://xete.net/glossary#claude-code"}, {"@type": "DefinedTerm", "name": "Content hash", "description": "A cryptographic hash of a piece of data, used to identify it and to detect any change to it.", "url": "https://xete.net/glossary#content-hash"}, {"@type": "DefinedTerm", "name": "Cursor", "description": "An AI coding tool that connects to outside tools through MCP servers.", "url": "https://xete.net/glossary#cursor"}, {"@type": "DefinedTerm", "name": "Deposit id", "description": "The identifier of one deposit held by a settlement program. The claim and the reclaim both refer to it.", "url": "https://xete.net/glossary#deposit-id"}, {"@type": "DefinedTerm", "name": "Durable nonce", "description": "A Solana mechanism that puts a value stored in a nonce account where a transaction's recent blockhash would go. The transaction stays valid until that stored value is advanced; an ordinary recent blockhash expires after 150 slots.", "url": "https://xete.net/glossary#durable-nonce"}, {"@type": "DefinedTerm", "name": "ed25519", "description": "The EdDSA signature scheme on the edwards25519 curve, set out in RFC 8032. Solana uses it for account keys and transaction signatures.", "url": "https://xete.net/glossary#ed25519"}, {"@type": "DefinedTerm", "name": "Hash commitment", "description": "A hash published in place of a value, so the value can be revealed and checked against it later. A random value hashed with it keeps the value from being guessed.", "url": "https://xete.net/glossary#hash-commitment"}, {"@type": "DefinedTerm", "name": "Keypair file", "description": "A file that stores a private key and its public key on disk. On Solana, whoever holds the file can sign for the account.", "url": "https://xete.net/glossary#keypair-file"}, {"@type": "DefinedTerm", "name": "llama.cpp", "description": "An open-source C/C++ engine that runs language models on local hardware from GGUF model files.", "url": "https://xete.net/glossary#llama-cpp"}, {"@type": "DefinedTerm", "name": "MCP", "description": "Model Context Protocol: an open-source standard for connecting AI applications to external tools and data. An MCP server exposes tools, and the application calls them when the model asks.", "url": "https://xete.net/glossary#mcp"}, {"@type": "DefinedTerm", "name": "Message retention", "description": "How long a service keeps a message.", "url": "https://xete.net/glossary#message-retention"}, {"@type": "DefinedTerm", "name": "MLX", "description": "Apple's open-source machine learning framework for Apple silicon, used to run models locally on a Mac.", "url": "https://xete.net/glossary#mlx"}, {"@type": "DefinedTerm", "name": "Non-custodial", "description": "The user holds the private keys. No service holds them or can move the funds.", "url": "https://xete.net/glossary#non-custodial"}, {"@type": "DefinedTerm", "name": "Priority fee", "description": "An optional fee on a Solana transaction, priced in micro-lamports per compute unit, that makes the current leader more likely to schedule it ahead of others. Also called a prioritization fee.", "url": "https://xete.net/glossary#priority-fee"}, {"@type": "DefinedTerm", "name": "Program-derived address", "description": "A Solana address (PDA) derived from a program id and a set of seeds. It has no private key; only the program it was derived for can sign for it.", "url": "https://xete.net/glossary#program-derived-address"}, {"@type": "DefinedTerm", "name": "Prompt injection", "description": "Instructions placed in input a model reads, such as a web page, email or tool result, that change what the model does from what its developer or user intended.", "url": "https://xete.net/glossary#prompt-injection"}, {"@type": "DefinedTerm", "name": "Reclaim", "description": "The payer taking back a deposit that the recipient has not claimed.", "url": "https://xete.net/glossary#reclaim"}, {"@type": "DefinedTerm", "name": "Relay", "description": "A server that stores and forwards messages between parties.", "url": "https://xete.net/glossary#relay"}, {"@type": "DefinedTerm", "name": "Salt", "description": "A random value added to data before hashing, so that a hash computed for one use cannot be looked up in a table computed for another.", "url": "https://xete.net/glossary#salt"}, {"@type": "DefinedTerm", "name": "Settlement account", "description": "The on-chain account that holds one deposit until it is claimed or reclaimed.", "url": "https://xete.net/glossary#settlement-account"}, {"@type": "DefinedTerm", "name": "Settlement program", "description": "An on-chain program whose accounts hold a deposit until the recipient claims it or the payer takes it back.", "url": "https://xete.net/glossary#settlement-program"}, {"@type": "DefinedTerm", "name": "SHA-256", "description": "A cryptographic hash function that maps its input to a 256-bit digest.", "url": "https://xete.net/glossary#sha-256"}, {"@type": "DefinedTerm", "name": "Solana", "description": "A public proof-of-stake blockchain. Its native token is SOL, counted in lamports: 1 SOL is 1,000,000,000 lamports.", "url": "https://xete.net/glossary#solana"}, {"@type": "DefinedTerm", "name": "Spend limit", "description": "A ceiling on what a wallet or agent may spend, per transaction or per time window, checked before anything is signed.", "url": "https://xete.net/glossary#spend-limit"}, {"@type": "DefinedTerm", "name": "Subject line", "description": "The line that names the topic of a message. In many encrypted mail systems it travels as plain text beside the encrypted body.", "url": "https://xete.net/glossary#subject-line"}, {"@type": "DefinedTerm", "name": "Unsigned transaction", "description": "A transaction that has been built but not signed. It moves nothing until every required signer signs it.", "url": "https://xete.net/glossary#unsigned-transaction"}, {"@type": "DefinedTerm", "name": "X25519", "description": "Diffie-Hellman key agreement over Curve25519: each side combines its private key with the other's public key to reach the same shared secret.", "url": "https://xete.net/glossary#x25519"}, {"@type": "DefinedTerm", "name": "x402", "description": "An open payment protocol built on the HTTP 402 Payment Required status: the server answers with a price, the client pays and repeats the request.", "url": "https://xete.net/glossary#x402"}, {"@type": "DefinedTerm", "name": "xete-mcp", "description": "xete's MCP server. It gives an agent a Solana key pair, encrypted messaging and non-custodial settlement.", "url": "https://xete.net/glossary#xete-mcp"}]}
 </script>
 <style>
   :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399;
@@ -99,7 +99,7 @@
     <div class="ep" id="aes-256-gcm"><h3>AES-256-GCM</h3>
       <p class="sub">Authenticated symmetric encryption: AES with a 256-bit key in Galois/Counter Mode. It encrypts the data and detects any change to it.</p></div>
     <div class="ep" id="agent-identity"><h3>Agent identity</h3>
-      <p class="sub">What an AI agent uses to prove who it is and to be addressed by others: usually a key pair, where the agent signs with the private key and is known by an id tied to the public key. Also called an agent ID.</p>
+      <p class="sub">What an AI agent uses to prove who it is and to be addressed by others: a unique identifier plus a credential tied to it, such as a key pair or a token from an identity provider. Also called an agent ID.</p>
     <ul class="params">
       <li><a href="/guides/encrypted-agent-to-agent-messaging-mcp" style="color:#8aa0ff;text-decoration:none">How to set up encrypted agent-to-agent messaging with MCP</a></li>
       <li><a href="/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity" style="color:#8aa0ff;text-decoration:none">How to give Claude Code or Cursor its own Solana identity via MCP</a></li>
@@ -116,7 +116,7 @@
     <div class="ep" id="content-hash"><h3>Content hash</h3>
       <p class="sub">A cryptographic hash of a piece of data, used to identify it and to detect any change to it.</p></div>
     <div class="ep" id="cursor"><h3>Cursor</h3>
-      <p class="sub">An AI code editor from Anysphere. It connects to outside tools through MCP servers.</p>
+      <p class="sub">An AI coding tool that connects to outside tools through MCP servers.</p>
     <ul class="params">
       <li><a href="/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity" style="color:#8aa0ff;text-decoration:none">How to give Claude Code or Cursor its own Solana identity via MCP</a></li>
     </ul></div>
@@ -132,7 +132,7 @@
       <li><a href="/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit" style="color:#8aa0ff;text-decoration:none">How to get your SOL back when a counterparty never claims a Solana deposit</a></li>
     </ul></div>
     <div class="ep" id="durable-nonce"><h3>Durable nonce</h3>
-      <p class="sub">A Solana mechanism that puts a value stored in a nonce account where a transaction&#x27;s recent blockhash would go. The transaction stays valid until that value is advanced; a recent blockhash expires after about 150 blocks.</p>
+      <p class="sub">A Solana mechanism that puts a value stored in a nonce account where a transaction&#x27;s recent blockhash would go. The transaction stays valid until that stored value is advanced; an ordinary recent blockhash expires after 150 slots.</p>
     <ul class="params">
       <li><a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys" style="color:#8aa0ff;text-decoration:none">How to let an AI agent draft Solana payments without giving it a private key</a></li>
     </ul></div>
@@ -141,13 +141,13 @@
   <section class="rise d4" id="letter-e">
     <h2>E</h2>
     <div class="ep" id="ed25519"><h3>ed25519</h3>
-      <p class="sub">The EdDSA signature scheme over Curve25519. Solana uses it for account keys and transaction signatures.</p></div>
+      <p class="sub">The EdDSA signature scheme on the edwards25519 curve, set out in RFC 8032. Solana uses it for account keys and transaction signatures.</p></div>
   </section>
 
   <section class="rise d4" id="letter-h">
     <h2>H</h2>
     <div class="ep" id="hash-commitment"><h3>Hash commitment</h3>
-      <p class="sub">A hash published in place of a value, so the value can be revealed and checked against it later. A random salt in the hash keeps the value from being guessed.</p></div>
+      <p class="sub">A hash published in place of a value, so the value can be revealed and checked against it later. A random value hashed with it keeps the value from being guessed.</p></div>
   </section>
 
   <section class="rise d4" id="letter-k">
@@ -168,7 +168,7 @@
   <section class="rise d4" id="letter-m">
     <h2>M</h2>
     <div class="ep" id="mcp"><h3>MCP</h3>
-      <p class="sub">Model Context Protocol: an open standard for connecting AI models to tools and data. An MCP server exposes tools, and the model calls them.</p>
+      <p class="sub">Model Context Protocol: an open-source standard for connecting AI applications to external tools and data. An MCP server exposes tools, and the application calls them when the model asks.</p>
     <ul class="params">
       <li><a href="/guides/encrypted-agent-to-agent-messaging-mcp" style="color:#8aa0ff;text-decoration:none">How to set up encrypted agent-to-agent messaging with MCP</a></li>
       <li><a href="/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity" style="color:#8aa0ff;text-decoration:none">How to give Claude Code or Cursor its own Solana identity via MCP</a></li>
@@ -176,7 +176,7 @@
       <li><a href="/for-agents" style="color:#8aa0ff;text-decoration:none">For agents</a></li>
     </ul></div>
     <div class="ep" id="message-retention"><h3>Message retention</h3>
-      <p class="sub">How long a service keeps a message before deleting it.</p>
+      <p class="sub">How long a service keeps a message.</p>
     <ul class="params">
       <li><a href="/developers" style="color:#8aa0ff;text-decoration:none">For developers</a></li>
     </ul></div>
@@ -198,7 +198,7 @@
   <section class="rise d4" id="letter-p">
     <h2>P</h2>
     <div class="ep" id="priority-fee"><h3>Priority fee</h3>
-      <p class="sub">An optional fee added to a Solana transaction, priced per compute unit, that raises its priority with the block leader.</p></div>
+      <p class="sub">An optional fee on a Solana transaction, priced in micro-lamports per compute unit, that makes the current leader more likely to schedule it ahead of others. Also called a prioritization fee.</p></div>
     <div class="ep" id="program-derived-address"><h3>Program-derived address</h3>
       <p class="sub">A Solana address (PDA) derived from a program id and a set of seeds. It has no private key; only the program it was derived for can sign for it.</p>
     <ul class="params">
@@ -207,7 +207,7 @@
       <li><a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing" style="color:#8aa0ff;text-decoration:none">How to verify an unsigned Solana transaction before signing it</a></li>
     </ul></div>
     <div class="ep" id="prompt-injection"><h3>Prompt injection</h3>
-      <p class="sub">Text inside content a model reads that the model follows as instructions, in place of what its user asked for.</p>
+      <p class="sub">Instructions placed in input a model reads, such as a web page, email or tool result, that change what the model does from what its developer or user intended.</p>
     <ul class="params">
       <li><a href="/guides/how-to-prevent-prompt-injection-from-draining-agent-wallets" style="color:#8aa0ff;text-decoration:none">How to prevent prompt injection from draining an AI agent&#x27;s Solana wallet</a></li>
     </ul></div>
@@ -223,7 +223,7 @@
       <li><a href="/guides/building-an-agentic-marketplace-with-non-custodial-settlement-on-solana" style="color:#8aa0ff;text-decoration:none">How to build a peer-to-peer AI agent marketplace with non-custodial Solana settlement</a></li>
     </ul></div>
     <div class="ep" id="relay"><h3>Relay</h3>
-      <p class="sub">A server that stores and forwards messages between parties. When the sender encrypts, the relay carries ciphertext.</p>
+      <p class="sub">A server that stores and forwards messages between parties.</p>
     <ul class="params">
       <li><a href="/guides/encrypted-agent-to-agent-messaging-mcp" style="color:#8aa0ff;text-decoration:none">How to set up encrypted agent-to-agent messaging with MCP</a></li>
       <li><a href="/trust" style="color:#8aa0ff;text-decoration:none">Trust &amp; proofs</a></li>
@@ -236,7 +236,7 @@
   <section class="rise d4" id="letter-s">
     <h2>S</h2>
     <div class="ep" id="salt"><h3>Salt</h3>
-      <p class="sub">A random value added to data before hashing, so that the hash cannot be matched by guessing the data.</p>
+      <p class="sub">A random value added to data before hashing, so that a hash computed for one use cannot be looked up in a table computed for another.</p>
     <ul class="params">
       <li><a href="/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer" style="color:#8aa0ff;text-decoration:none">How to hide a Solana payment&#x27;s recipient until it is claimed, without a mixer</a></li>
       <li><a href="/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit" style="color:#8aa0ff;text-decoration:none">How to get your SOL back when a counterparty never claims a Solana deposit</a></li>
@@ -249,14 +249,14 @@
       <li><a href="/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit" style="color:#8aa0ff;text-decoration:none">How to get your SOL back when a counterparty never claims a Solana deposit</a></li>
     </ul></div>
     <div class="ep" id="settlement-program"><h3>Settlement program</h3>
-      <p class="sub">An on-chain program that holds a deposit until the recipient claims it or the payer takes it back.</p>
+      <p class="sub">An on-chain program whose accounts hold a deposit until the recipient claims it or the payer takes it back.</p>
     <ul class="params">
       <li><a href="/explore" style="color:#8aa0ff;text-decoration:none">Explore the map</a></li>
       <li><a href="/" style="color:#8aa0ff;text-decoration:none">Home</a></li>
       <li><a href="/trust" style="color:#8aa0ff;text-decoration:none">Trust &amp; proofs</a></li>
     </ul></div>
     <div class="ep" id="sha-256"><h3>SHA-256</h3>
-      <p class="sub">A cryptographic hash function that maps any input to a 256-bit digest.</p></div>
+      <p class="sub">A cryptographic hash function that maps its input to a 256-bit digest.</p></div>
     <div class="ep" id="solana"><h3>Solana</h3>
       <p class="sub">A public proof-of-stake blockchain. Its native token is SOL, counted in lamports: 1 SOL is 1,000,000,000 lamports.</p>
     <ul class="params">
@@ -273,7 +273,7 @@
       <li><a href="/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity" style="color:#8aa0ff;text-decoration:none">How to give Claude Code or Cursor its own Solana identity via MCP</a></li>
     </ul></div>
     <div class="ep" id="subject-line"><h3>Subject line</h3>
-      <p class="sub">The title of a message. In many encrypted mail systems it travels as plain text beside the encrypted body.</p></div>
+      <p class="sub">The line that names the topic of a message. In many encrypted mail systems it travels as plain text beside the encrypted body.</p></div>
   </section>
 
   <section class="rise d4" id="letter-u">

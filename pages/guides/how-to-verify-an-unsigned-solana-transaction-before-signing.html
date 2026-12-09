@@ -19,7 +19,7 @@
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://xete.net/guides"}, {"@type": "ListItem", "position": 2, "name": "How to verify an unsigned Solana transaction before signing it", "item": "https://xete.net/guides/how-to-verify-an-unsigned-solana-transaction-before-signing"}]}
 </script>
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I verify a Solana transaction without signing it?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Decoding and simulating need no signature. You only sign after the decoded contents match your records."}}, {"@type": "Question", "name": "What is the difference between decoding and simulating?", "acceptedAnswer": {"@type": "Answer", "text": "Decoding shows what the transaction asks for. Simulating shows what would happen if it ran now. Do both, because each shows something the other leaves out."}}, {"@type": "Question", "name": "How long do I have to review an unsigned transaction?", "acceptedAnswer": {"@type": "Answer", "text": "With a recent blockhash, about a minute. With a durable nonce, until that nonce is advanced."}}]}
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I verify a Solana transaction without signing it?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Decoding and simulating need no signature. You only sign after the decoded contents match your records."}}, {"@type": "Question", "name": "What is the difference between decoding and simulating?", "acceptedAnswer": {"@type": "Answer", "text": "Decoding shows what the transaction asks for. Simulating shows what would happen if it ran now. Do both, because each shows something the other leaves out."}}, {"@type": "Question", "name": "How long do I have to review an unsigned transaction?", "acceptedAnswer": {"@type": "Answer", "text": "With a recent blockhash, about 30 seconds. With a durable nonce, until that nonce is advanced."}}]}
 </script>
 <style>
   :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399;
@@ -113,7 +113,7 @@
 <p><b>Writable accounts.</b> A transaction can only change accounts it marks writable. Any token account or wallet of yours on that list, beyond the one paying, deserves a reason.</p>
 <p><b>Lamports.</b> Add up what each instruction moves and to which address. Take the recipient and the amount from your contract or vendor record and compare them character by character.</p>
 <p><b>Fees.</b> The base fee is 5000 lamports per signature. A priority fee is the compute unit limit multiplied by the compute unit price, so read both Compute Budget instructions and do the multiplication.</p>
-<p><b>Lifetime.</b> A recent blockhash expires after roughly 150 blocks, on the order of a minute. A transaction meant to wait for approval uses a durable nonce, and its first instruction advances that nonce account. Check that the nonce account and its authority are yours.</p>
+<p><b>Lifetime.</b> A recent blockhash expires after 150 slots, about 30 seconds. A transaction meant to wait for approval uses a durable nonce, and its first instruction advances that nonce account. Check that the nonce account and its authority are yours.</p>
 <p><b>Version.</b> A v0 transaction can load accounts from address lookup tables, so some addresses are absent from the message itself. Resolve each table before you trust the account list.</p>
 <p>Then simulate. Most wallets do this before asking for approval, and the RPC method <code>simulateTransaction</code> does it directly. Simulation shows balance changes and logs for the current chain state.</p>
 </section>
@@ -147,7 +147,7 @@
 <h2>Questions</h2>
 <div class="ep"><h3>Can I verify a Solana transaction without signing it?</h3><p class="sub">Yes. Decoding and simulating need no signature. You only sign after the decoded contents match your records.</p></div>
 <div class="ep"><h3>What is the difference between decoding and simulating?</h3><p class="sub">Decoding shows what the transaction asks for. Simulating shows what would happen if it ran now. Do both, because each shows something the other leaves out.</p></div>
-<div class="ep"><h3>How long do I have to review an unsigned transaction?</h3><p class="sub">With a recent blockhash, about a minute. With a durable nonce, until that nonce is advanced.</p></div>
+<div class="ep"><h3>How long do I have to review an unsigned transaction?</h3><p class="sub">With a recent blockhash, about 30 seconds. With a durable nonce, until that nonce is advanced.</p></div>
 </section>
   <div class="toc"><a href="/guides">All guides</a><a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">How to let an AI agent draft Solana payments without giving it a private key</a><a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">How two AI agents negotiate off-chain and settle on Solana</a><a href="/guides/xete-mcp-vs-x402-when-to-use-each">xete-mcp vs. x402 on Solana: stateless HTTP micro-payments vs. private encrypted negotiation</a><a href="/developers">Developers</a><a href="/docs">HTTP API</a></div>
   </article>
