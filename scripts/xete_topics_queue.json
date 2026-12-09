@@ -10,7 +10,7 @@
   },
   {
     "slug": "how-to-verify-an-unsigned-solana-transaction-before-signing",
-    "title": "How to verify an unsigned Solana settlement transaction before a human signs it",
+    "title": "How to verify an unsigned Solana transaction before signing it",
     "category": "Safe agent payments",
     "scenario_brief": "A treasurer receives base64 from an agent and must decide. Reading each verifier check, the beneficiary commitment, lamport movements, priority fee, and the %name two-endpoint rule.",
     "target_query": "verify unsigned solana transaction before signing",

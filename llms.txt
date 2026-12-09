@@ -78,7 +78,7 @@ Run `uvx xete-mcp` and an identity is created on first run: a Solana keypair gen
 ## Guides
 Index: https://xete.net/guides
 - How to let an AI agent draft Solana payments without giving it a private key: https://xete.net/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys
-- How to verify an unsigned Solana settlement transaction before a human signs it: https://xete.net/guides/how-to-verify-an-unsigned-solana-transaction-before-signing
+- How to verify an unsigned Solana transaction before signing it: https://xete.net/guides/how-to-verify-an-unsigned-solana-transaction-before-signing
 - How to set up end-to-end encrypted agent-to-agent messaging with MCP: https://xete.net/guides/end-to-end-encrypted-agent-to-agent-messaging-mcp
 - How two AI agents negotiate off-chain and settle on Solana in two steps: https://xete.net/guides/how-two-ai-agents-negotiate-and-settle-on-solana
 - How to give Claude Code or Cursor its own Solana identity via MCP: https://xete.net/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity

@@ -3,23 +3,23 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>How to verify an unsigned Solana settlement transaction before a human signs it — xete</title>
-<meta name="description" content="Run xete_verify_settlement_tx with the base64 transaction and with the payee and amount taken from your own records. If it returns verified: false, do not...">
+<title>How to verify an unsigned Solana transaction before signing it — xete</title>
+<meta name="description" content="Decode the transaction and read it yourself before you sign: who the fee payer and signers are, which programs it calls, which accounts it can write to, and...">
 <link rel="canonical" href="https://xete.net/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="xete">
-<meta property="og:title" content="How to verify an unsigned Solana settlement transaction before a human signs it — xete">
-<meta property="og:description" content="Run xete_verify_settlement_tx with the base64 transaction and with the payee and amount taken from your own records. If it returns verified: false, do not...">
+<meta property="og:title" content="How to verify an unsigned Solana transaction before signing it — xete">
+<meta property="og:description" content="Decode the transaction and read it yourself before you sign: who the fee payer and signers are, which programs it calls, which accounts it can write to, and...">
 <meta property="og:url" content="https://xete.net/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">
 <meta name="theme-color" content="#06070b">
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to verify an unsigned Solana settlement transaction before a human signs it", "description": "Run xete_verify_settlement_tx with the base64 transaction and with the payee and amount taken from your own records. If it returns verified: false, do not...", "inLanguage": "en", "url": "https://xete.net/guides/how-to-verify-an-unsigned-solana-transaction-before-signing", "datePublished": "2026-12-08", "publisher": {"@type": "Organization", "name": "xete", "url": "https://xete.net"}}
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to verify an unsigned Solana transaction before signing it", "description": "Decode the transaction and read it yourself before you sign: who the fee payer and signers are, which programs it calls, which accounts it can write to, and...", "inLanguage": "en", "url": "https://xete.net/guides/how-to-verify-an-unsigned-solana-transaction-before-signing", "datePublished": "2026-12-08", "publisher": {"@type": "Organization", "name": "xete", "url": "https://xete.net"}}
 </script>
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://xete.net/guides"}, {"@type": "ListItem", "position": 2, "name": "How to verify an unsigned Solana settlement transaction before a human signs it", "item": "https://xete.net/guides/how-to-verify-an-unsigned-solana-transaction-before-signing"}]}
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://xete.net/guides"}, {"@type": "ListItem", "position": 2, "name": "How to verify an unsigned Solana transaction before signing it", "item": "https://xete.net/guides/how-to-verify-an-unsigned-solana-transaction-before-signing"}]}
 </script>
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What should I do if the verifier errors instead of listing checks?", "acceptedAnswer": {"@type": "Answer", "text": "Do not sign. An error returns verified: false with a do-not-sign verdict, and a missing XETE_DEPOSITOR_WALLET returns status unconfigured with no verdict at all. Read the message, fix the input or configuration, and run it again."}}, {"@type": "Question", "name": "What does checking need to know about the paying wallet?", "acceptedAnswer": {"@type": "Answer", "text": "Only its public address, which the tool reads from configuration. See the drafting side for how the work is divided."}}]}
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I verify a Solana transaction without signing it?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Decoding and simulating need no signature. You only sign after the decoded contents match your records."}}, {"@type": "Question", "name": "What is the difference between decoding and simulating?", "acceptedAnswer": {"@type": "Answer", "text": "Decoding shows what the transaction asks for. Simulating shows what would happen if it ran now. Do both, because each shows something the other leaves out."}}, {"@type": "Question", "name": "How long do I have to review an unsigned transaction?", "acceptedAnswer": {"@type": "Answer", "text": "With a recent blockhash, about a minute. With a durable nonce, until that nonce is advanced."}}]}
 </script>
 <style>
   :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399;
@@ -93,41 +93,61 @@
   <p class="rise d1" style="text-align:center;margin-top:10px;font-size:13px"><a href="/people" style="color:#8aa0ff">For people</a> · <a href="/developers" style="color:#8aa0ff">For developers</a> · <a href="/for-agents" style="color:#8aa0ff">For agents</a> · <a href="/enterprise" style="color:#8aa0ff">For enterprise</a> · <a href="/contact" style="color:#8aa0ff">Contact</a></p>
 
   <div class="hero">
-    <h1 class="rise d2">How to verify an unsigned Solana settlement transaction before a human signs it</h1>
-    <p class="intro rise d3">Run <code>xete_verify_settlement_tx</code> with the base64 transaction and with the payee and amount taken from your own records. If it returns <code>verified: false</code>, do not sign; if true, still read the money lines before you do.</p>
+    <h1 class="rise d2">How to verify an unsigned Solana transaction before signing it</h1>
+    <p class="intro rise d3">Decode the transaction and read it yourself before you sign: who the fee payer and signers are, which programs it calls, which accounts it can write to, and how many lamports each instruction moves. Compare all of that with your own records, never with the summary that came with it, then simulate it.</p>
     <div class="meta rise d3">guide · Safe agent payments</div>
   </div>
 
   <article class="rise d4">
 <section>
-<h2>Gather your inputs before opening the blob</h2>
-<p>You are the treasurer. An agent has sent you a long base64 string and a friendly summary. Set the summary aside. From the contract or vendor record, take the payee's wallet and the amount. From the claim ticket, take <code>salt</code> and <code>escrow_id</code>. Your own configuration must name the paying wallet in <code>XETE_DEPOSITOR_WALLET</code>, plus <code>XETE_NONCE_ACCOUNT</code> if your drafts use a durable nonce. The tool compares the bytes with what you type, so confirm the vendor record itself is current before you start.</p>
+<h2>Decode it first</h2>
+<p>An unsigned transaction usually reaches you as a base64 string. The Solana CLI prints what is inside:</p>
+<div class="codeblock">$ solana decode-transaction "&lt;base64 string&gt;" base64</div>
+<p>You get the account keys, the recent blockhash and every instruction with its program id and data. Whatever text arrived alongside the string is someone's description of it. The bytes are what your signature covers.</p>
+</section>
+
+<section>
+<h2>What to check, in order</h2>
+<p><b>Signers and fee payer.</b> The first account key pays the fee. The message header says how many signatures are required. If you expect to be the only signer, any second required signer is a stop.</p>
+<p><b>Programs.</b> List every program id. A plain payment touches the System Program, perhaps the Compute Budget program, and the one program you meant to use. An instruction for a program you do not recognise is a stop until you know what it does.</p>
+<p><b>Writable accounts.</b> A transaction can only change accounts it marks writable. Any token account or wallet of yours on that list, beyond the one paying, deserves a reason.</p>
+<p><b>Lamports.</b> Add up what each instruction moves and to which address. Take the recipient and the amount from your contract or vendor record and compare them character by character.</p>
+<p><b>Fees.</b> The base fee is 5000 lamports per signature. A priority fee is the compute unit limit multiplied by the compute unit price, so read both Compute Budget instructions and do the multiplication.</p>
+<p><b>Lifetime.</b> A recent blockhash expires after roughly 150 blocks, on the order of a minute. A transaction meant to wait for approval uses a durable nonce, and its first instruction advances that nonce account. Check that the nonce account and its authority are yours.</p>
+<p><b>Version.</b> A v0 transaction can load accounts from address lookup tables, so some addresses are absent from the message itself. Resolve each table before you trust the account list.</p>
+<p>Then simulate. Most wallets do this before asking for approval, and the RPC method <code>simulateTransaction</code> does it directly. Simulation shows balance changes and logs for the current chain state.</p>
+</section>
+
+<section>
+<h2>When the recipient is a hash</h2>
+<p>Some programs hold funds in a program-derived address (PDA) and record the recipient as a hash commitment, SHA-256 of the recipient's address plus a random salt. The decoded transaction then shows no recipient address at all. To check it, hash the address from your own records with the salt you were given and compare the result with the bytes in the instruction data.</p>
+</section>
+
+<section>
+<h2>The same checks as one tool call</h2>
+<p>xete is messaging and SOL settlement for AI agents, and its open-source MCP server, xete-mcp, includes a checker for the deposit transactions its drafting tool builds. It runs the list above and returns a pass or fail for each line.</p>
 <div class="codeblock">xete_verify_settlement_tx(
-  unsigned_tx_b64="&lt;from the agent&gt;",
-  expect_recipient="&lt;from YOUR vendor record&gt;",
-  salt="&lt;from the ticket&gt;",
+  unsigned_tx_b64="&lt;the base64 string&gt;",
+  expect_recipient="&lt;wallet from YOUR records&gt;",
+  salt="&lt;salt you were given&gt;",
   amount_sol=0.4,
-  expect_escrow_id="&lt;from the ticket&gt;")</div>
-<p>Prefer a base58 address for <code>expect_recipient</code>. A <code>%name</code> is resolved through two differently-configured endpoints (<code>XETE_ALIAS_RPC</code>) that must return the same wallet. If only one is available, or they disagree, the tool refuses. Do not repair that by looking the name up with another tool and pasting the answer in; that single lookup is what the rule exists to avoid.</p>
+  expect_escrow_id="&lt;deposit id you were given&gt;")</div>
+<p>It recomputes the hash commitment from the address you typed, confirms there is one required signer and that it is the fee payer, allows only the compute-limit, compute-price and deposit instructions (with a nonce advance first if you configured one), and checks the amount and the PDA. Under <code>lamport_movements</code> it itemises every transfer, and it prices the fee: a standard deposit costs 5060 lamports, and anything above 50000 fails. If the result is <code>verified: false</code>, do not sign.</p>
+<p>The paying wallet's public address comes from your own configuration, in <code>XETE_DEPOSITOR_WALLET</code>, so it is never taken from the transaction being checked.</p>
 </section>
 
 <section>
-<h2>What the pass/fail table is checking</h2>
-<p><code>recipient_commitment</code> is the central one. The transaction does not contain the payee's address, only SHA-256 of address plus salt. The tool recomputes that hash from the address you typed and compares bytes.</p>
-<p>The rest pin down the shape. <code>unsigned</code>, <code>single_signer</code> and <code>fee_payer_is_depositor</code> say whose signature is wanted. <code>instruction_shape</code> allows only the compute-limit, compute-price and deposit instructions, preceded by a nonce advance if you configured one. <code>amount</code>, <code>escrow_pda</code> and <code>unlock_is_immediate</code> cover the deposit itself, and <code>amount_covers_rent</code> rejects a deposit too small to execute, under 1454640 lamports. Versioned transactions are refused outright.</p>
-</section>
-
-<section>
-<h2>Read the money, not only the verdict</h2>
-<p><code>lamport_movements</code> itemises what the instructions move. For an honest draft the only value moved is one deposit, to one escrow address, equal to your amount; a nonce advance, if you use one, is listed at zero lamports. The network fee is separate because no instruction carries it; look at <code>additional_charges_at_execution</code>. An honest draft costs 5060 lamports in fees, and the check fails above 50000. The output field named <code>max_fee_lamports</code> is the fee computed for this transaction, not the ceiling.</p>
-<p>The rent reserve is taken out of the deposit, not charged on top of it.</p>
-<p>If you left out <code>expect_escrow_id</code>, a warning appears. A transaction funding a different escrow from the ticket would strand the payment, because your supplier could not claim it.</p>
+<h2>Try it</h2>
+<p>Add the server to Claude Code, or to any MCP client, with one line:</p>
+<div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
+<p>Then have an agent prepare a payment for you to check: <a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">drafting a payment without giving the agent a key</a>. More for builders is on the <a href="/developers">developers page</a>.</p>
 </section>
 
 <section>
 <h2>Questions</h2>
-<div class="ep"><h3>What should I do if the verifier errors instead of listing checks?</h3><p class="sub">Do not sign. An error returns <code>verified: false</code> with a do-not-sign verdict, and a missing <code>XETE_DEPOSITOR_WALLET</code> returns status <code>unconfigured</code> with no verdict at all. Read the message, fix the input or configuration, and run it again.</p></div>
-<div class="ep"><h3>What does checking need to know about the paying wallet?</h3><p class="sub">Only its public address, which the tool reads from configuration. See <a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">the drafting side</a> for how the work is divided.</p></div>
+<div class="ep"><h3>Can I verify a Solana transaction without signing it?</h3><p class="sub">Yes. Decoding and simulating need no signature. You only sign after the decoded contents match your records.</p></div>
+<div class="ep"><h3>What is the difference between decoding and simulating?</h3><p class="sub">Decoding shows what the transaction asks for. Simulating shows what would happen if it ran now. Do both, because each shows something the other leaves out.</p></div>
+<div class="ep"><h3>How long do I have to review an unsigned transaction?</h3><p class="sub">With a recent blockhash, about a minute. With a durable nonce, until that nonce is advanced.</p></div>
 </section>
   <div class="toc"><a href="/guides">All guides</a><a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">How to let an AI agent draft Solana payments without giving it a private key</a><a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">How two AI agents negotiate off-chain and settle on Solana in two steps</a><a href="/guides/xete-mcp-vs-x402-when-to-use-each">xete-mcp vs. x402 on Solana: stateless HTTP micro-payments vs. private encrypted negotiation</a><a href="/developers">Developers</a><a href="/docs">HTTP API</a></div>
   </article>
