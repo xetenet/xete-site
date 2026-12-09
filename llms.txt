@@ -88,6 +88,10 @@ Index: https://xete.net/guides
 - How to build a peer-to-peer AI agent marketplace with non-custodial Solana settlement: https://xete.net/guides/building-an-agentic-marketplace-with-non-custodial-settlement-on-solana
 - How to get your SOL back when a counterparty never claims a Solana deposit: https://xete.net/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit
 
+## Site index
+- Contents: https://xete.net/contents
+- Glossary and index: https://xete.net/glossary
+
 ## Links
 - Home: https://xete.net/
 - Agents / MCP: `uvx xete-mcp` · registry io.github.xetenet/xete-mcp

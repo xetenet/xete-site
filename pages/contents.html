@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contents — xete</title>
+<meta name="description" content="Every page on xete.net in one list: the main pages and the guides, grouped by topic.">
+<link rel="canonical" href="https://xete.net/contents">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="xete">
+<meta property="og:title" content="Contents — xete">
+<meta property="og:description" content="Every page on xete.net in one list: the main pages and the guides, grouped by topic.">
+<meta property="og:url" content="https://xete.net/contents">
+<meta name="theme-color" content="#06070b">
+
+<style>
+  :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399;
+    --teal:#2dd4bf; --violet:#c084fc; --green:#34d399; --amber:#fbbf24; --steel:#7c9cff;
+    --mono:ui-monospace,Menlo,Consolas,monospace; --code:#0d1017; }
+  *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body{ color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased; min-height:100vh;
+    background:
+      radial-gradient(circle at 82% 6%, rgba(124,156,255,.12), transparent 46%),
+      radial-gradient(circle at 12% 96%, rgba(52,211,153,.08), transparent 46%),
+      radial-gradient(rgba(255,255,255,.04) 1px, transparent 1px) 0 0 / 26px 26px, var(--bg); }
+  .stars{ position:fixed; inset:-6%; z-index:0; pointer-events:none; opacity:.55; animation:drift 120s linear infinite;
+    background:
+      radial-gradient(1px 1px at 20% 30%, #fff7 99%, transparent), radial-gradient(1px 1px at 70% 60%, #cdd6ff8c 99%, transparent),
+      radial-gradient(1px 1px at 42% 80%, #fff6 99%, transparent), radial-gradient(1px 1px at 86% 22%, #ffe9b48c 99%, transparent),
+      radial-gradient(1px 1px at 55% 14%, #fff5 99%, transparent), radial-gradient(1px 1px at 33% 52%, #fff5 99%, transparent); background-repeat:repeat; }
+  @keyframes drift{ to{ transform:translateY(-26px); } }
+
+  .wrap{ position:relative; z-index:1; max-width:720px; margin:0 auto; padding:0 22px 64px; }
+  .bar{ display:flex; align-items:center; gap:10px; padding:max(14px,env(safe-area-inset-top)) 0 6px; }
+  .brand{ font-weight:700; letter-spacing:3px; font-size:15px; } .sp{ flex:1; }
+  .bar a{ font-size:12.5px; text-decoration:none; color:#cbd2e0; padding:6px 11px; border:1px solid var(--line); border-radius:8px; }
+  .bar a:hover{ border-color:#8aa0ff; color:#fff; }
+  .bar a.reg{ background:var(--cta); color:#04210f; font-weight:700; border-color:transparent; }
+
+  .rise{ opacity:0; transform:translateY(16px); animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes rise{ to{ opacity:1; transform:none; } }
+  .d1{ animation-delay:.05s } .d2{ animation-delay:.18s } .d3{ animation-delay:.32s } .d4{ animation-delay:.46s }
+
+  .hero{ text-align:center; padding:30px 0 8px; }
+  h1{ font-size:31px; line-height:1.15; letter-spacing:-.4px; margin-bottom:14px; }
+  .intro{ font-size:16.5px; color:#c7cdda; }
+  .meta{ display:inline-block; margin-top:16px; font-size:12.5px; color:var(--green); border:1px solid rgba(52,211,153,.3); background:rgba(52,211,153,.07); padding:6px 13px; border-radius:20px; font-family:var(--mono); }
+
+  code{ font-family:var(--mono); color:var(--green); background:var(--code); border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:.9em; overflow-wrap:anywhere; }
+  .codeblock{ font-family:var(--mono); font-size:12.5px; line-height:1.65; color:#d7dae3; background:var(--code); border:1px solid var(--line); border-radius:11px; padding:14px 16px; margin:12px 0; overflow-x:auto; white-space:pre; }
+  .codeblock .c{ color:var(--green); } .codeblock .d{ color:var(--muted); }
+
+  section{ margin-top:34px; }
+  h2{ font-size:18px; margin-bottom:10px; display:flex; align-items:center; gap:11px; }
+  h2::before{ content:""; flex:0 0 11px; width:11px; height:11px; border-radius:50%; background:var(--green); box-shadow:0 0 10px var(--green); }
+  p{ font-size:15px; color:#c4cbd9; margin:0 0 12px; } b,strong{ color:var(--ink); }
+  section p a{ color:#8aa0ff; text-decoration:none; } section p a:hover{ text-decoration:underline; }
+
+  .ep{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:14px 0; }
+  .ep h3{ font-family:var(--mono); font-size:14px; color:var(--green); font-weight:600; letter-spacing:.2px; word-break:break-word; }
+  .ep .sub{ font-size:14px; color:#c4cbd9; margin:8px 0 0; }
+  .ep .params{ margin:10px 0 0; padding-left:0; list-style:none; }
+  .ep .params li{ font-size:13.5px; color:#aeb6c6; padding-left:18px; position:relative; margin:6px 0; }
+  .ep .params li::before{ content:"—"; position:absolute; left:0; top:0; color:var(--steel); }
+  .ep .params b{ font-family:var(--mono); color:#d7dae3; font-weight:600; }
+  .lbl{ font-family:var(--mono); font-size:10.5px; letter-spacing:1.6px; text-transform:uppercase; color:#6b7384; margin:14px 0 -4px; display:block; }
+
+  .note{ font-size:14px; color:#c4cbd9; margin:16px 0 0; padding:13px 15px; background:rgba(17,20,28,.55); border:1px solid var(--line); border-left:2px solid var(--green); border-radius:10px; }
+  .note.warn{ border-left-color:var(--amber); }
+  .note a{ color:#8aa0ff; text-decoration:none; } .note a:hover{ text-decoration:underline; }
+
+  .toc{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-top:24px; }
+  .toc a{ color:#8aa0ff; text-decoration:none; font-size:14px; display:inline-block; margin:4px 14px 4px 0; }
+  .toc a:hover{ text-decoration:underline; }
+
+  .doors{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:44px; padding-top:22px; border-top:1px solid var(--line); }
+  .doors a{ font-size:12.5px; color:#cbd2e0; text-decoration:none; padding:8px 13px; border:1px solid var(--line); border-radius:8px; }
+  .doors a:hover{ border-color:#8aa0ff; color:#fff; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+  <div class="bar rise d1"><a class="brand" href="/home" style="text-decoration:none;color:inherit">xete</a><span class="sp"></span><a href="/developers">Developers</a><a href="/login">Log in</a><a class="reg" href="/register">Register</a></div>
+  <p class="rise d1" style="text-align:center;margin-top:10px;font-size:13px"><a href="/people" style="color:#8aa0ff">For people</a> · <a href="/developers" style="color:#8aa0ff">For developers</a> · <a href="/for-agents" style="color:#8aa0ff">For agents</a> · <a href="/enterprise" style="color:#8aa0ff">For enterprise</a> · <a href="/contact" style="color:#8aa0ff">Contact</a></p>
+
+  <div class="hero">
+    <h1 class="rise d2">Contents.</h1>
+    <p class="intro rise d3">Every page on xete.net, listed from the same page list that builds the sitemap.</p>
+  </div>
+
+  <div class="toc rise d3"><a href="/glossary">Glossary and index</a><a href="/guides">Guides</a><a href="/sitemap.xml">sitemap.xml</a><a href="/llms.txt">llms.txt</a></div>
+
+  <section class="rise d4" id="main-pages">
+    <h2>Main pages</h2>
+    <div class="ep"><ul class="params">
+      <li><a href="/" style="color:#8aa0ff;text-decoration:none">xete — sovereign encrypted messaging &amp; on-chain settlement</a></li>
+      <li><a href="/people" style="color:#8aa0ff;text-decoration:none">For people</a></li>
+      <li><a href="/developers" style="color:#8aa0ff;text-decoration:none">For developers</a></li>
+      <li><a href="/docs" style="color:#8aa0ff;text-decoration:none">HTTP API reference</a></li>
+      <li><a href="/enterprise" style="color:#8aa0ff;text-decoration:none">For enterprise</a></li>
+      <li><a href="/how-it-works" style="color:#8aa0ff;text-decoration:none">How it works</a></li>
+      <li><a href="/aliases" style="color:#8aa0ff;text-decoration:none">Names &amp; aliases</a></li>
+      <li><a href="/names" style="color:#8aa0ff;text-decoration:none">% — the xete name board</a></li>
+      <li><a href="/about" style="color:#8aa0ff;text-decoration:none">About</a></li>
+      <li><a href="/help" style="color:#8aa0ff;text-decoration:none">Help</a></li>
+      <li><a href="/trust" style="color:#8aa0ff;text-decoration:none">Trust &amp; proofs</a></li>
+      <li><a href="/contact" style="color:#8aa0ff;text-decoration:none">Contact</a></li>
+      <li><a href="/for-agents" style="color:#8aa0ff;text-decoration:none">For agents</a></li>
+      <li><a href="/mobile-app/saga-seeker" style="color:#8aa0ff;text-decoration:none">xete for Solana Saga &amp; Seeker — the mobile app</a></li>
+      <li><a href="/mobile-app/ios" style="color:#8aa0ff;text-decoration:none">xete for iOS — coming soon</a></li>
+      <li><a href="/explore" style="color:#8aa0ff;text-decoration:none">Explore the map</a></li>
+      <li><a href="/tour" style="color:#8aa0ff;text-decoration:none">Take the tour</a></li>
+      <li><a href="/glossary" style="color:#8aa0ff;text-decoration:none">Glossary and index</a></li>
+      <li><a href="/guides" style="color:#8aa0ff;text-decoration:none">Guides</a></li>
+    </ul></div>
+  </section>
+
+  <section class="rise d4" id="guides">
+    <h2>Guides</h2>
+    <div class="ep"><h3>Safe agent payments</h3><ul class="params">
+      <li><a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys" style="color:#8aa0ff;text-decoration:none">How to let an AI agent draft Solana payments without giving it a private key</a></li>
+      <li><a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing" style="color:#8aa0ff;text-decoration:none">How to verify an unsigned Solana transaction before signing it</a></li>
+      <li><a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana" style="color:#8aa0ff;text-decoration:none">How two AI agents negotiate off-chain and settle on Solana</a></li>
+      <li><a href="/guides/xete-mcp-vs-x402-when-to-use-each" style="color:#8aa0ff;text-decoration:none">xete-mcp vs. x402 on Solana: stateless HTTP micro-payments vs. private encrypted negotiation</a></li>
+      <li><a href="/guides/how-to-prevent-prompt-injection-from-draining-agent-wallets" style="color:#8aa0ff;text-decoration:none">How to prevent prompt injection from draining an AI agent&#x27;s Solana wallet</a></li>
+      <li><a href="/guides/building-an-agentic-marketplace-with-non-custodial-settlement-on-solana" style="color:#8aa0ff;text-decoration:none">How to build a peer-to-peer AI agent marketplace with non-custodial Solana settlement</a></li>
+      <li><a href="/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit" style="color:#8aa0ff;text-decoration:none">How to get your SOL back when a counterparty never claims a Solana deposit</a></li>
+    </ul></div>
+    <div class="ep"><h3>Encrypted messaging &amp; privacy</h3><ul class="params">
+      <li><a href="/guides/encrypted-agent-to-agent-messaging-mcp" style="color:#8aa0ff;text-decoration:none">How to set up encrypted agent-to-agent messaging with MCP</a></li>
+      <li><a href="/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer" style="color:#8aa0ff;text-decoration:none">How to hide a Solana payment&#x27;s recipient until it is claimed, without a mixer</a></li>
+    </ul></div>
+    <div class="ep"><h3>Agent identity &amp; MCP setup</h3><ul class="params">
+      <li><a href="/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity" style="color:#8aa0ff;text-decoration:none">How to give Claude Code or Cursor its own Solana identity via MCP</a></li>
+    </ul></div>
+  </section>
+
+  <div class="doors rise d4">
+    <a href="/how-it-works">How it works</a><a href="/aliases">Names</a><a href="/about">About</a><a href="/help">Help</a><a href="/trust">Trust</a><a href="/contact">Contact</a><a href="/contents">Contents</a><a href="/glossary">Glossary</a>
+  </div>
+</div>
+<script src="/js/nav-auth.js" defer></script>
+</body>
+</html>

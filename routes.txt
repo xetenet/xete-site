@@ -32,6 +32,8 @@
 /proof pages/proof.html
 /demo-negotiation.py demo-negotiation.py
 /chess pages/chess.html
+/contents pages/contents.html
+/glossary pages/glossary.html
 /guides pages/guides.html
 /guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys pages/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys.html
 /guides/how-to-verify-an-unsigned-solana-transaction-before-signing pages/guides/how-to-verify-an-unsigned-solana-transaction-before-signing.html

@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Render xete.net guides from the topic queue, behind five quality gates.
 
-  generate_xete_page.py build            gate every published guide, then write the site files
-  generate_xete_page.py check [SLUG...]  gate drafts (published and queued), write nothing
+  generate_xete_page.py build            gate every published guide and glossary entry, then write the site files
+  generate_xete_page.py check [SLUG...]  gate drafts (published and queued) and glossary entries, write nothing
   generate_xete_page.py drip N           publish the next N queued guides that pass, then build
   generate_xete_page.py facts MCP_DIR    re-read tool names, parameters and env vars from xete-mcp
 
+Build also writes /guides, /contents and /glossary, and adds the Contents and Glossary links to the
+footer of every hand-written page. Glossary terms and definitions live in scripts/xete_index_terms.json.
 Standard library only. Page styling is copied from pages/docs.html at build time.
 """
 import argparse
@@ -53,6 +55,20 @@ NOT_DONE = [
     r"\bnot (?:yet )?(?:been )?(?:independently |separately )?(?:tried|tested|built|measured|implemented|reproduced)\b",
     r"not (?:yet )?independently verified", r"has not been obtained", r"\b(?:offers|has) no (?:draft )?tool\b",
 ]
+UNMEASURED = (r"\b(?:small|tiny|little|large|huge|big|fast|faster|slow|slower|quick|quickly|rapid|rapidly|"
+              r"simple|simply|easy|easily|lightweight|cheap|expensive|heavy|minimal|trivial|trivially|"
+              r"instant|instantly)\b")
+NEW_PAGE_BANNED = [r"end-to-end", r"vibe[- ]coding"]
+TERMS_FILE = "xete_index_terms.json"
+INDEX_MAX = 6
+INDEX_MIN_MENTIONS = 3
+GENERATED = ("guides", "contents", "glossary")
+CONTENTS_PATH, CONTENTS_NAME = "/contents", "Contents"
+GLOSSARY_PATH, GLOSSARY_NAME = "/glossary", "Glossary and index"
+FOOTER_LINKS = '<a href="/contents">Contents</a><a href="/glossary">Glossary</a>'
+FOOTERS = ((r'(?s)(<div class="doors[^"]*">.*?)(\s*</div>)', FOOTER_LINKS),
+           (r"(?s)(<footer>.*?)(\s*</footer>)", " · " + FOOTER_LINKS.replace("</a><a", "</a> · <a")))
+LLMS_SECTIONS = r"(?ms)^## (?:Guides|Site index)\n.*?(?=^## |\Z)"
 NEGATION = re.compile(r"\b(no|not|never|nor|neither|without|cannot|can't|isn't|aren't|doesn't|"
                       r"don't|won't|nothing|none|lacks?)\b", re.I)
 
@@ -315,6 +331,51 @@ def check_shape(entry, fragment):
     return errors
 
 
+def check_term(item):
+    """Gate for one glossary entry. Every message names the term."""
+    term, meaning = item.get("term"), item.get("def", "")
+    unknown = sorted(set(item) - {"term", "match", "cs", "def"})
+    if not isinstance(term, str) or not term.strip():
+        return ["glossary entry without a term: %r" % item]
+    errors = ["term %r: unknown field %s" % (term, field) for field in unknown]
+    if not isinstance(meaning, str):
+        return errors + ["term %r: def must be text" % term]
+    try:
+        re.compile(item.get("match") or "x")
+    except re.error as error:
+        errors.append("term %r: match pattern does not compile: %s" % (term, error))
+    if not re.search(r"[a-z0-9]", term, re.I):
+        errors.append("term %r: needs a letter or digit for its anchor" % term)
+    text = term + " " + meaning
+    for pattern in COINED:
+        found = re.search(pattern, text, re.I)
+        if found:
+            errors.append("term %r: our own term, use a standard one: %r" % (term, found.group(0)))
+    found = re.search(NAMES, text, re.I)
+    if found:
+        errors.append("term %r: name wording is on hold: %r" % (term, found.group(0)))
+    for pattern in NEW_PAGE_BANNED:
+        found = re.search(pattern, text, re.I)
+        if found:
+            errors.append("term %r: banned wording: %r" % (term, found.group(0)))
+    if not meaning:
+        return errors
+    if re.search(r"[<>]", meaning):
+        errors.append("term %r: definition is plain text, no markup" % term)
+    found = re.search(UNMEASURED, meaning, re.I)
+    if found:
+        errors.append("term %r: unmeasured word %r, give the number or the condition" % (term, found.group(0)))
+    if len(re.split(r"(?<=[.!?])\s+", meaning.strip())) > 2:
+        errors.append("term %r: definition runs past two sentences" % term)
+    errors += ["term %r: %s" % (term, e) for e in
+               check_voice('<p class="answer">%s</p>' % html.escape(meaning))]
+    return errors
+
+
+def term_anchor(term):
+    return re.sub(r"[^a-z0-9]+", "-", term.lower()).strip("-")
+
+
 # ---------------------------------------------------------------- rendering
 
 def description_of(fragment):
@@ -366,14 +427,14 @@ def shell_page(root, title, description, path, body, extra_head=""):
 {body}
 
   <div class="doors rise d4">
-    <a href="/how-it-works">How it works</a><a href="/aliases">Names</a><a href="/about">About</a><a href="/help">Help</a><a href="/trust">Trust</a><a href="/contact">Contact</a>
+    <a href="/how-it-works">How it works</a><a href="/aliases">Names</a><a href="/about">About</a><a href="/help">Help</a><a href="/trust">Trust</a><a href="/contact">Contact</a>{footer}
   </div>
 </div>
 <script src="/js/nav-auth.js" defer></script>
 </body>
 </html>
 """.format(title=e(title), description=e(description), url=SITE + path, extra=extra_head,
-           style=style, body=body)
+           style=style, body=body, footer=FOOTER_LINKS)
 
 
 def render_guide(root, entry, fragment, published):
@@ -447,31 +508,145 @@ def render_hub(root, published, fragments):
     return shell_page(root, "Guides", description, "/guides", body, ld)
 
 
+def page_name(markup):
+    """A page's own title, falling back to its first heading, without the site suffix."""
+    found = re.search(r"(?s)<title>(.*?)</title>", markup) or re.search(r"(?s)<h1[^>]*>(.*?)</h1>", markup)
+    text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", found.group(1)))).strip()
+    return re.sub(r"\s+—\s+xete$", "", text)
+
+
+def page_text(markup):
+    """What a page says, without its head, scripts and navigation."""
+    return prose(re.sub(r'(?s)<head>.*?</head>|<script\b.*?</script>|<div class="(?:bar|doors|toc)\b[^>]*>.*?</div>',
+                        " ", markup))
+
+
+def with_footer_links(markup):
+    """Add Contents and Glossary beside the footer links a page already has; a second run changes nothing."""
+    for pattern, links in FOOTERS:
+        if re.search(pattern, markup):
+            return re.sub(pattern, lambda m: m.group(0) if 'href="/contents"' in m.group(1)
+                          else m.group(1) + links + m.group(2), markup, count=1)
+    return markup
+
+
+def index_entries(terms, pages):
+    """(term, [(name, path)], definition) for each term a page covers or that has a definition."""
+    entries = []
+    for item in terms:
+        pattern = item.get("match") or r"(?<!\w)" + re.escape(item["term"]) + r"(?!\w)"
+        rx = re.compile(pattern, 0 if item.get("cs") else re.I)
+        hits = []
+        for page in pages:
+            if page["path"] in (CONTENTS_PATH, GLOSSARY_PATH, "/guides"):
+                continue
+            mentions = len(rx.findall(page["text"]))
+            in_name = bool(rx.search(page["name"]))
+            if in_name or mentions >= INDEX_MIN_MENTIONS:
+                hits.append((not in_name, -mentions, page["name"], page["path"]))
+        if hits or item.get("def"):
+            entries.append((item["term"], [(name, path) for _, _, name, path in sorted(hits)[:INDEX_MAX]],
+                            item.get("def", "")))
+    return sorted(entries, key=lambda entry: entry[0].lower())
+
+
+def page_links(pages):
+    link = '<li><a href="%s" style="color:#8aa0ff;text-decoration:none">%s</a></li>'
+    return '<ul class="params">\n%s\n    </ul>' % "\n".join(
+        "      " + link % (path, html.escape(name)) for name, path in pages)
+
+
+def render_contents(root, pages):
+    guides = [p for p in pages if p["path"].startswith("/guides/")]
+    main = [p for p in pages if p not in guides and p["path"] != CONTENTS_PATH]
+    sections = ['  <section class="rise d4" id="main-pages">\n    <h2>Main pages</h2>\n    <div class="ep">%s</div>\n  </section>'
+                % page_links([(p["name"], p["path"]) for p in main])]
+    categories = {}
+    for page in guides:
+        categories.setdefault(page["category"], []).append(page)
+    if categories:
+        cards = "\n".join('    <div class="ep"><h3>%s</h3>%s</div>' % (
+            html.escape(category), page_links([(p["name"], p["path"]) for p in group]))
+            for category, group in categories.items())
+        sections.append('  <section class="rise d4" id="guides">\n    <h2>Guides</h2>\n%s\n  </section>' % cards)
+    body = """  <div class="hero">
+    <h1 class="rise d2">Contents.</h1>
+    <p class="intro rise d3">Every page on xete.net, listed from the same page list that builds the sitemap.</p>
+  </div>
+
+  <div class="toc rise d3"><a href="/glossary">Glossary and index</a><a href="/guides">Guides</a><a href="/sitemap.xml">sitemap.xml</a><a href="/llms.txt">llms.txt</a></div>
+
+%s""" % "\n\n".join(sections)
+    return shell_page(root, CONTENTS_NAME, "Every page on xete.net in one list: the main pages and the guides, "
+                      "grouped by topic.", CONTENTS_PATH, body)
+
+
+def render_glossary(root, entries):
+    letters, defined = {}, []
+    for term, links, meaning in entries:
+        first = re.search(r"[a-z0-9]", term, re.I).group(0).upper()
+        anchor = term_anchor(term)
+        piece = '    <div class="ep" id="%s"><h3>%s</h3>' % (anchor, html.escape(term))
+        if meaning:
+            piece += '\n      <p class="sub">%s</p>' % html.escape(meaning)
+            defined.append({"@type": "DefinedTerm", "name": term, "description": meaning,
+                            "url": "%s%s#%s" % (SITE, GLOSSARY_PATH, anchor)})
+        if links:
+            piece += "\n    " + page_links(links)
+        letters.setdefault(first if first.isalpha() else "0-9", []).append((anchor, piece + "</div>"))
+    repeated = sorted(a for a, n in Counter(a for group in letters.values() for a, _ in group).items() if n > 1)
+    if repeated:
+        raise GateError("glossary anchors repeat: %s" % ", ".join(repeated))
+    jump = "".join('<a href="#letter-%s">%s</a>' % (l.lower(), l) for l in letters)
+    sections = "\n\n".join('  <section class="rise d4" id="letter-%s">\n    <h2>%s</h2>\n%s\n  </section>'
+                           % (l.lower(), l, "\n".join(piece for _, piece in group))
+                           for l, group in letters.items())
+    body = """  <div class="hero">
+    <h1 class="rise d2">Glossary and index.</h1>
+    <p class="intro rise d3">xete's own terms and the field's terms, each with the pages on this site that cover it.</p>
+  </div>
+
+  <div class="toc rise d3">{jump}</div>
+  <div class="toc rise d3"><a href="/contents">Contents</a><a href="/guides">Guides</a><a href="/sitemap.xml">sitemap.xml</a><a href="/llms.txt">llms.txt</a></div>
+
+{sections}""".format(jump=jump, sections=sections)
+    ld = json_ld({"@context": "https://schema.org", "@type": "DefinedTermSet", "name": "xete glossary",
+                  "url": SITE + GLOSSARY_PATH, "hasDefinedTerm": defined})
+    return shell_page(root, GLOSSARY_NAME, "An A to Z glossary of the terms xete's pages use, with the tools and "
+                      "protocols they cover and the pages that cover each one.", GLOSSARY_PATH, body, ld)
+
+
 def with_sitemap(text, published):
-    text = re.sub(r"[ \t]*<url><loc>%s/guides[^\n]*\n" % re.escape(SITE), "", text)
+    text = re.sub(r"[ \t]*<url><loc>%s/(?:guides|contents|glossary)[^\n]*\n" % re.escape(SITE), "", text)
     if not published:
         return text
     newest = max(p["published_on"] for p in published)
-    rows = ["  <url><loc>%s/guides</loc><lastmod>%s</lastmod><priority>0.8</priority></url>\n" % (SITE, newest)]
-    rows += ["  <url><loc>%s/guides/%s</loc><lastmod>%s</lastmod><priority>0.7</priority></url>\n"
+    rows = ["  <url><loc>%s%s</loc><lastmod>%s</lastmod><priority>0.5</priority></url>\n" % (SITE, path, newest)
+            for path in (CONTENTS_PATH, GLOSSARY_PATH)]
+    rows += ["  <url><loc>%s/guides</loc><lastmod>%s</lastmod><priority>0.8</priority></url>\n" % (SITE, newest)]
+    rows +=["  <url><loc>%s/guides/%s</loc><lastmod>%s</lastmod><priority>0.7</priority></url>\n"
              % (SITE, p["slug"], p["published_on"]) for p in published]
     return text.replace("</urlset>", "".join(rows) + "</urlset>")
 
 
 def with_llms(text, published):
-    text = re.sub(r"(?ms)^## Guides\n.*?(?=^## |\Z)", "", text)
+    text = re.sub(LLMS_SECTIONS, "", text)
     if not published:
         return text
     section = "## Guides\nIndex: %s/guides\n%s\n\n" % (SITE, "\n".join(
         "- %s: %s/guides/%s" % (p["title"], SITE, p["slug"]) for p in published))
+    section += "## Site index\n- %s: %s%s\n- %s: %s%s\n\n" % (
+        CONTENTS_NAME, SITE, CONTENTS_PATH, GLOSSARY_NAME, SITE, GLOSSARY_PATH)
     if "\n## Links\n" in text:
         return text.replace("\n## Links\n", "\n" + section + "## Links\n", 1)
     return text.rstrip("\n") + "\n\n" + section.rstrip("\n") + "\n"
 
 
 def with_routes(text, published):
-    lines = [l for l in text.split("\n") if l and not re.match(r"/guides(/| )", l)]
+    lines = [l for l in text.split("\n") if l and not re.match(r"/(guides(/| )|contents |glossary )", l)]
     if published:
+        lines.append("/contents pages/contents.html")
+        lines.append("/glossary pages/glossary.html")
         lines.append("/guides pages/guides.html")
         lines += ["/guides/%s pages/guides/%s.html" % (p["slug"], p["slug"]) for p in published]
     return "\n".join(lines) + "\n"
@@ -498,12 +673,49 @@ class Site:
         """Every hand-written page, to compare new prose against."""
         docs = {}
         for path in sorted((self.root / "pages").glob("*.html")):
-            if path.name != "guides.html":
+            if path.stem not in GENERATED:
                 docs["pages/" + path.name] = prose(read(path))
         llms = self.root / "llms.txt"
         if llms.exists():
-            docs["llms.txt"] = re.sub(r"(?ms)^## Guides\n.*?(?=^## |\Z)", "", read(llms))
+            docs["llms.txt"] = re.sub(LLMS_SECTIONS, "", read(llms))
         return docs
+
+    def terms(self):
+        return json.loads(read(self.scripts / TERMS_FILE))
+
+    def check_terms(self):
+        """Gate 6: every glossary entry follows the wording rules, and no two share an anchor."""
+        if not (self.scripts / TERMS_FILE).exists():
+            return ["scripts/%s is missing" % TERMS_FILE]
+        terms = self.terms()
+        if not isinstance(terms, list) or not all(isinstance(t, dict) for t in terms):
+            return ["scripts/%s must be a list of objects" % TERMS_FILE]
+        errors = [error for item in terms for error in check_term(item)]
+        for anchor, count in Counter(term_anchor(t.get("term") or "") for t in terms).items():
+            if count > 1 and anchor:
+                errors.append("glossary anchor %r is used by %d terms" % (anchor, count))
+        return errors
+
+    def site_pages(self, files, published):
+        """Every page in the new sitemap, in sitemap order, with its name, text and guide category."""
+        routes = dict(line.split(" ", 1) for line in files["routes.txt"].split("\n") if line)
+        category = {"/guides/" + p["slug"]: p["category"] for p in published}
+        names = {CONTENTS_PATH: CONTENTS_NAME, GLOSSARY_PATH: GLOSSARY_NAME}
+        pages = []
+        for loc in re.findall(r"<loc>%s([^<]*)</loc>" % re.escape(SITE), files["sitemap.xml"]):
+            path = loc or "/"
+            if path in names:
+                pages.append({"path": path, "name": names[path], "text": "", "category": ""})
+                continue
+            if path not in routes:
+                raise GateError("sitemap lists %s, which has no line in routes.txt" % path)
+            try:
+                markup = files[routes[path]] if routes[path] in files else read(self.root / routes[path])
+            except OSError as error:
+                raise GateError("sitemap lists %s but %s cannot be read: %s" % (path, routes[path], error))
+            pages.append({"path": path, "name": page_name(markup), "text": page_text(markup),
+                          "category": category.get(path, "")})
+        return pages
 
     def check_queue(self):
         """Gate 2: every topic is its own scenario."""
@@ -558,7 +770,7 @@ class Site:
 
     def outputs(self):
         """Every file a build writes. Raises before anything is written if a gate fails."""
-        errors = self.check_queue()
+        errors = self.check_queue() + self.check_terms()
         if errors:
             raise GateError("\n".join(errors))
         published = [p for p in self.queue if p["status"] == "published"]
@@ -571,11 +783,18 @@ class Site:
         fragments = self.fragments()
         files = {"pages/guides/%s.html" % p["slug"]:
                  render_guide(self.root, p, fragments[p["slug"]], published) for p in published}
+        for path in sorted((self.root / "pages").glob("*.html")):
+            if path.stem not in GENERATED:
+                files["pages/" + path.name] = with_footer_links(path.read_bytes().decode("utf-8"))
         if published:
             files["pages/guides.html"] = render_hub(self.root, published, fragments)
         for name, update in (("sitemap.xml", with_sitemap), ("llms.txt", with_llms),
                              ("routes.txt", with_routes)):
             files[name] = update(read(self.root / name), published)
+        if published:
+            pages = self.site_pages(files, published)
+            files["pages/contents.html"] = render_contents(self.root, pages)
+            files["pages/glossary.html"] = render_glossary(self.root, index_entries(self.terms(), pages))
         return files
 
     def build(self):
@@ -584,11 +803,14 @@ class Site:
         for stale in (self.root / "pages" / "guides").glob("*.html"):
             if "pages/guides/" + stale.name not in files:
                 stale.unlink()
-        if "pages/guides.html" not in files:
-            (self.root / "pages" / "guides.html").unlink(missing_ok=True)
+        for name in GENERATED[1:] + ("guides",):
+            if "pages/%s.html" % name not in files:
+                (self.root / "pages" / ("%s.html" % name)).unlink(missing_ok=True)
         for name, content in files.items():
-            with open(self.root / name, "w", encoding="utf-8", newline="") as handle:
-                handle.write(content)
+            target = self.root / name
+            if not target.exists() or target.read_bytes().decode("utf-8") != content:
+                with open(target, "w", encoding="utf-8", newline="") as handle:
+                    handle.write(content)
         return files
 
     def save_queue(self):
@@ -653,8 +875,11 @@ def main(argv=None):
             queue_errors = site.check_queue()
             for error in queue_errors:
                 print("FAIL queue: %s" % error)
+            term_errors = site.check_terms()
+            for error in term_errors:
+                print("FAIL glossary: %s" % error)
             print("%d of %d guides pass" % (len(slugs) - len(report), len(slugs)))
-            return 1 if report or queue_errors else 0
+            return 1 if report or queue_errors or term_errors else 0
         else:
             chosen, skipped = site.drip(args.count, datetime.date.today().isoformat())
             for slug, problems in skipped:
