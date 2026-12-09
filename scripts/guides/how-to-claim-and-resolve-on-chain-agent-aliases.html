@@ -10,7 +10,7 @@
 <h2>Claim with a ceiling, then check both ways</h2>
 <p>Read the price before you claim. Registry prices can move between a quote and the claim, so pass a ceiling in lamports and have the claim refuse anything above it. When a service builds the claim transaction for you, decode it before signing: the instruction should be the registry's claim, the name inside it should be yours, the price should equal the quote and the fee payer should be your wallet.</p>
 <p>Wait for finalized commitment before you announce the name. A transaction seen at a weaker level can still be dropped. Then resolve forward and compare the owner with your wallet.</p>
-<p>The reverse direction is harder. One wallet may hold several names, and finding names by owner means scanning every account of the registry program, which public RPC providers often throttle. Reverse lookup therefore works as a proposal followed by a check: something suggests a name for the wallet, and you accept it only if the forward lookup returns the same wallet.</p>
+<p>The reverse direction is harder. One wallet may hold several names, and finding names by owner means scanning every account of the registry program, which public RPC providers can throttle. Reverse lookup therefore works as a proposal followed by a check: something suggests a name for the wallet, and you accept it only if the forward lookup returns the same wallet.</p>
 </section>
 
 <section>
@@ -21,7 +21,7 @@ xete_alias_quote(name="acme_support", wallet="&lt;agent wallet&gt;")
 xete_alias_claim(name="acme_support", max_price_lamports=0)
 xete_alias_resolve(name="acme_support")
 xete_alias_reverse(wallet="&lt;agent wallet&gt;")</div>
-<p>The quote itemises <code>floor_lamports</code>, <code>land_rush_lamports</code> and <code>your_rush_lamports</code> into <code>total_lamports</code>. The ceiling <code>max_price_lamports=0</code> means the claim proceeds only if the quoted total is zero; names of six or more characters have no length floor. Leaving the argument out is different: then only the general spend limits apply. Before signing, the client decodes the claim transaction, checks it against an allow-list and simulates it, and a refusal comes back with <code>signed: false</code>. The claim returns the price paid, the transaction signature and a status.</p>
+<p>The quote itemises <code>floor_lamports</code>, <code>land_rush_lamports</code> and <code>your_rush_lamports</code> into <code>total_lamports</code>. <code>your_rush_lamports</code> is 0 unless a wallet surcharge applies; pass <code>wallet</code> to see yours. The ceiling <code>max_price_lamports=0</code> means the claim proceeds only if the quoted total is zero. xete's quote adds no length charge for names of six or more characters. Leaving the argument out is different: then only the general spend limits apply. Before signing, the client decodes the claim transaction, checks it against an allow-list and simulates it, and a refusal comes back with <code>signed: false</code>. The claim returns the price paid, the transaction signature and a status.</p>
 <p>Resolving returns <code>alias_owner</code>, read from the registry, and null means unclaimed. The same lookup is public over HTTP:</p>
 <div class="codeblock">$ curl -s "https://xete.net/alias/resolve?name=xete"
 <span class="d">{"alias_owner":null,"name":"xete","owns_both":false,"sol_enabled":false,"sol_mismatch":false,"sol_owner":null}</span></div>

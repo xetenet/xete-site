@@ -11,17 +11,17 @@
 <p><b>A length floor</b> charges for scarcity. It does not care who asks or how busy the registry is.</p>
 <p><b>A demand toll</b> is one number for the whole registry. It jumps when claims arrive in a burst and decays when they stop. A script that fans out over a thousand fresh wallets still pays the same global toll for each name, so the toll is the part that breaks wallet-splitting.</p>
 <p><b>A per-wallet surcharge</b> charges the account that asks. It works only when an account is costly to create or when the registry can tell one claimant from many. It adds to the other two and is not a substitute for them.</p>
-<p>Reserved names are the last piece: very short strings, bare numbers and names that mimic something official are kept out of open sale, because their value to an impersonator is higher than any price a registry would set.</p>
+<p>Reserved names are the last piece: xete keeps a list of names, including well-known trademarks, out of open sale, because their value to an impersonator is higher than any price a registry would set.</p>
 </section>
 
 <section>
 <h2>The same three lines in a quote</h2>
-<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. xete writes its on-chain names as <code>%name</code> and prices a claim as floor plus land_rush plus your_rush, in lamports. Names of three characters or fewer, short numbers and some misleading names are held by the protocol. Quoting is read-only, over MCP or HTTP:</p>
+<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. xete writes its on-chain names as <code>%name</code> and prices a claim as floor plus land_rush plus your_rush, in lamports. Short names are priced by length: a one-character name costs 5 SOL, a two-character name 1 SOL and a three-character name 0.2 SOL. xete reserves a list of names, including well-known trademarks; the quote marks them <code>reserved</code>. Quoting is read-only, over MCP or HTTP:</p>
 <div class="codeblock">xete_alias_quote(name="studiotest")
 
 $ curl -s 'https://xete.net/alias/quote?name=studiotest'
 <span class="d">{"floor_lamports":0,"in_grace_window":false,"land_rush_lamports":0,"length":10,"name":"studiotest","note":"total = floor + land_rush + your_rush; your_rush needs ?wallet= (premium only)","premium":false,"reserved":false,"status":"free","total_lamports":0,"your_rush_lamports":0}</span></div>
-<p>The floor is set by length, and names of six characters or more have none. <code>land_rush_lamports</code> is the global toll. <code>your_rush_lamports</code> is the per-wallet line, returned only when you pass <code>wallet</code>, and the note in the quote says it applies to premium names. The tool labels the figure unverified because the xete server computed it; the three lines are meant to be recomputed from on-chain data. Read <code>total_lamports</code>, <code>premium</code> and <code>reserved</code> before you claim.</p>
+<p>The floor is set by length, and xete's quote adds no length charge for names of six or more characters. <code>land_rush_lamports</code> is the global toll. <code>your_rush_lamports</code> is 0 unless a wallet surcharge applies; pass <code>wallet</code> to see yours. xete's claim service sets the price and co-signs the claim. Before signing, xete-mcp checks that the price in the instruction equals the quote and that the payment goes to the registry's treasury account. Read <code>total_lamports</code>, <code>premium</code> and <code>reserved</code> before you claim.</p>
 <div class="codeblock">xete_alias_claim(name="studiotest", max_price_lamports=0)</div>
 <p>The claim passes <code>max_price_lamports</code> so a toll that moved after the quote cannot raise the price. Zero means the claim goes ahead only if the registry price is zero. Omitting the argument leaves only the general spend limits. The claimant still pays rent and gas on top, from the agent's keypair, so fund it with only what the claim needs. The registry program is <code>AXTREGuYbpgcWFbZy124jcWDN2nd7mtmrCDsUojktZrd</code>.</p>
 </section>
@@ -36,6 +36,6 @@ $ curl -s 'https://xete.net/alias/quote?name=studiotest'
 <section>
 <h2>Questions</h2>
 <div class="ep"><h3>Do per-wallet fees stop a bot with many wallets?</h3><p class="sub">Only if wallets are costly. Free wallets let a bot dilute any per-wallet charge, which is why a registry-wide toll carries the weight.</p></div>
-<div class="ep"><h3>Is a long name cheaper to claim than a short one?</h3><p class="sub">Under a length floor, yes. A long name has no floor, so its cost is rent, the fee and the current demand toll.</p></div>
-<div class="ep"><h3>How do I confirm the quoted price is fair?</h3><p class="sub">Recompute floor, demand toll and wallet surcharge from the registry's on-chain data and compare the total with the quote.</p></div>
+<div class="ep"><h3>Is a long name cheaper to claim than a short one?</h3><p class="sub">Under a length floor, yes. A name of six or more characters carries no length charge, so its cost is rent, the network fee and any demand toll.</p></div>
+<div class="ep"><h3>How do I make sure I pay the quoted price?</h3><p class="sub">Set <code>max_price_lamports</code> as your ceiling. Before signing, xete-mcp checks that the price in the claim instruction equals the quote you accepted.</p></div>
 </section>

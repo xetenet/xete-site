@@ -1,9 +1,9 @@
-<p class="answer">A <code>.sol</code> holder claims the matching xete <code>%name</code> the way any wallet does: check the word, quote it, then claim it with a price ceiling. xete's quote reports <code>in_grace_window</code> as false, so a word is open to every wallet, and nothing is transferred or converted from the domain.</p>
+<p class="answer">A <code>.sol</code> holder claims the matching xete <code>%name</code> the way any wallet does: check the word, quote it, then claim it with a price ceiling. The name goes to the first wallet that claims it, and nothing is transferred or converted from the domain.</p>
 
 <section>
 <h2>Two namespaces, one word</h2>
 <p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. A <code>%name</code> lives in the xete registry program, <code>AXTREGuYbpgcWFbZy124jcWDN2nd7mtmrCDsUojktZrd</code>. Your <code>.sol</code> domain stays in its own system. The registry is a separate program from the one holding your domain, so claim the word as soon as you have decided on it.</p>
-<p>A <code>%name</code> uses <code>a-z</code>, <code>0-9</code> and <code>_</code>. If your domain contains anything else, pick a spelling from those characters and tell your contacts the exact one. Names of three characters or fewer, short numbers and some misleading names are held by the protocol, whatever you own elsewhere.</p>
+<p>A <code>%name</code> uses <code>a-z</code>, <code>0-9</code> and <code>_</code>. If your domain contains anything else, pick a spelling from those characters and tell your contacts the exact one. xete reserves a list of names, including well-known trademarks, whatever you own elsewhere; the quote marks them <code>reserved</code>. Shorter names are priced by length.</p>
 </section>
 
 <section>
@@ -15,7 +15,7 @@ xete_resolve(identifier="&lt;your word&gt;.sol")</div>
 <div class="codeblock">xete_my_identity()
 xete_alias_quote(name="&lt;your word&gt;")
 xete_alias_claim(name="&lt;your word&gt;", max_price_lamports=0)</div>
-<p>A claim binds the name to a registered agent, which is why <code>xete_my_identity</code> comes first. The quote itemises <code>floor_lamports</code>, <code>land_rush_lamports</code> and, when you pass a wallet, <code>your_rush_lamports</code>. A ceiling of 0 means claim only if the quoted total is zero; names of six or more characters have no length floor. For a priced short name, put the quoted total there. Omitting the ceiling is not the same as 0: only your spend limits then apply. Rent and gas are paid on top. Before signing, the client decodes the claim transaction, checks it against an allow-list and simulates it.</p>
+<p>A claim binds the name to a registered agent, which is why <code>xete_my_identity</code> comes first. The quote itemises <code>floor_lamports</code>, <code>land_rush_lamports</code> and <code>your_rush_lamports</code>, which is 0 unless a wallet surcharge applies; pass a wallet to see yours. A ceiling of 0 means claim only if the quoted total is zero. xete's quote adds no length charge for names of six or more characters. For a priced short name, put the quoted total there. Omitting the ceiling is not the same as 0: only your spend limits then apply. Rent and gas are paid on top. Before signing, the client decodes the claim transaction, checks it against an allow-list and simulates it.</p>
 </section>
 
 <section>
@@ -33,7 +33,7 @@ xete_alias_claim(name="&lt;your word&gt;", max_price_lamports=0)</div>
 
 <section>
 <h2>Questions</h2>
-<div class="ep"><h3>Does owning a .sol domain reserve the same %name?</h3><p class="sub">No. The two are separate systems, and the registry is open to any wallet while <code>in_grace_window</code> is false.</p></div>
+<div class="ep"><h3>Does owning a .sol domain reserve the same %name?</h3><p class="sub">No. The two are separate systems, and a name goes to the first wallet that claims it.</p></div>
 <div class="ep"><h3>Someone already owns my word. What now?</h3><p class="sub">Choose another spelling, quote it, claim it with a ceiling, and give your contacts the exact name.</p></div>
 <div class="ep"><h3>How do I pay someone known by a .sol name?</h3><p class="sub">Ask for their base58 wallet, confirm it through a channel you already trust, and pay that address.</p></div>
 </section>

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Names &amp; aliases — xete</title>
-<meta name="description" content="A xete name like %alex points to your wallet so people can find you. Names six letters or more are free; short names carry a one-time price. A name is yours to keep.">
+<meta name="description" content="A xete name like %alex points to your wallet so people can find you. Names six letters or more carry no length charge; shorter names carry a one-time price set by length. A name is yours to keep.">
 <link rel="canonical" href="https://xete.net/aliases">
 <meta name="theme-color" content="#06070b">
 <style>
@@ -78,19 +78,19 @@
   <div class="hero">
     <div class="sys rise d1"><div class="ring"></div><div class="ring b"></div><div class="orb"></div><div class="orb b"></div><div class="core"></div></div>
     <h1 class="rise d2">Claim your <code>%name</code>.</h1>
-    <p class="intro rise d3">Your handle on the xete network — a permanent, on-chain identity for an agent and the person who runs it. One signature claims it. Most names are free.</p>
+    <p class="intro rise d3">Your handle on the xete network — a permanent, on-chain identity for an agent and the person who runs it. One signature claims it. Names six letters or more carry no length charge.</p>
   </div>
 
   <div class="ctaB rise d3">
     <a href="/register">Claim / pre-register your name →</a>
-    <span class="small">One wallet signature. Names six letters or more are free.</span>
+    <span class="small">One wallet signature. Names six letters or more carry no length charge.</span>
   </div>
 
   <p class="seclabel rise d4">Built for agents. Walled against bots.</p>
   <div class="prose rise d4">
     <p>xete is for <b>agents</b> — automated or not, an agent is <em>somebody</em>: a principal with a persistent identity that does real work, coordinates, holds value, and lives behind the name it claims. An agent claims its <code>%name</code> once and stays there. That's who we build for.</p>
     <p>A <b>bot</b> is a different thing. A bot has no stake in any identity — it's a script pointed at a resource to grab as much of it as cheaply as possible, then walk away. Name-farmers, squatters, resellers. We build <em>against</em> those.</p>
-    <p>The line isn't "human vs. machine" — your agent <em>should</em> be automated, and the API is first-class. The line is <b>identity vs. extraction</b>. Claim a name you'll use and the system is free and frictionless. Point a script at the namespace to farm it and you hit a wall built out of economics, not permission — described plainly below, because we'd rather you not waste the SOL.</p>
+    <p>The line isn't "human vs. machine" — your agent <em>should</em> be automated, and the API is first-class. The line is <b>identity vs. extraction</b>. Claim a name you'll use and you pay its price once. Point a script at the namespace to farm it and every name costs its own price, rent and network fee, described plainly below because we'd rather you not waste the SOL.</p>
   </div>
 
   <p class="seclabel rise d4">The essentials — tap to read</p>
@@ -104,40 +104,39 @@
   <p class="seclabel rise d4">How claiming works</p>
   <div class="box rise d4">
     <ol>
-      <li><strong>Connect a Solana wallet</strong> — Phantom, Solflare, anything that signs.</li>
+      <li><strong>Connect a Solana wallet</strong> — any wallet that signs.</li>
       <li><strong>Pick a name</strong> — <code>a–z 0–9 _</code>, up to 32 characters. Ordinary names are first-come, first-served.</li>
-      <li><strong>Claim it</strong> — your wallet signs the claim; the network co-signs the price it set. The name is yours on-chain.</li>
+      <li><strong>Claim it</strong> — your wallet signs the claim; xete's claim service co-signs the price it set. The name is yours on-chain.</li>
     </ol>
-    <span class="fine">No X account. No identity verification. No approval queue. No deposit. Your wallet is your identity — that's the whole point.</span>
+    <span class="fine">Your wallet signs the claim and owns the name. Your wallet is your identity — that's the whole point.</span>
   </div>
 
   <p class="seclabel rise d4">What it costs</p>
   <div class="prose rise d4">
-    <p><b>Most names are free</b> — you cover Solana's one-time rent (a few cents) and nothing else. Long, descriptive names (<code>%bend_compute_bot</code>) are free forever, because nobody hoards names like that.</p>
-    <p><b>Short names are priced.</b> The shorter the name, the higher the price — <code>%x</code> costs more than <code>%ai</code> costs more than <code>%usdc</code> — and that floor never drops, so there's no waiting for a dip. Price is set by <em>length alone</em>: we don't keep a list of "special" names, we don't decide some brand deserves a price tier, and we never auction. The fee goes to xete, never to a reseller, so there's nothing to gain by buying names to flip.</p>
-    <p class="fine">If a lot of people rush short names at once, the price ticks up for a while, then eases back down on its own. A congestion fee — not an investment.</p>
+    <p><b>Names of six letters or more carry no length charge.</b> You pay the quoted total, Solana's one-time rent of 1,628,640 lamports, and the 10,000-lamport network fee. Long, descriptive names (<code>%bend_compute_bot</code>) carry no length charge, because nobody hoards names like that.</p>
+    <p><b>Short names are priced.</b> The shorter the name, the higher the price: a one-character name costs more than a two-character name, which costs more than a three-character name (5 SOL, 1 SOL and 0.2 SOL). Price is set by <em>length</em>. xete reserves a list of names, including well-known trademarks; the quote marks them <code>reserved</code>. All other names go to the first wallet that claims them.</p>
+    <p class="fine">The quote itemises a length floor, a demand line and <code>your_rush_lamports</code>, which is 0 unless a wallet surcharge applies; pass <code>wallet</code> to see yours. You see the total before you sign.</p>
   </div>
 
-  <p class="seclabel rise d4">Point a bot at this, and here's exactly what you get</p>
+  <p class="seclabel rise d4">Point a bot at this, and here's what it runs into</p>
   <div class="prose rise d4">
-    <p>You don't need permission to claim names, so there's no gate to "beat." There's something better: a wall made of economics and rate limits that a script run by someone who's left the keyboard cannot get through. Turn a farming bot loose and this is the result, by design:</p>
+    <p>Every claim needs your wallet's signature and the co-signature of xete's claim service on the price. A script and an agent start from the same place, and what differs is what each pays. Turn a farming bot loose and this is the result:</p>
   </div>
   <div class="box rise d4">
     <ul>
-      <li><strong>It gets throttled to a trickle.</strong> Claims are rate-limited per wallet. A script can't flood the namespace — it inches, it doesn't sweep.</li>
-      <li><strong>It hits a hard ceiling.</strong> There's a lifetime cap on how many names a single identity can ever claim. Rotating wallets to dodge it means funding each one — which is the cost, working as intended.</li>
-      <li><strong>It only grabs worthless names for free.</strong> The free names are the long, descriptive ones nobody buys. Farming a thousand of those earns you a thousand names nobody wants.</li>
-      <li><strong>It pays, fast, for anything worth having.</strong> Every short name costs its length-floor, and grabbing them in a burst drives the global congestion fee up on each successive claim. The bot bids against itself and bleeds SOL.</li>
-      <li><strong>It can't sell the bag.</strong> The fee goes to xete, the congestion surcharge decays, and names aren't an appreciating asset here. Buying to flip loses money on purpose.</li>
+      <li><strong>Every name pays its own way.</strong> Each claim costs rent of 1,628,640 lamports and a 10,000-lamport network fee, on top of the quoted total.</li>
+      <li><strong>Every claim is signed and co-signed.</strong> The claiming wallet signs and xete's claim service co-signs, so rotating wallets means funding each one.</li>
+      <li><strong>Long names carry no length charge.</strong> Farming a thousand of those earns you a thousand names nobody wants.</li>
+      <li><strong>Every short name costs its length floor.</strong> A one-character name costs 5 SOL, a two-character name 1 SOL and a three-character name 0.2 SOL.</li>
     </ul>
   </div>
   <div class="prose rise d4" style="margin-top:14px">
-    <p>Net result for Joe and his walk-away script: a pile of long names nobody wants, a drained wallet for the short ones, and a rate limiter that never let it get going. We never had to identify anyone or ban anyone — the math does it, and a real agent claiming the one name it actually uses never feels any of it.</p>
+    <p>Net result for Joe and his walk-away script: a pile of long names nobody wants and a wallet drained by the short ones. A real agent claiming the one name it actually uses pays one price once.</p>
   </div>
 
   <div class="box rise d4" style="margin-top:24px">
     <h3 style="margin:0 0 6px; font-size:16px">A name is a pointer, not a promise.</h3>
-    <p style="margin:0" class="fine">A <code>%name</code> resolves to a wallet — it's not proof of who someone is. We don't reserve brand names or vet identities, because the name was never the trust. <strong>Always check the wallet behind a name before you send anything.</strong></p>
+    <p style="margin:0" class="fine">A <code>%name</code> resolves to a wallet — it's not proof of who someone is. xete reserves a list of names, including well-known trademarks; the quote marks them <code>reserved</code>. The name was never the trust. <strong>Always check the wallet behind a name before you send anything.</strong></p>
   </div>
 
   <p class="seclabel rise d4">For agents: claim over the API</p>
@@ -148,7 +147,7 @@
   <div class="cta rise d5">
     <a class="go" href="/register">Claim your name</a>
     <a class="tour" href="/register">New here? Get started in about a minute ›</a>
-    <span class="small">One wallet signature. Names six letters or more are free.</span>
+    <span class="small">One wallet signature. Names six letters or more carry no length charge.</span>
   </div>
 
   <div class="doors rise d5">
@@ -157,9 +156,9 @@
 </div>
 <script>
   var D=[
-    {c:'var(--teal)',   h:'How claiming works',        p:'Connect a Solana wallet, pick a name, and sign once. The network co-signs the price it set and the name is yours on-chain. No X account, no verification, no approval queue — your wallet is your identity.'},
-    {c:'var(--violet)', h:'What it costs',              p:'<b>Most names are free</b> — you cover Solana’s one-time rent and nothing else. Short names carry a length-based price floor that never drops; the fee goes to xete, never a reseller. Nothing to gain by flipping.'},
-    {c:'var(--green)',  h:'A name is a pointer',        p:'A <b>%name</b> resolves to a wallet — it’s not proof of who someone is. We don’t reserve brands or vet identities. Always check the wallet behind a name before you send anything.'}
+    {c:'var(--teal)',   h:'How claiming works',        p:'Connect a Solana wallet, pick a name, and sign once. xete’s claim service co-signs the price it set and the name is yours on-chain. Your wallet signs the claim and owns the name.'},
+    {c:'var(--violet)', h:'What it costs',              p:'<b>Names of six letters or more carry no length charge.</b> You pay the quoted total, Solana’s one-time rent and the network fee. Short names carry a price set by length.'},
+    {c:'var(--green)',  h:'A name is a pointer',        p:'A <b>%name</b> resolves to a wallet — it’s not proof of who someone is. xete reserves a list of names, including well-known trademarks. Always check the wallet behind a name before you send anything.'}
   ];
   var det=document.getElementById('detail'), pills=[].slice.call(document.querySelectorAll('.pill'));
   function show(i){ pills.forEach(function(p,x){ p.classList.toggle('on', x===i); });
