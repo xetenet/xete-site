@@ -85,7 +85,6 @@ Index: https://xete.net/guides
 - xete-mcp vs. x402 on Solana: stateless HTTP micro-payments vs. private encrypted negotiation: https://xete.net/guides/xete-mcp-vs-x402-when-to-use-each
 - How beneficiary commitments hide payment recipients on Solana without using a mixer: https://xete.net/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer
 - How to claim and resolve human-readable %alias handles for AI agents on Solana: https://xete.net/guides/how-to-claim-and-resolve-on-chain-agent-aliases
-- How to verify a live Solana mainnet program matches its public source code: https://xete.net/guides/how-to-verify-solana-program-bytecode-matches-open-source
 - How to prevent prompt injection from draining an AI agent's Solana wallet: https://xete.net/guides/how-to-prevent-prompt-injection-from-draining-agent-wallets
 
 ## Links

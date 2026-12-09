@@ -19,7 +19,7 @@
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://xete.net/guides"}, {"@type": "ListItem", "position": 2, "name": "How to verify an unsigned Solana settlement transaction before a human signs it", "item": "https://xete.net/guides/how-to-verify-an-unsigned-solana-transaction-before-signing"}]}
 </script>
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "The verifier errored instead of listing checks. Is that a pass?", "acceptedAnswer": {"@type": "Answer", "text": "No. An error returns verified: false with a do-not-sign verdict, and a missing XETE_DEPOSITOR_WALLET returns status unconfigured with no verdict at all. Read the message, fix the input or configuration, and run it again."}}, {"@type": "Question", "name": "Does checking require the agent's key or mine?", "acceptedAnswer": {"@type": "Answer", "text": "Neither. It reads the public paying address from configuration. See the drafting side for how the work is divided."}}]}
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What should I do if the verifier errors instead of listing checks?", "acceptedAnswer": {"@type": "Answer", "text": "Do not sign. An error returns verified: false with a do-not-sign verdict, and a missing XETE_DEPOSITOR_WALLET returns status unconfigured with no verdict at all. Read the message, fix the input or configuration, and run it again."}}, {"@type": "Question", "name": "What does checking need to know about the paying wallet?", "acceptedAnswer": {"@type": "Answer", "text": "Only its public address, which the tool reads from configuration. See the drafting side for how the work is divided."}}]}
 </script>
 <style>
   :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399;
@@ -101,7 +101,7 @@
   <article class="rise d4">
 <section>
 <h2>Gather your inputs before opening the blob</h2>
-<p>You are the treasurer. An agent has sent you a long base64 string and a friendly summary. Set the summary aside. From the contract or vendor record, take the payee's wallet and the amount. From the claim ticket, take <code>salt</code> and <code>escrow_id</code>. Your own configuration must name the paying wallet in <code>XETE_DEPOSITOR_WALLET</code>, plus <code>XETE_NONCE_ACCOUNT</code> if your drafts use a durable nonce.</p>
+<p>You are the treasurer. An agent has sent you a long base64 string and a friendly summary. Set the summary aside. From the contract or vendor record, take the payee's wallet and the amount. From the claim ticket, take <code>salt</code> and <code>escrow_id</code>. Your own configuration must name the paying wallet in <code>XETE_DEPOSITOR_WALLET</code>, plus <code>XETE_NONCE_ACCOUNT</code> if your drafts use a durable nonce. The tool compares the bytes with what you type, so confirm the vendor record itself is current before you start.</p>
 <div class="codeblock">xete_verify_settlement_tx(
   unsigned_tx_b64="&lt;from the agent&gt;",
   expect_recipient="&lt;from YOUR vendor record&gt;",
@@ -125,14 +125,9 @@
 </section>
 
 <section>
-<h2>What we won't claim</h2>
-<p>A pass says the bytes match what you typed. It says nothing about whether you typed the right company, whether goods arrived, or whether the invoice is owed. The drafter and verifier ship in the same package, so a tampered release could affect both; a checker written by someone else would be more independent. Nothing in code can tell whether your expected address truly came from you. After signing, reclaiming an unclaimed deposit needs the paying wallet's signature, and xete-mcp offers no draft tool for that.</p>
-</section>
-
-<section>
 <h2>Questions</h2>
-<div class="ep"><h3>The verifier errored instead of listing checks. Is that a pass?</h3><p class="sub">No. An error returns <code>verified: false</code> with a do-not-sign verdict, and a missing <code>XETE_DEPOSITOR_WALLET</code> returns status <code>unconfigured</code> with no verdict at all. Read the message, fix the input or configuration, and run it again.</p></div>
-<div class="ep"><h3>Does checking require the agent's key or mine?</h3><p class="sub">Neither. It reads the public paying address from configuration. See <a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">the drafting side</a> for how the work is divided.</p></div>
+<div class="ep"><h3>What should I do if the verifier errors instead of listing checks?</h3><p class="sub">Do not sign. An error returns <code>verified: false</code> with a do-not-sign verdict, and a missing <code>XETE_DEPOSITOR_WALLET</code> returns status <code>unconfigured</code> with no verdict at all. Read the message, fix the input or configuration, and run it again.</p></div>
+<div class="ep"><h3>What does checking need to know about the paying wallet?</h3><p class="sub">Only its public address, which the tool reads from configuration. See <a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">the drafting side</a> for how the work is divided.</p></div>
 </section>
   <div class="toc"><a href="/guides">All guides</a><a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">How to let an AI agent draft Solana payments without giving it a private key</a><a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">How two AI agents negotiate off-chain and settle on Solana in two steps</a><a href="/guides/xete-mcp-vs-x402-when-to-use-each">xete-mcp vs. x402 on Solana: stateless HTTP micro-payments vs. private encrypted negotiation</a><a href="/developers">Developers</a><a href="/docs">HTTP API</a></div>
   </article>

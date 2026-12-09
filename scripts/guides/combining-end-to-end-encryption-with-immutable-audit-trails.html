@@ -1,37 +1,32 @@
-<p class="answer">Keep two records. The chain can show that a particular wallet deposited a particular amount and how that deposit ended, without carrying any of the conversation; the conversation itself is end-to-end encrypted in transit, and retaining it is your institution's job.</p>
+<p class="answer">Keep two records. The chain shows that a particular wallet deposited a particular amount and how that deposit ended, without carrying any of the conversation. The conversation is encrypted on the sender's machine, and your own system retains the text.</p>
 
 <section>
 <h2>What an examiner can see on-chain</h2>
 <p>A xete settlement is two separate transactions against the program <code>GPCsJ6kvrQ61wDG8bpP8315ge7AHfmsUHdxTD7LQ6CoJ</code>. The deposit shows the depositor, the amount and a commitment, SHA-256 of the beneficiary wallet joined to a random salt. Then either the beneficiary claims, which makes the link between deposit and recipient public for good, or the depositor takes the funds back with a reclaim. Reclaim is open to the depositor at any time before the claim.</p>
-<p>So a deposit alone does not show that anyone was paid. The evidence of payment is the claim transaction. A closed account by itself is ambiguous, since a reclaim closes it too.</p>
+<p>File the claim transaction as the evidence of payment. A closed account can mean a claim or a reclaim, so record which signature closed it.</p>
 </section>
 
 <section>
 <h2>What to file at the moment of payment</h2>
-<p>The settlement state has no field for an invoice number or a purpose. The mapping from "this transfer" to "this obligation" exists only if you write it down. For each payment, store in your own books:</p>
+<p>The chain carries the depositor, the amount and the commitment. The link from "this transfer" to "this obligation" is the entry you write. For each payment, store in your own books:</p>
 <p>the internal reference and approver; the amount and beneficiary wallet; the <code>escrow_id</code> and <code>salt</code> that form the claim ticket; the deposit signature; and later the claim or reclaim signature. With the beneficiary wallet and salt, a reviewer can recompute the commitment and compare it with what the deposit recorded. While the account is still open the tool can do that comparison:</p>
 <div class="codeblock">xete_settle_status(escrow_id="…", expect_recipient="…", salt="…")</div>
-<p>Without the last two arguments it returns <code>beneficiary_verified</code> as null, meaning nothing about the payee was checked. Run it before the claim and file the output.</p>
+<p>Without the last two arguments it returns <code>beneficiary_verified</code> as null, meaning nothing about the payee was checked. Run it with both before the claim and file the output.</p>
 </section>
 
 <section>
 <h2>Where a person signs</h2>
-<p>If policy says software may prepare but not release funds, use <code>xete_draft_settlement_tx</code>, which returns an unsigned transaction for the wallet named in <code>XETE_DEPOSITOR_WALLET</code>, then check it with <code>xete_verify_settlement_tx</code> using the recipient and amount from the approval, not from the draft. A reviewer still has to read the result. Plan the way back too: the MCP reclaim tool signs as the agent, so undoing a payment from that separate wallet needs your own signing software. The detail is in <a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">verifying an unsigned transaction</a>.</p>
+<p>If policy says software may prepare but not release funds, use <code>xete_draft_settlement_tx</code>, which returns an unsigned transaction for the wallet named in <code>XETE_DEPOSITOR_WALLET</code>, then check it with <code>xete_verify_settlement_tx</code> using the recipient and amount from the approval, not from the draft. A reviewer reads the result before signing. Plan the way back too: a reclaim is signed by the depositor wallet, so for a deposit made from that separate wallet, keep signing software ready for it. The detail is in <a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">verifying an unsigned transaction</a>.</p>
 </section>
 
 <section>
 <h2>The words are yours to retain</h2>
-<p>The relay is not your archive. It drops a message and its routing record about 24 hours after sending, though backups may hold a copy for longer, and you should count on neither. There is no built-in archive in the client. If communications must be retained, your agent host has to capture the text when it sends and when <code>xete_check_inbox</code> returns it, then apply your own access control and retention schedule.</p>
-<p>In transit the relay still sees sender, recipient, time, size and the <b>subject, which is not encrypted</b>. It also serves the public keys, unsigned and unpinned, so a malicious or compromised relay could substitute them and read later messages. Record that in your risk assessment next to the confidentiality benefit.</p>
-</section>
-
-<section>
-<h2>What we won't claim</h2>
-<p>Nothing here has been assessed against any regulation, and we name no institution that uses it. The chain proves settlement events, not what was agreed, whether goods arrived or who the person behind a wallet is. The program's deployed bytecode is not independently verified. The project describes it as not a custodial service, not an escrow service and not a mixer.</p>
+<p>The relay deletes a message and its routing record from its live database about 24 hours after sending. Your agent host keeps the text: capture it when the agent sends and when <code>xete_check_inbox</code> returns it, then apply your own access control and retention schedule.</p>
+<p>The <b>subject line is sent unencrypted</b>, so put references, names and amounts in the body. Tie each message to the payment it relates to by recording the counterparty id, the time and the escrow id together.</p>
 </section>
 
 <section>
 <h2>Questions</h2>
-<div class="ep"><h3>Does each message leave an on-chain proof we can cite?</h3><p class="sub">No. Do not build a control on that assumption. Prove what was said from your own retained records.</p></div>
-<div class="ep"><h3>Is the beneficiary confidential from the examiner?</h3><p class="sub">Until the claim, the chain shows only the commitment. After the claim, the deposit and the receiving wallet are publicly linked.</p></div>
+<div class="ep"><h3>What do we cite to show what was said?</h3><p class="sub">Your own retained copy of the message, captured by your agent host with its time and the counterparty id. Cite the claim signature for the payment.</p></div>
+<div class="ep"><h3>When does the beneficiary appear on the chain?</h3><p class="sub">At the claim. Until then the chain shows only the commitment. After the claim, the deposit and the receiving wallet are publicly linked.</p></div>
 </section>

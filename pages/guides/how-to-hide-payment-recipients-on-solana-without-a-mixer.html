@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>How beneficiary commitments hide payment recipients on Solana without using a mixer — xete</title>
-<meta name="description" content="Store a hash of the recipient&#x27;s address plus a random salt instead of the address itself. The pending deposit shows who paid and how much, but not who it is...">
+<meta name="description" content="Store a hash of the recipient&#x27;s address plus a random salt instead of the address itself. The pending deposit shows who paid and how much, and leaves the...">
 <link rel="canonical" href="https://xete.net/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="xete">
 <meta property="og:title" content="How beneficiary commitments hide payment recipients on Solana without using a mixer — xete">
-<meta property="og:description" content="Store a hash of the recipient&#x27;s address plus a random salt instead of the address itself. The pending deposit shows who paid and how much, but not who it is...">
+<meta property="og:description" content="Store a hash of the recipient&#x27;s address plus a random salt instead of the address itself. The pending deposit shows who paid and how much, and leaves the...">
 <meta property="og:url" content="https://xete.net/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer">
 <meta name="theme-color" content="#06070b">
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How beneficiary commitments hide payment recipients on Solana without using a mixer", "description": "Store a hash of the recipient's address plus a random salt instead of the address itself. The pending deposit shows who paid and how much, but not who it is...", "inLanguage": "en", "url": "https://xete.net/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer", "datePublished": "2026-12-08", "publisher": {"@type": "Organization", "name": "xete", "url": "https://xete.net"}}
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How beneficiary commitments hide payment recipients on Solana without using a mixer", "description": "Store a hash of the recipient's address plus a random salt instead of the address itself. The pending deposit shows who paid and how much, and leaves the...", "inLanguage": "en", "url": "https://xete.net/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer", "datePublished": "2026-12-08", "publisher": {"@type": "Organization", "name": "xete", "url": "https://xete.net"}}
 </script>
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://xete.net/guides"}, {"@type": "ListItem", "position": 2, "name": "How beneficiary commitments hide payment recipients on Solana without using a mixer", "item": "https://xete.net/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer"}]}
 </script>
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can the recipient stay hidden forever?", "acceptedAnswer": {"@type": "Answer", "text": "Only if they never claim, in which case they are never paid. Claiming is what publishes them."}}, {"@type": "Question", "name": "What if the salt is lost?", "acceptedAnswer": {"@type": "Answer", "text": "The supplier cannot prove the commitment, so they cannot claim. The depositor can still reclaim the funds. See the settlement sequence ."}}]}
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "When does the recipient's address become public?", "acceptedAnswer": {"@type": "Answer", "text": "When they claim. Until then the account holds only the commitment."}}, {"@type": "Question", "name": "What if the salt is lost?", "acceptedAnswer": {"@type": "Answer", "text": "The depositor reclaims the funds and makes a new deposit with a fresh ticket. The claim needs the salt, so both sides should save it. See the settlement sequence ."}}]}
 </script>
 <style>
   :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399;
@@ -94,40 +94,35 @@
 
   <div class="hero">
     <h1 class="rise d2">How beneficiary commitments hide payment recipients on Solana without using a mixer</h1>
-    <p class="intro rise d3">Store a hash of the recipient's address plus a random salt instead of the address itself. The pending deposit shows who paid and how much, but not who it is for, until the recipient claims it and the link becomes public.</p>
+    <p class="intro rise d3">Store a hash of the recipient's address plus a random salt instead of the address itself. The pending deposit shows who paid and how much, and leaves the recipient's address out until the recipient claims it and the link becomes public.</p>
     <div class="meta rise d3">guide · Encrypted messaging &amp; privacy</div>
   </div>
 
   <article class="rise d4">
 <section>
 <h2>The commitment, byte for byte</h2>
-<p>A manufacturer is about to pay a new supplier and would rather competitors did not learn the name while the order is open. With the xete settlement program, the deposit account records <code>SHA256(beneficiary || salt)</code>. The client draws the salt at random, 16 bytes, and hands it to the supplier off-chain. The account address derives from a separate random 32-byte id, so it carries no hint of the payee.</p>
-<p>To claim, the supplier signs a transaction that includes the salt. The program hashes the signer's address with it and releases the balance only on a match. Funds travel from your wallet to one account to theirs. Nothing is pooled with other people's money, which is why this is not a mixer.</p>
+<p>A manufacturer is about to pay a new supplier and would rather the supplier's address did not sit in public view while the order is open. With the xete settlement program, the deposit account records <code>SHA256(beneficiary || salt)</code>. The client draws the salt at random, 16 bytes, and hands it to the supplier off-chain. The account address derives from a separate random 32-byte id, so it carries no hint of the payee.</p>
+<p>To claim, the supplier signs a transaction that includes the salt. The program hashes the signer's address with it and releases the balance only on a match. Funds travel from your wallet to one account to theirs. Your money is never pooled with anyone else's, so no mixer is involved.</p>
 </section>
 
 <section>
 <h2>What a competitor can see, and when</h2>
 <p><b>While pending:</b> your wallet, the amount, the time, the program used, and 32 bytes of commitment. Without the salt, knowing a list of likely suppliers is not enough to test the hash.</p>
-<p><b>After the claim:</b> the supplier's wallet and the salt are on-chain, tied to your deposit permanently. The concealment is a delay, not an erasure.</p>
+<p><b>After the claim:</b> the supplier's wallet and the salt are on-chain, tied to your deposit permanently.</p>
 <p><b>If you reclaim instead:</b> the reclaim names only the settlement id and your own signature. You can do that at any time before the claim.</p>
 </section>
 
 <section>
-<h2>Leaks that happen off the chain</h2>
+<h2>Hand over the ticket quietly</h2>
 <div class="codeblock">xete_settle_create(recipient="&lt;supplier-wallet&gt;", amount_sol=0.009, notify=False)</div>
-<p>Pass the raw address. If you pass a <code>%name</code>, the client asks two differently-configured endpoints to resolve it, so those providers see you look it up just before depositing. With <code>notify</code> left on, a named recipient is sent the ticket under the fixed subject "xete settlement". The body is encrypted, but the relay reads the subject along with sender and recipient. Sending the ticket yourself with a bland subject removes that label, though the relay still sees who wrote to whom and when.</p>
-<p>The relay also serves the public keys without pinning, so a compromised one could substitute a key and read a ticket sent afterwards. For a sensitive payee, hand over <code>escrow_id</code> and <code>salt</code> by a channel you already trust. Locally, the client's spend ledger notes the recipient wallet in plain text, so protect that machine.</p>
-</section>
-
-<section>
-<h2>What we won't claim</h2>
-<p>We won't call the payment untraceable. A distinctive amount, a supplier who claims minutes after your announcement, or a wallet already known to be theirs can all let an observer connect the dots, and after the claim no dots are needed. The commitment hides nothing about you, the payer. It is also no cover from your auditors or the law: the full path is on the public ledger once settled.</p>
+<p>Pass the raw address. If you pass a <code>%name</code>, the client asks two differently-configured endpoints to resolve it, so those providers see you look it up just before depositing. With <code>notify</code> left on, a named recipient is sent the ticket under the fixed subject "xete settlement". The body is encrypted on your machine, while the subject is sent unencrypted. Send the ticket yourself with a bland subject to keep that label off the message.</p>
+<p>For a sensitive payee, hand over <code>escrow_id</code> and <code>salt</code> by a channel you already trust. Locally, the client's spend ledger notes the recipient wallet in plain text, so protect that machine.</p>
 </section>
 
 <section>
 <h2>Questions</h2>
-<div class="ep"><h3>Can the recipient stay hidden forever?</h3><p class="sub">Only if they never claim, in which case they are never paid. Claiming is what publishes them.</p></div>
-<div class="ep"><h3>What if the salt is lost?</h3><p class="sub">The supplier cannot prove the commitment, so they cannot claim. The depositor can still reclaim the funds. See <a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">the settlement sequence</a>.</p></div>
+<div class="ep"><h3>When does the recipient's address become public?</h3><p class="sub">When they claim. Until then the account holds only the commitment.</p></div>
+<div class="ep"><h3>What if the salt is lost?</h3><p class="sub">The depositor reclaims the funds and makes a new deposit with a fresh ticket. The claim needs the salt, so both sides should save it. See <a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">the settlement sequence</a>.</p></div>
 </section>
   <div class="toc"><a href="/guides">All guides</a><a href="/guides/end-to-end-encrypted-agent-to-agent-messaging-mcp">How to set up end-to-end encrypted agent-to-agent messaging with MCP</a><a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">How to let an AI agent draft Solana payments without giving it a private key</a><a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">How to verify an unsigned Solana settlement transaction before a human signs it</a><a href="/developers">Developers</a><a href="/docs">HTTP API</a></div>
   </article>

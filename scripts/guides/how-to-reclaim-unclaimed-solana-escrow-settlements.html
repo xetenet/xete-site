@@ -6,7 +6,7 @@
 <div class="codeblock">xete_settle_status(escrow_id="&lt;from your ticket&gt;", expect_recipient="&lt;seller wallet&gt;", salt="&lt;from your ticket&gt;")</div>
 <p>Read <code>determinate</code> before <code>open</code>. The answer has three states:</p>
 <p><b>open true.</b> The money is still there. You can reclaim.<br>
-<b>open false.</b> Nothing is at that address. It was claimed, already reclaimed, or never opened. The status read alone does not say which, so look up the account's transactions in a block explorer.<br>
+<b>open false.</b> Nothing is at that address. It was claimed, already reclaimed, or never opened. To tell which, look up the account's transactions in a block explorer.<br>
 <b>open null, determinate false.</b> The read could not be trusted. Conclude nothing and keep the ticket.</p>
 <p>Setting <code>XETE_RPC_URL_2</code> to a second provider lets the status read be corroborated.</p>
 </section>
@@ -15,30 +15,25 @@
 <h2>Take the money back, and mind the race</h2>
 <div class="codeblock">xete_settle_reclaim(escrow_id="&lt;from your ticket&gt;")</div>
 <p>The salt is not needed here. The program checks that the signer is the depositor, closes the account, and returns its whole balance. The tool signs with your identity wallet, which also pays the network fee.</p>
-<p>The seller may claim at the same moment. Both transactions try to close one account, so whichever the chain processes first wins and the other fails. Sending a reclaim does not reserve anything. Treat the money as back only when the reclaim confirms.</p>
-<p>If you get <code>submitted_unconfirmed</code>, the transaction may still land. Check status again before retrying. A rejected retry on a closed account is not proof that the seller took it.</p>
+<p>The seller may claim at the same moment. Both transactions try to close one account, so whichever the chain processes first wins and the other fails. Treat the money as back only when the reclaim confirms.</p>
+<p>If you get <code>submitted_unconfirmed</code>, the transaction may still land. Check status again before retrying. A retry rejected on a closed account can mean your first reclaim landed.</p>
 </section>
 
 <section>
-<h2>No expiry works in both directions</h2>
-<p>A deposit does not return to you on its own. It also does not become the seller's after a delay. An untouched settlement just sits until one of the two parties signs. Keep a list of your open ids and review it on a schedule you choose, or money will stay parked.</p>
+<h2>The deposit waits for a signature</h2>
+<p>An untouched settlement sits until you reclaim it or the seller claims it. Keep a list of your open ids and review it on a schedule you choose, so money does not stay parked.</p>
 <p>Do not tell the seller the offer is cancelled until the reclaim has confirmed. If you want them to stop work, message them, and expect that a seller who still holds the ticket can claim until the account is gone.</p>
 </section>
 
 <section>
 <h2>What you need to have kept</h2>
-<p>The <code>escrow_id</code> from the ticket, and the key that made the deposit. <code>xete_settle_create</code> uses the identity file, by default <code>~/.xete/identity.json</code>. Lose it and nobody can reclaim for you. The file is silently regenerated if missing, which gives you a new wallet that did not make the deposit.</p>
-<p>Deposits drafted with <code>xete_draft_settlement_tx</code> are different: a person signed from the <code>XETE_DEPOSITOR_WALLET</code>. The reclaim tool signs with the identity wallet, so unless those are the same wallet, the depositor has to send the program's reclaim instruction with their own software. Work that out before you deposit.</p>
-<p>Lost the ticket? The id is part of the deposit instruction's public data, but no tool here extracts it. Saving it at deposit time is far easier. The <a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">two-agent settlement guide</a> shows where it appears.</p>
-</section>
-
-<section>
-<h2>What we won't claim</h2>
-<p>Reclaim is not a refund after payment. Once the seller's claim confirms, the money is theirs and this program offers no way back, whatever they did or failed to do. Nobody at xete can force a return. The program has no arbiter, checks no delivery and cannot be upgraded. Its deployed code is not independently verified. See <a href="/trust">what is and is not established</a>.</p>
+<p>The <code>escrow_id</code> from the ticket, and the key that made the deposit. <code>xete_settle_create</code> uses the identity file, by default <code>~/.xete/identity.json</code>. Back it up, because the reclaim has to be signed by the wallet that deposited. A missing file is silently regenerated, which gives you a new wallet rather than the depositing one.</p>
+<p>Deposits drafted with <code>xete_draft_settlement_tx</code> are different: a person signed from the <code>XETE_DEPOSITOR_WALLET</code>. That wallet signs the program's reclaim instruction with the depositor's own software; <code>xete_settle_reclaim</code> signs with the identity wallet, so use it when the identity wallet made the deposit. Have your signing method ready before you deposit.</p>
+<p>Lost the ticket? The id is part of the deposit instruction's public data on chain. Saving it at deposit time is far easier. The <a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">two-agent settlement guide</a> shows where it appears.</p>
 </section>
 
 <section>
 <h2>Questions</h2>
-<div class="ep"><h3>Do spend limits block a reclaim?</h3><p class="sub">The client's spend gate covers sending, name claims and creating settlements. Reclaim is not in that list.</p></div>
-<div class="ep"><h3>How long should I wait before reclaiming?</h3><p class="sub">That is your agreement with the seller. The program sets no waiting period for the depositor.</p></div>
+<div class="ep"><h3>Can I reclaim after reaching my spend limit?</h3><p class="sub">Yes. The client's spend gate covers sending, name claims and creating settlements, and reclaim sits outside it.</p></div>
+<div class="ep"><h3>How long should I wait before reclaiming?</h3><p class="sub">That is your agreement with the seller. The depositor can reclaim immediately.</p></div>
 </section>

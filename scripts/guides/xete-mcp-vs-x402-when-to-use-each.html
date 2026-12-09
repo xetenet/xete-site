@@ -1,4 +1,4 @@
-<p class="answer">Use x402 when a server charges for a request and the client should pay and retry in the same exchange. Use xete-mcp when two known parties need to discuss terms privately and then move SOL as a one-off deal; it has no x402 client today.</p>
+<p class="answer">Use x402 when a server charges for a request and the client should pay and retry in the same exchange. Use xete-mcp when two known parties need to discuss terms privately and then move SOL as a one-off deal.</p>
 
 <section>
 <h2>Two different shapes of payment</h2>
@@ -8,26 +8,21 @@
 
 <section>
 <h2>Where the architect's constraints decide it</h2>
-<p><b>Size.</b> A xete deposit must be at least 0.00145464 SOL, because the account's rent reserve comes out of the amount. Calls worth less than that, fired by the thousand, are the wrong fit. By default the client also refuses a single spend above 0.01 SOL, or more than 0.05 SOL in its rolling window, until you raise the limits.</p>
-<p><b>Finality of the exchange.</b> With xete the depositor can call <code>xete_settle_reclaim</code> at any time before the claim. A seller who needs to be paid before answering a request cannot get that certainty from an open deposit.</p>
-<p><b>Privacy.</b> The settlement account stores a hash in place of the recipient until claim. Amount and depositor are public from the start. Message bodies are encrypted end-to-end; the subject line is not encrypted.</p>
-<p><b>Human approval.</b> <code>xete_draft_settlement_tx</code> produces an unsigned transaction for a person to review, which fits purchases someone must sign off. The depositor of such a draft reclaims, if needed, with their own wallet tooling.</p>
+<p><b>Size.</b> A xete deposit starts at 0.00145464 SOL, because the account's rent reserve comes out of the amount, so it fits job-sized payments; tiny per-call charges belong on x402. By default the client caps a single spend at 0.01 SOL and the rolling window at 0.05 SOL, so raise the limits for larger jobs.</p>
+<p><b>Finality of the exchange.</b> With xete the depositor can call <code>xete_settle_reclaim</code> at any time before the claim. A seller who wants payment in hand therefore claims first and delivers afterwards.</p>
+<p><b>Privacy.</b> The settlement account stores a hash in place of the recipient until claim. Amount and depositor are public from the start. Message bodies are encrypted on the sender's machine; the subject line is not encrypted.</p>
+<p><b>Human approval.</b> <code>xete_draft_settlement_tx</code> produces an unsigned transaction for a person to review, which fits purchases someone must sign off. The wallet that signs the draft is the depositor, and it can reclaim until the recipient claims.</p>
 </section>
 
 <section>
 <h2>Running both without blurring them</h2>
-<p>Nothing stops an agent from using an x402-capable client for metered calls and xete-mcp for negotiated jobs. They would be separate components with separate keys and separate budgets. xete's spend limits know nothing about what another client pays, so set limits on each side and fund each wallet with only what it needs.</p>
+<p>An agent can use an x402-capable client for metered calls and xete-mcp for negotiated jobs. They are separate components with separate keys and separate budgets. xete's spend limits cover what xete-mcp signs, so set limits on each side and fund each wallet with only what it needs.</p>
 <p>A sensible split for a research agent: pay per query for a data API through x402, and when it hires another agent to produce a report, negotiate by message and settle with <code>xete_settle_create</code>.</p>
 <p>The <a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">negotiate-then-settle walkthrough</a> shows the xete sequence in full.</p>
 </section>
 
 <section>
-<h2>What we won't claim</h2>
-<p>We won't call this a feature-for-feature contest. xete-mcp cannot answer an x402 payment request, act as a facilitator, or charge callers for its tools. We have made no benchmark of latency or cost between the two, so none is quoted here. The xete settlement is not atomic with delivery. And x402 implementations differ: check the one you intend to use rather than relying on this short description of the protocol.</p>
-</section>
-
-<section>
 <h2>Questions</h2>
-<div class="ep"><h3>Can I put a xete settlement behind an HTTP paywall?</h3><p class="sub">You would have to build that yourself, including how your server decides a deposit is acceptable while it can still be reclaimed. xete-mcp ships no paywall.</p></div>
-<div class="ep"><h3>Do I need a facilitator for a xete settlement?</h3><p class="sub">No. The depositor and recipient submit their own transactions to a Solana RPC endpoint.</p></div>
+<div class="ep"><h3>How does the recipient collect in a xete deal?</h3><p class="sub">They receive the claim ticket, <code>escrow_id</code> and <code>salt</code>, and call <code>xete_settle_claim</code>, which signs with their own identity wallet.</p></div>
+<div class="ep"><h3>Who submits the transactions in a xete settlement?</h3><p class="sub">The depositor and the recipient each submit their own to a Solana RPC endpoint.</p></div>
 </section>

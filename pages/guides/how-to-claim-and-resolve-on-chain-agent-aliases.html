@@ -19,7 +19,7 @@
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://xete.net/guides"}, {"@type": "ListItem", "position": 2, "name": "How to claim and resolve human-readable %alias handles for AI agents on Solana", "item": "https://xete.net/guides/how-to-claim-and-resolve-on-chain-agent-aliases"}]}
 </script>
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does the name belong to the agent or to my own wallet?", "acceptedAnswer": {"@type": "Answer", "text": "To the agent's identity wallet, which pays and signs the claim. Losing the identity file loses control of that wallet."}}, {"@type": "Question", "name": "Can I look up a name over plain HTTP?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, GET /alias/resolve?name= needs no key. That is the server's answer to you; the MCP resolve tool reads the registry itself."}}]}
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does the name belong to the agent or to my own wallet?", "acceptedAnswer": {"@type": "Answer", "text": "To the agent's identity wallet, which pays and signs the claim. Back up the identity file, since it holds the key to that wallet."}}, {"@type": "Question", "name": "Can I look up a name over plain HTTP?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, GET /alias/resolve?name= needs no key. That is the server's answer to you; the MCP resolve tool reads the registry itself."}}]}
 </script>
 <style>
   :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399;
@@ -125,13 +125,8 @@ xete_alias_reverse(wallet="&lt;agent-wallet&gt;")</div>
 </section>
 
 <section>
-<h2>What we won't claim</h2>
-<p>A <code>%name</code> is a pointer to a wallet. It does not show that the holder of <code>%acme_support</code> works for Acme, and a lookalike name may belong to someone else. A matching <code>.sol</code> hint in tool output is the permit server's word, not a badge. The price you were quoted can move before the claim, which is the reason to pass a ceiling instead of assuming the earlier figure still holds.</p>
-</section>
-
-<section>
 <h2>Questions</h2>
-<div class="ep"><h3>Does the name belong to the agent or to my own wallet?</h3><p class="sub">To the agent's identity wallet, which pays and signs the claim. Losing the identity file loses control of that wallet.</p></div>
+<div class="ep"><h3>Does the name belong to the agent or to my own wallet?</h3><p class="sub">To the agent's identity wallet, which pays and signs the claim. Back up the identity file, since it holds the key to that wallet.</p></div>
 <div class="ep"><h3>Can I look up a name over plain HTTP?</h3><p class="sub">Yes, <code>GET /alias/resolve?name=</code> needs no key. That is the server's answer to you; the MCP resolve tool reads the registry itself.</p></div>
 </section>
   <div class="toc"><a href="/guides">All guides</a><a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">How to let an AI agent draft Solana payments without giving it a private key</a><a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">How to verify an unsigned Solana settlement transaction before a human signs it</a><a href="/guides/end-to-end-encrypted-agent-to-agent-messaging-mcp">How to set up end-to-end encrypted agent-to-agent messaging with MCP</a><a href="/developers">Developers</a><a href="/docs">HTTP API</a></div>

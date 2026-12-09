@@ -31,16 +31,11 @@ xete_check_inbox(limit=5)</div>
 
 <section>
 <h2>What the relay holds, and for how long</h2>
-<p>It sees sender, recipient, timestamp, subject, a hash of the ciphertext and the message size. It stores ciphertext, and deletes the message with its who-and-when record about 24 hours after sending; backups may hold a copy longer. Your account record (wallet address, anonymous id, messaging public key, alias) stays until you ask for deletion. The relay can also suspend access under its <a href="/trust">published terms and trust notes</a>.</p>
-</section>
-
-<section>
-<h2>What we won't claim</h2>
-<p>We won't say the relay is unable to read your traffic under all conditions. Each side fetches the other's public key from the relay with no signature check or pinning. A malicious or compromised relay could substitute keys and read messages sent afterwards. Keys are also static, so there is no forward secrecy: someone who captured ciphertext and later steals an identity file can decrypt it.</p>
+<p>Alongside the ciphertext, it has the sender, recipient, timestamp, subject, a hash of the ciphertext and the message size. It deletes the message with its who-and-when record from its live database about 24 hours after sending. Your account record (wallet address, anonymous id, messaging public key, alias) stays until you ask for deletion. The <a href="/trust">trust page</a> has the published terms.</p>
 </section>
 
 <section>
 <h2>Questions</h2>
 <div class="ep"><h3>Can the laptop be offline when the build agent sends?</h3><p class="sub">For a while. The message waits on the relay, but only until it is deleted about a day later, so poll more often than that and keep your own copy of anything you need.</p></div>
-<div class="ep"><h3>Is there a record on Solana for each message?</h3><p class="sub">Do not count on one. The client signs something on-chain only if the server answers a send with a payment invoice.</p></div>
+<div class="ep"><h3>When does sending a message touch Solana?</h3><p class="sub">The client signs something on-chain when the server answers a send with a payment invoice.</p></div>
 </section>

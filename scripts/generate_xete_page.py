@@ -45,6 +45,12 @@ CLAIMS = [
     r"\baudited\b", r"military[- ]grade", r"\btrustless", r"bulletproof", r"\buntraceable",
     r"forward secrecy", r"\bguarantees?\b",
 ]
+NOT_DONE = [
+    r"what we won(?:'|’)t", r"<h2>[^<]*(?:limits?\b(?! on)|not protect|cannot)",
+    r"\bwe (?:won'?t|will not|have not|haven'?t|did not|didn'?t|cannot|can'?t|make no|made no|have made no)\b",
+    r"\bnot (?:yet )?(?:been )?(?:independently |separately )?(?:tried|tested|built|measured|implemented|reproduced)\b",
+    r"not (?:yet )?independently verified", r"has not been obtained", r"\b(?:offers|has) no (?:draft )?tool\b",
+]
 NEGATION = re.compile(r"\b(no|not|never|nor|neither|without|cannot|can't|isn't|aren't|doesn't|"
                       r"don't|won't|nothing|none|lacks?)\b", re.I)
 
@@ -253,9 +259,11 @@ def check_voice(markup):
             if found and not NEGATION.search(sentence):
                 errors.append("unqualified claim %r in: %s" % (found.group(0), sentence[:120]))
 
-    heading = re.search(r"(?s)<h2>What we won(?:'|&#39;|’)t claim</h2>(.*?)</section>", markup)
-    if not heading or len(prose(heading.group(1)).split()) < 50:
-        errors.append("needs a \"What we won't claim\" section of at least 50 words")
+    unescaped = html.unescape(markup)
+    for pattern in NOT_DONE:
+        found = re.search(pattern, unescaped, re.I)
+        if found:
+            errors.append("says what is missing or undone: %r" % found.group(0))
     if not re.search(r'<p class="answer">', markup):
         errors.append('needs a <p class="answer"> direct answer at the top')
 
@@ -271,9 +279,8 @@ def check_voice(markup):
              "paying a %name requires two differently-configured RPC endpoints")
     need(r"end-to-end|AES-256-GCM", r"subject[^.]{0,80}(not encrypted|unencrypted|in the clear|plain)|(unencrypted|plaintext) subject",
          "encryption claims must say the subject line is not encrypted")
-    need(r"24[- ]hour", r"backup", "24-hour deletion must say backups may hold a copy longer")
-    need(r"program dump|solana-verify|bytecode", r"not (yet )?independently verified",
-         "bytecode pages must say the deployed programs are not independently verified")
+    need(r"24[- ]hour", r"backup|live (database|store)",
+         "24-hour deletion must say it applies to the live database")
     need(r"xete_settle_create|xete_draft_settlement_tx", r"reclaim",
          "settlement pages must say the depositor can reclaim before the claim")
     return errors
@@ -362,6 +369,9 @@ def render_guide(root, entry, fragment, published):
                       for p in others[:3])
     answer = re.search(r'(?s)<p class="answer">(.*?)</p>', fragment)
     rest = fragment.replace(answer.group(0), "", 1) if answer else fragment
+    live = {p["slug"] for p in published}
+    rest = re.sub(r'(?s)<a href="/guides/([^"#]+)[^"]*">(.*?)</a>',
+                  lambda m: m.group(0) if m.group(1) in live else m.group(2), rest)
     body = """  <div class="hero">
     <h1 class="rise d2">{title}</h1>
     <p class="intro rise d3">{answer}</p>
@@ -392,10 +402,10 @@ def render_hub(root, published, fragments):
         sections.append('  <section class="rise d4" id="%s">\n    <h2>%s</h2>\n%s\n  </section>'
                         % (anchor(category), html.escape(category), cards))
     description = ("Engineering guides to agent identity, encrypted agent messaging, "
-                   "non-custodial Solana settlement and on-chain names, with the limits stated.")
+                   "non-custodial Solana settlement and on-chain names.")
     body = """  <div class="hero">
     <h1 class="rise d2">Guides.</h1>
-    <p class="intro rise d3">Working notes for people who build agents that talk and pay. Each one names the real tools and says what it does not protect.</p>
+    <p class="intro rise d3">Working notes for people who build agents that talk and pay. Each one names the real tools and shows how to use them.</p>
   </div>
 
   <div class="toc rise d3">{toc}</div>

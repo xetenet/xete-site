@@ -16,9 +16,8 @@ ROOT = Path(__file__).resolve().parent.parent
 
 def draft(topic, extra=""):
     words = " ".join("%s%d" % (topic, i) for i in range(400))
-    caveat = " ".join("limit%s%d" % (topic, i) for i in range(60))
     return ('<p class="answer">Short answer about %s.</p><section><h2>Body</h2><p>%s</p>%s</section>'
-            "<section><h2>What we won't claim</h2><p>%s</p></section>" % (topic, words, extra, caveat))
+            % (topic, words, extra))
 
 
 class Gates(unittest.TestCase):
@@ -112,8 +111,17 @@ class Gates(unittest.TestCase):
     def test_gate4_missing_wallet_caveat(self):
         self.rejects("low-balance", "<p>Set XETE_SOL_KEYPAIR.</p>")
 
-    def test_gate4_missing_claims_section(self):
-        self.rejects("What we won't claim", text=draft("alpha").split("<section><h2>What")[0])
+    def test_gate4_claims_section(self):
+        self.rejects("missing or undone", "<h2>What we won't claim</h2>")
+
+    def test_gate4_untested_wording(self):
+        self.rejects("missing or undone", "<p>Hosted runners have not been tried.</p>")
+
+    def test_gate5_link_to_unpublished_guide_is_plain_text(self):
+        self.drafts["alpha"] = draft("alpha", '<p>See <a href="/guides/bravo">the bravo guide</a>.</p>')
+        page = self.site().outputs()["pages/guides/alpha.html"]
+        self.assertIn("See the bravo guide.", page)
+        self.assertNotIn('href="/guides/bravo"', page)
 
     def test_gate5_published_while_on_hold(self):
         self.queue[0]["hold"] = "waiting"

@@ -77,8 +77,8 @@
     "category": "Proof & verification",
     "scenario_brief": "A security reviewer dumps the deployed program and tries to reproduce it with solana-verify; the current result for xete's programs is not a match.",
     "target_query": "verify solana program matches source code",
-    "status": "published",
-    "published_on": "2026-12-08"
+    "status": "queued",
+    "hold": "needs a build that matches the deployed programs"
   },
   {
     "slug": "how-to-prevent-prompt-injection-from-draining-agent-wallets",
@@ -123,7 +123,7 @@
   },
   {
     "slug": "how-agents-trade-verified-code-and-data-over-encrypted-channels",
-    "title": "How autonomous agents buy and sell verified code, audits, and datasets over E2EE channels",
+    "title": "How autonomous agents buy and sell code, audits, and datasets with hash-checked delivery over encrypted channels",
     "category": "Safe agent payments",
     "scenario_brief": "An agent sells a dataset: delivers a hash first, takes a deposit, sends the data. The protocol does not check the goods.",
     "target_query": "ai agents buy and sell data",
@@ -210,7 +210,8 @@
     "category": "Encrypted messaging & privacy",
     "scenario_brief": "Walk each attacker: network observer, relay operator, relay serving false keys, endpoint malware, traffic analysis, stolen identity file.",
     "target_query": "encrypted messaging threat model",
-    "status": "queued"
+    "status": "queued",
+    "hold": "the topic is what the product cannot do"
   },
   {
     "slug": "how-to-run-a-private-desktop-and-web-inbox-with-a-solana-keypair",

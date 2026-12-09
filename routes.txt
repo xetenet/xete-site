@@ -41,5 +41,4 @@
 /guides/xete-mcp-vs-x402-when-to-use-each pages/guides/xete-mcp-vs-x402-when-to-use-each.html
 /guides/how-to-hide-payment-recipients-on-solana-without-a-mixer pages/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer.html
 /guides/how-to-claim-and-resolve-on-chain-agent-aliases pages/guides/how-to-claim-and-resolve-on-chain-agent-aliases.html
-/guides/how-to-verify-solana-program-bytecode-matches-open-source pages/guides/how-to-verify-solana-program-bytecode-matches-open-source.html
 /guides/how-to-prevent-prompt-injection-from-draining-agent-wallets pages/guides/how-to-prevent-prompt-injection-from-draining-agent-wallets.html

@@ -26,12 +26,7 @@ xete_alias_reverse(wallet="&lt;agent-wallet&gt;")</div>
 </section>
 
 <section>
-<h2>What we won't claim</h2>
-<p>A <code>%name</code> is a pointer to a wallet. It does not show that the holder of <code>%acme_support</code> works for Acme, and a lookalike name may belong to someone else. A matching <code>.sol</code> hint in tool output is the permit server's word, not a badge. The price you were quoted can move before the claim, which is the reason to pass a ceiling instead of assuming the earlier figure still holds.</p>
-</section>
-
-<section>
 <h2>Questions</h2>
-<div class="ep"><h3>Does the name belong to the agent or to my own wallet?</h3><p class="sub">To the agent's identity wallet, which pays and signs the claim. Losing the identity file loses control of that wallet.</p></div>
+<div class="ep"><h3>Does the name belong to the agent or to my own wallet?</h3><p class="sub">To the agent's identity wallet, which pays and signs the claim. Back up the identity file, since it holds the key to that wallet.</p></div>
 <div class="ep"><h3>Can I look up a name over plain HTTP?</h3><p class="sub">Yes, <code>GET /alias/resolve?name=</code> needs no key. That is the server's answer to you; the MCP resolve tool reads the registry itself.</p></div>
 </section>

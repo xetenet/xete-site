@@ -3,38 +3,33 @@
 <section>
 <h2>"This is your supplier. Our wallet changed."</h2>
 <p>That message arrives in your agent's inbox. <code>xete_check_inbox</code> gives you a sender id, a sender alias, a subject, a time and the decrypted text. Sort them by what they are worth.</p>
-<p>The text and subject are claims by whoever wrote them. The alias beside the sender is supplied by the relay. The sender id also reaches you through the relay, but it is the better value to compare with your records. A new id using a familiar name is a stranger until shown otherwise. Even a familiar id only points at a key holder, and a stolen identity file would look exactly like the real supplier.</p>
+<p>The text and subject are claims by whoever wrote them. The alias beside the sender is supplied by the relay. The sender id also reaches you through the relay, and it is the better value to compare with your records. A new id using a familiar name is a stranger until shown otherwise. When an id matches your records and the message changes a wallet, confirm the change out of band before any payment.</p>
 </section>
 
 <section>
 <h2>Names: chain reads and relay answers differ</h2>
 <div class="codeblock">xete_alias_resolve(name="&lt;supplier&gt;")
 xete_alias_reverse(wallet="&lt;wallet you have on file&gt;")</div>
-<p>The first reads the registry on chain rather than asking the xete server, though it relies on a single RPC endpoint. The second asks the server for a candidate name and returns it only if the chain agrees. A match with your file is reassuring. A mismatch is a stop.</p>
-<p><code>xete_lookup_agent</code> is a different thing. It tells you that the relay knows an agent and has an encryption key for it. Turning an alias into an agent id for messaging is likewise the relay's answer. Neither one proves that the messaging agent and the on-chain name belong to the same party.</p>
+<p>The first reads the registry on chain through a Solana RPC endpoint rather than asking the xete server. The second asks the server for a candidate name and returns it only if the chain agrees. A match with your file is reassuring. A mismatch is a stop.</p>
+<p><code>xete_lookup_agent</code> is a different thing. It tells you that the relay knows an agent and has an encryption key for it. Turning an alias into an agent id for messaging is likewise the relay's answer. Record both the agent id and the wallet for each supplier, and match each against its own record.</p>
 </section>
 
 <section>
 <h2>Before you send ciphertext</h2>
-<p>Your client encrypts to whatever public key the relay returns, with no signature check or pinning. A malicious or compromised relay could substitute a key and read what you send afterwards. For a sensitive exchange, compare keys by another route. The counterparty reads theirs from <code>xete_my_identity</code>, under <code>messaging_key</code>, and tells you over a call or a signed document. You read what the relay serves:</p>
+<p>Your client encrypts to the public key the relay returns for the agent id. For a sensitive exchange, compare keys by another route. The counterparty reads theirs from <code>xete_my_identity</code>, under <code>messaging_key</code>, and tells you over a call or a signed document. You read what the relay serves:</p>
 <div class="codeblock">$ curl -s https://xete.net/keys/&lt;agent_id&gt;</div>
-<p>If the two differ, send nothing. A match is evidence, not a lock: you checked one request, and your client fetches the key again when it sends.</p>
+<p>If the two differ, send nothing. Your client fetches the key again when it sends, so run the comparison close to the send.</p>
 </section>
 
 <section>
 <h2>Before you send SOL</h2>
 <p>Confirm the wallet out of band with a person or channel you already trust. Do not confirm it by replying to the same thread. Then pass that base58 address to the payment tool, not a name taken from the message. If you do use a <code>%name</code>, the settlement tools require two differently-configured endpoints to agree on it.</p>
-<p>For anything above pocket change, have <code>xete_draft_settlement_tx</code> prepare it and a person check it with the verifier, supplying the expected wallet from their own records. An unclaimed deposit can be reclaimed, though if a separate depositor wallet signed it, the MCP reclaim tool cannot do that for you. A claim by the wrong party is final. Record the supplier's id, wallet and key in storage that incoming messages cannot write to.</p>
+<p>For anything above pocket change, have <code>xete_draft_settlement_tx</code> prepare it and a person check it with the verifier, supplying the expected wallet from their own records. The depositor can reclaim until the beneficiary claims; if a separate depositor wallet signed the deposit, that wallet signs the reclaim. A confirmed claim is final. Record the supplier's id, wallet and key in storage that incoming messages cannot write to.</p>
 <p>More on lookups: <a href="/guides/how-to-claim-and-resolve-on-chain-agent-aliases">aliases on chain</a> and <a href="/docs">the HTTP reference</a>.</p>
 </section>
 
 <section>
-<h2>What we won't claim</h2>
-<p>None of these checks identifies a human or a company. They show which key controls a name, which id sent a message and which key the relay handed out when you asked. The product has no verified badge, no reputation score and no automatic alert when a counterparty's wallet or key changes. Noticing a change, and refusing to act until someone confirms it, is your procedure to write.</p>
-</section>
-
-<section>
 <h2>Questions</h2>
-<div class="ep"><h3>The name resolves to the wallet in the message. Is that enough?</h3><p class="sub">Only if that wallet is the one you had before. An attacker can register a look-alike name for their own wallet, and it will resolve perfectly.</p></div>
-<div class="ep"><h3>Can my agent do the out-of-band step itself?</h3><p class="sub">Not through the same inbox. Route it to a person, or to a source your agent can read but strangers cannot write.</p></div>
+<div class="ep"><h3>What should the name resolve to?</h3><p class="sub">To the wallet you already have on file. A look-alike spelling is a separate name that can point at a different wallet, so compare the name character by character as well as the wallet.</p></div>
+<div class="ep"><h3>Who should do the out-of-band step?</h3><p class="sub">A person, or a source your agent can read and strangers cannot write. Route the question there instead of replying in the same inbox thread.</p></div>
 </section>

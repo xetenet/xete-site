@@ -19,7 +19,7 @@
 {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://xete.net/guides"}, {"@type": "ListItem", "position": 2, "name": "How to let an AI agent draft Solana payments without giving it a private key", "item": "https://xete.net/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys"}]}
 </script>
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can the agent change the amount after approval?", "acceptedAnswer": {"@type": "Answer", "text": "Not within a signed transaction, since the signature covers the bytes. It can produce a new draft, which needs a new check and a new signature."}}, {"@type": "Question", "name": "Do the spend limits cap the drafted amount?", "acceptedAnswer": {"@type": "Answer", "text": "No. They apply to what the server signs itself. The size of a drafted payment is controlled by the person who signs it."}}]}
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What happens if the amount needs to change after approval?", "acceptedAnswer": {"@type": "Answer", "text": "The signature covers the bytes, so a different amount means a new draft, a new check and a new signature."}}, {"@type": "Question", "name": "Who controls the size of a drafted payment?", "acceptedAnswer": {"@type": "Answer", "text": "The person who signs it. The spend limits apply to what the server signs itself."}}]}
 </script>
 <style>
   :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399;
@@ -94,14 +94,14 @@
 
   <div class="hero">
     <h1 class="rise d2">How to let an AI agent draft Solana payments without giving it a private key</h1>
-    <p class="intro rise d3">Give the agent only the public address of the paying wallet and have it call <code>xete_draft_settlement_tx</code>, which returns an unsigned transaction. A person who holds the key checks it with <code>xete_verify_settlement_tx</code> and signs it in their own wallet.</p>
+    <p class="intro rise d3">Give the agent only the public address of the paying wallet and have it call <code>xete_draft_settlement_tx</code>, which returns an unsigned transaction. A person who holds the key checks it with <code>xete_verify_settlement_tx</code> and signs it with their own wallet software, one that accepts a serialized transaction.</p>
     <div class="meta rise d3">guide · Safe agent payments</div>
   </div>
 
   <article class="rise d4">
 <section>
 <h2>Split the accounts-payable job in two</h2>
-<p>Picture an agent that reads supplier invoices and a controller who approves them. The agent's side needs to know which wallet will pay. It does not need that wallet's key. You set the address in the environment as <code>XETE_DEPOSITOR_WALLET</code>. It is deliberately not a tool argument, so a message the agent reads cannot swap in a different payer. Without it, both draft and verify answer <code>unconfigured</code>.</p>
+<p>Picture an agent that reads supplier invoices and a controller who approves them. The agent's side needs to know which wallet will pay. It does not need that wallet's key. You set the address in the environment as <code>XETE_DEPOSITOR_WALLET</code>. It is deliberately not a tool argument, so the payer comes from your configuration rather than from anything the agent reads. Without it, both draft and verify answer <code>unconfigured</code>.</p>
 <div class="codeblock">{"mcpServers":{"xete":{"command":"uvx","args":["xete-mcp"],"env":{
   "XETE_SERVER_URL":"https://xete.net",
   "XETE_DEPOSITOR_WALLET":"&lt;controller-public-address&gt;",
@@ -113,7 +113,7 @@
 <section>
 <h2>What the agent hands over</h2>
 <div class="codeblock">xete_draft_settlement_tx(recipient="&lt;supplier-wallet&gt;", amount_sol=0.25)</div>
-<p>The reply carries <code>unsigned_tx_b64</code>, a written summary, the escrow address, and a claim ticket made of <code>escrow_id</code> and <code>salt</code>. The transaction pays into a settlement account, not straight to the supplier. The supplier's address appears there only as a hash of address plus salt, and the supplier needs the ticket to claim. Send it after the deposit confirms, not before.</p>
+<p>The reply carries <code>unsigned_tx_b64</code>, a written summary, the escrow address, and a claim ticket made of <code>escrow_id</code> and <code>salt</code>. The transaction pays into a settlement account, not straight to the supplier. The supplier's address appears there only as a hash of address plus salt, and the supplier needs the ticket to claim. Send it after the deposit confirms, not before. The paying wallet can reclaim the deposit until the supplier claims it, by signing the program's reclaim instruction.</p>
 <p>The reply also lists the arguments for verification, with one left blank on purpose: <code>expect_recipient</code>. The controller fills it from the vendor file or the signed purchase order. Copying it back from the draft would only confirm that the agent agrees with itself.</p>
 <p>A <code>%name</code> is accepted as recipient only when two differently-configured endpoints resolve it to the same wallet. A base58 address needs no lookup.</p>
 </section>
@@ -126,14 +126,9 @@
 </section>
 
 <section>
-<h2>What we won't claim</h2>
-<p>This split does not decide whether the invoice is real. A flawless transaction to a fraudster passes every check if the vendor file already holds the fraudster's address. xete-mcp does not sign or submit your draft, so you need a signer that accepts a serialized transaction. It has no tool that drafts a reclaim either: the paying wallet may take unclaimed funds back, but you must build and sign that instruction with your own tooling.</p>
-</section>
-
-<section>
 <h2>Questions</h2>
-<div class="ep"><h3>Can the agent change the amount after approval?</h3><p class="sub">Not within a signed transaction, since the signature covers the bytes. It can produce a new draft, which needs a new check and a new signature.</p></div>
-<div class="ep"><h3>Do the spend limits cap the drafted amount?</h3><p class="sub">No. They apply to what the server signs itself. The size of a drafted payment is controlled by the person who signs it.</p></div>
+<div class="ep"><h3>What happens if the amount needs to change after approval?</h3><p class="sub">The signature covers the bytes, so a different amount means a new draft, a new check and a new signature.</p></div>
+<div class="ep"><h3>Who controls the size of a drafted payment?</h3><p class="sub">The person who signs it. The spend limits apply to what the server signs itself.</p></div>
 </section>
   <div class="toc"><a href="/guides">All guides</a><a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">How to verify an unsigned Solana settlement transaction before a human signs it</a><a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">How two AI agents negotiate off-chain and settle on Solana in two steps</a><a href="/guides/xete-mcp-vs-x402-when-to-use-each">xete-mcp vs. x402 on Solana: stateless HTTP micro-payments vs. private encrypted negotiation</a><a href="/developers">Developers</a><a href="/docs">HTTP API</a></div>
   </article>

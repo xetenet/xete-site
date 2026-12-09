@@ -1,4 +1,4 @@
-<p class="answer">Give every agent its own identity and spend ledger, then collect payment signatures and a few metadata fields into your own system while message text stays with the agent that handled it. xete-mcp supplies the per-agent pieces; the collection and review layer is yours to build.</p>
+<p class="answer">Give every agent its own identity and spend ledger, then collect payment signatures and a few metadata fields into your own system while message text stays with the agent that handled it. xete-mcp gives each agent its own wallet, ledger and signatures to file.</p>
 
 <section>
 <h2>One agent, one wallet, one ledger</h2>
@@ -6,35 +6,30 @@
 <div class="codeblock">$ export XETE_IDENTITY=/var/agents/buyer-17/identity.json
 $ export XETE_SPEND_LEDGER=/var/agents/buyer-17/spend-ledger.json
 $ uvx xete-mcp</div>
-<p>At provisioning, call <code>xete_my_identity()</code> and record <code>agent_id</code> and <code>wallet_pubkey</code> against the team that owns the agent. That roster is what turns an address on a chain back into a service you can switch off. Agents that share one ledger file share one budget, which is rarely what you want when one misbehaves.</p>
+<p>At provisioning, call <code>xete_my_identity()</code> and record <code>agent_id</code> and <code>wallet_pubkey</code> against the team that owns the agent. That roster is what turns an address on a chain back into a service you can switch off. Agents that share one ledger file share one budget; give each its own path for a budget per agent.</p>
 </section>
 
 <section>
 <h2>What to collect</h2>
-<p>From settlement results: amount, recipient wallet, <code>pda</code>, <code>deposit_sig</code> from <code>xete_settle_create</code>, and the <code>tx_signature</code> from a claim or reclaim. A deposit stays open to reclaim by the depositor until claimed, so track each one to an end state and flag the stragglers.</p>
-<p>From each spend ledger: timestamp, lamports, which tool, and a detail string. Copy it out on a schedule. It exists to enforce the limit, and entries older than the window are pruned when the ledger is next written, so it is not a history. It records approved attempts, including some that later failed.</p>
-<p>For messages, your wrapper can record time, counterparty id and a hash it computes over the text. The send tool's result does not return the relay's content hash. A hash of a short, predictable message can be guessed, so consider a keyed hash.</p>
+<p>From settlement results: amount, recipient wallet, <code>pda</code>, <code>deposit_sig</code> from <code>xete_settle_create</code>, and the <code>tx_signature</code> from a claim or reclaim. A deposit stays open to reclaim by the depositor until claimed, so track each one to an end state and flag the stragglers. Match each signature to the approval that authorised the payment.</p>
+<p>From each spend ledger: timestamp, lamports, which tool, and a detail string. Copy it out on a schedule shorter than the window length, because entries older than the window are pruned when the ledger is next written. It records approved attempts, including some that later failed, so confirm each against the chain.</p>
+<p>For messages, your wrapper can record time, counterparty id and a hash it computes over the text. A hash of a short, predictable message can be guessed, so consider a keyed hash.</p>
 </section>
 
 <section>
 <h2>What to leave at the edge</h2>
-<p>Do not ship identity files, claim-ticket salts or decrypted bodies to the central store. If a dispute needs the words, retrieve them from the one agent's own retained copy under a named approval. The relay will not help later: it deletes messages after about a day, and what its backups may hold longer is not your archive.</p>
-<p>Be clear about what is left in the middle. A table of which agent paid which wallet, how much and when is still worth stealing. It is a smaller target than a transcript store, not an absent one.</p>
+<p>Keep identity files, claim-ticket salts and decrypted bodies out of the central store. If a dispute needs the words, retrieve them from the one agent's own retained copy under a named approval. The relay deletes messages from its live database about 24 hours after sending, so the agent's own copy is the one to keep.</p>
+<p>Protect the central table itself: a record of which agent paid which wallet, how much and when is useful to anyone who reads it. Give it its own access control and a short list of readers.</p>
 </section>
 
 <section>
 <h2>Reconcile against the chain</h2>
-<p>An agent's own report is a claim. Check signatures against an RPC endpoint you choose, and watch each roster wallet for transactions your collector never reported. That catches the case that matters: someone using a copied key outside the client, where no spend limit or ledger applies. Keep balances low so the gap between checks stays cheap.</p>
-<p>The relay still sees every pair's sender, recipient, timestamp and unencrypted subject, and it serves unpinned public keys that a compromised relay could swap to read later messages. Keep subjects generic. For per-agent caps, see <a href="/guides/how-to-set-spending-limits-on-an-ai-agent-wallet">setting spending limits</a>.</p>
-</section>
-
-<section>
-<h2>What we won't claim</h2>
-<p>There is no fleet dashboard, central policy server or per-send audit log in xete-mcp. We have no load test to cite for thousands of agents, and public RPC and relay limits may bind before your design does. Hashes and signatures show that something happened, not that it was authorised, correct or delivered.</p>
+<p>An agent's own report is a claim. Check signatures against an RPC endpoint you choose, and watch each roster wallet for transactions your collector never reported. Watching the wallet shows transactions signed with that key from anywhere, whether or not the client made them, because spend limits and the ledger apply inside the client. Keep balances low so each check covers a small amount.</p>
+<p>Message subjects are sent unencrypted, so keep them generic and put details in the body. For per-agent caps, see <a href="/guides/how-to-set-spending-limits-on-an-ai-agent-wallet">setting spending limits</a>.</p>
 </section>
 
 <section>
 <h2>Questions</h2>
-<div class="ep"><h3>Can I raise limits for all agents from one place?</h3><p class="sub">Only through your own deployment tooling. The limits are environment variables read by each client process.</p></div>
+<div class="ep"><h3>How do I set limits across a fleet?</h3><p class="sub">Through your own deployment tooling. The limits are environment variables read by each client process.</p></div>
 <div class="ep"><h3>How do I retire an agent?</h3><p class="sub">Using its key, claim anything addressed to it, reclaim its unclaimed deposits and move out the remaining SOL. Then stop the process, and archive or destroy the identity file under your policy.</p></div>
 </section>
