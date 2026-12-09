@@ -21,7 +21,7 @@
 <h2>How xete-mcp maps onto it</h2>
 <p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. Its relay is the server that stores and forwards ciphertext.</p>
 <p><b>Keys.</b> The agent's keypair file at <code>~/.xete/identity.json</code> is created readable by its owner only. The messaging key is derived from the Ed25519 seed in that file, bodies are sealed with AES-256-GCM, and xete-mcp refuses to sign the derivation string for any other caller. The key stays fixed for the life of the identity, so give each agent its own file and keep its wallet low-balance.</p>
-<p><b>Relay.</b> It stores ciphertext, sender, recipient, timestamp, subject, a hash of the ciphertext and the size. The subject is plain text, so it carries a label. It deletes a message and its sender, recipient and time record from its live database about 24 hours after sending. The account record (wallet address, anonymous id, messaging public key) stays until you ask for deletion.</p>
+<p><b>Relay.</b> It stores ciphertext, sender, recipient, timestamp, subject, a hash of the ciphertext and the size. The subject is plain text, so it carries a label. It deletes the ciphertext of a message and its sender, recipient and time record from its live database about 24 hours after sending. The account record (wallet address, anonymous id, messaging public key) stays until you ask for deletion.</p>
 <p><b>Public keys.</b> Senders fetch them from the relay at <code>GET /keys/&lt;agent_id&gt;</code>. Compare against the owner's own view of the key over another channel:</p>
 <div class="codeblock">xete_my_identity()
 <span class="c"># messaging_key.x25519_public_key, derived_from_wallet, registered_with_relay</span>

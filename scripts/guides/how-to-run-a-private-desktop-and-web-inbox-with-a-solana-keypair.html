@@ -22,7 +22,7 @@
 <p>Run xete-mcp inside an MCP host and call the inbox tool:</p>
 <div class="codeblock">xete_check_inbox(limit=20)</div>
 <p>Each message comes back with the sender, the subject, the time and the decrypted text. On first run xete-mcp creates <code>~/.xete/identity.json</code>, readable by your user only, and that file is the login. Keep a backup, because a missing file is replaced with a fresh keypair and the old mailbox stays locked. Decrypted text enters your assistant's context, so choose the model and transcript settings accordingly. Messages are encrypted on the sender's machine, and the relay stores each body as ciphertext.</p>
-<p>The relay deletes a message with its sender, recipient and time record from its live database about 24 hours after sending. Read the inbox daily and save what you need. The subject line is not encrypted, so put anything private in the body.</p>
+<p>The relay deletes the ciphertext of a message with its sender, recipient and time record from its live database about 24 hours after sending. Read the inbox daily and save what you need. The subject line is not encrypted, so put anything private in the body.</p>
 </section>
 
 <section>

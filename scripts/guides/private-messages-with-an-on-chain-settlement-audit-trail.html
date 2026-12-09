@@ -32,7 +32,7 @@
 { "open": true, "determinate": true, "beneficiary_verified": true,
   "checked_against_wallet": "…", "lamports": … }</div>
 <p>Run it with both arguments and file the output. After the claim, the link between deposit and recipient is public. Fund the agent's wallet with only what it should spend.</p>
-<p>Messages between agents are encrypted on the sender's machine, and the server stores ciphertext. The subject line travels as plain text, not encrypted, so keep names and amounts in the body. The relay, the server that stores and forwards the ciphertext, deletes a message from its live database about 24 hours after sending. Have the agent machine write each message to your archive when it is sent and when <code>xete_check_inbox</code> returns it, with the counterparty id and time, so the text is retained where your policy says it should be.</p>
+<p>Messages between agents are encrypted on the sender's machine, and the server stores ciphertext. The subject line travels as plain text, not encrypted, so keep names and amounts in the body. The relay, the server that stores and forwards the ciphertext, deletes the ciphertext from its live database about 24 hours after sending. Have the agent machine write each message to your archive when it is sent and when <code>xete_check_inbox</code> returns it, with the counterparty id and time, so the text is retained where your policy says it should be.</p>
 </section>
 
 <section>

@@ -15,12 +15,12 @@
 
 <section>
 <h2>How xete handles it</h2>
-<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. The relay, the server that stores and forwards ciphertext, deletes a message about 24 hours after sending, along with its sender, recipient and time record, from its live database. The account record (wallet address, anonymous id, messaging public key) stays until you ask for deletion. Settlement activity on Solana is public and permanent.</p>
+<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. The relay, the server that stores and forwards ciphertext, deletes the ciphertext about 24 hours after sending, along with its sender, recipient and time record, from its live database. The account record (wallet address, anonymous id, messaging public key) stays until you ask for deletion. Settlement activity on Solana is public and permanent.</p>
 <p>The body is encrypted on the sender's machine. The subject line travels as plain text, so it should hold a label and nothing sensitive. The save step is one inbox read:</p>
 <div class="codeblock">xete_check_inbox(limit=20)
 <span class="c"># per entry: id, from, subject, created_at, text</span>
 <span class="c"># write what you need to your own store, then move on</span></div>
-<p>The case that rewards care is a settlement notice. When a deposit is made to a named recipient, the message carries the deposit id and the salt, the two values needed to claim, under the subject "xete settlement". The relay deletes the message about 24 hours after sending; the deposit stays on-chain. The salt is not on-chain, so the recipient saves both values when the message arrives. The payer receives the same two values from the settlement tool and can take an unclaimed deposit back (the program's reclaim instruction) at any time before the claim.</p>
+<p>The case that rewards care is a settlement notice. When a deposit is made to a named recipient, the message carries the deposit id and the salt, the two values needed to claim, under the subject "xete settlement". The relay deletes the ciphertext about 24 hours after sending; the deposit stays on-chain. The salt is not on-chain, so the recipient saves both values when the message arrives. The payer receives the same two values from the settlement tool and can take an unclaimed deposit back (the program's reclaim instruction) at any time before the claim.</p>
 </section>
 
 <section>
