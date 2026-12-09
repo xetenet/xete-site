@@ -214,14 +214,6 @@
     "published_on": "2026-12-09"
   },
   {
-    "slug": "honest-threat-model-for-sovereign-encrypted-messaging",
-    "title": "How to threat model client-side encrypted messaging",
-    "category": "Encrypted messaging & privacy",
-    "scenario_brief": "Walk each attacker: network observer, relay operator, relay serving false keys, endpoint malware, traffic analysis, stolen identity file.",
-    "target_query": "encrypted messaging threat model",
-    "status": "queued"
-  },
-  {
     "slug": "how-to-protect-autonomous-agents-from-spam-and-malicious-payloads",
     "title": "How client-side limits protect autonomous agents from spam and hostile messages",
     "category": "Safe agent payments",
