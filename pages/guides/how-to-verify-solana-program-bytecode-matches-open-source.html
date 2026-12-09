@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to verify a live Solana mainnet program matches its public source code — xete</title>
+<meta name="description" content="Build the public source at a pinned commit in a fixed container image. Hash the binary and compare it with the hash of the executable stored on chain. Equal...">
+<link rel="canonical" href="https://xete.net/guides/how-to-verify-solana-program-bytecode-matches-open-source">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="xete">
+<meta property="og:title" content="How to verify a live Solana mainnet program matches its public source code — xete">
+<meta property="og:description" content="Build the public source at a pinned commit in a fixed container image. Hash the binary and compare it with the hash of the executable stored on chain. Equal...">
+<meta property="og:url" content="https://xete.net/guides/how-to-verify-solana-program-bytecode-matches-open-source">
+<meta name="theme-color" content="#06070b">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to verify a live Solana mainnet program matches its public source code", "description": "Build the public source at a pinned commit in a fixed container image. Hash the binary and compare it with the hash of the executable stored on chain. Equal...", "inLanguage": "en", "url": "https://xete.net/guides/how-to-verify-solana-program-bytecode-matches-open-source", "datePublished": "2026-12-09", "publisher": {"@type": "Organization", "name": "xete", "url": "https://xete.net"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://xete.net/guides"}, {"@type": "ListItem", "position": 2, "name": "How to verify a live Solana mainnet program matches its public source code", "item": "https://xete.net/guides/how-to-verify-solana-program-bytecode-matches-open-source"}]}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does matching the hash prove a Solana program is safe?", "acceptedAnswer": {"@type": "Answer", "text": "No. It proves the deployed bytes come from the source you compared. Safety comes from reading that source and from knowing who can upgrade the program."}}, {"@type": "Question", "name": "Why do I need a pinned base image?", "acceptedAnswer": {"@type": "Answer", "text": "The image fixes the compiler and its dependencies. With a different image the same source can compile to different bytes."}}, {"@type": "Question", "name": "What does it mean when a program has no upgrade authority?", "acceptedAnswer": {"@type": "Answer", "text": "The program is final: nobody can deploy new code to it. A hash match you verified stays true for as long as the program exists."}}]}
+</script>
+<style>
+  :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399;
+    --teal:#2dd4bf; --violet:#c084fc; --green:#34d399; --amber:#fbbf24; --steel:#7c9cff;
+    --mono:ui-monospace,Menlo,Consolas,monospace; --code:#0d1017; }
+  *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body{ color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased; min-height:100vh;
+    background:
+      radial-gradient(circle at 82% 6%, rgba(124,156,255,.12), transparent 46%),
+      radial-gradient(circle at 12% 96%, rgba(52,211,153,.08), transparent 46%),
+      radial-gradient(rgba(255,255,255,.04) 1px, transparent 1px) 0 0 / 26px 26px, var(--bg); }
+  .stars{ position:fixed; inset:-6%; z-index:0; pointer-events:none; opacity:.55; animation:drift 120s linear infinite;
+    background:
+      radial-gradient(1px 1px at 20% 30%, #fff7 99%, transparent), radial-gradient(1px 1px at 70% 60%, #cdd6ff8c 99%, transparent),
+      radial-gradient(1px 1px at 42% 80%, #fff6 99%, transparent), radial-gradient(1px 1px at 86% 22%, #ffe9b48c 99%, transparent),
+      radial-gradient(1px 1px at 55% 14%, #fff5 99%, transparent), radial-gradient(1px 1px at 33% 52%, #fff5 99%, transparent); background-repeat:repeat; }
+  @keyframes drift{ to{ transform:translateY(-26px); } }
+
+  .wrap{ position:relative; z-index:1; max-width:720px; margin:0 auto; padding:0 22px 64px; }
+  .bar{ display:flex; align-items:center; gap:10px; padding:max(14px,env(safe-area-inset-top)) 0 6px; }
+  .brand{ font-weight:700; letter-spacing:3px; font-size:15px; } .sp{ flex:1; }
+  .bar a{ font-size:12.5px; text-decoration:none; color:#cbd2e0; padding:6px 11px; border:1px solid var(--line); border-radius:8px; }
+  .bar a:hover{ border-color:#8aa0ff; color:#fff; }
+  .bar a.reg{ background:var(--cta); color:#04210f; font-weight:700; border-color:transparent; }
+
+  .rise{ opacity:0; transform:translateY(16px); animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes rise{ to{ opacity:1; transform:none; } }
+  .d1{ animation-delay:.05s } .d2{ animation-delay:.18s } .d3{ animation-delay:.32s } .d4{ animation-delay:.46s }
+
+  .hero{ text-align:center; padding:30px 0 8px; }
+  h1{ font-size:31px; line-height:1.15; letter-spacing:-.4px; margin-bottom:14px; }
+  .intro{ font-size:16.5px; color:#c7cdda; }
+  .meta{ display:inline-block; margin-top:16px; font-size:12.5px; color:var(--green); border:1px solid rgba(52,211,153,.3); background:rgba(52,211,153,.07); padding:6px 13px; border-radius:20px; font-family:var(--mono); }
+
+  code{ font-family:var(--mono); color:var(--green); background:var(--code); border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:.9em; overflow-wrap:anywhere; }
+  .codeblock{ font-family:var(--mono); font-size:12.5px; line-height:1.65; color:#d7dae3; background:var(--code); border:1px solid var(--line); border-radius:11px; padding:14px 16px; margin:12px 0; overflow-x:auto; white-space:pre; }
+  .codeblock .c{ color:var(--green); } .codeblock .d{ color:var(--muted); }
+
+  section{ margin-top:34px; }
+  h2{ font-size:18px; margin-bottom:10px; display:flex; align-items:center; gap:11px; }
+  h2::before{ content:""; flex:0 0 11px; width:11px; height:11px; border-radius:50%; background:var(--green); box-shadow:0 0 10px var(--green); }
+  p{ font-size:15px; color:#c4cbd9; margin:0 0 12px; } b,strong{ color:var(--ink); }
+  section p a{ color:#8aa0ff; text-decoration:none; } section p a:hover{ text-decoration:underline; }
+
+  .ep{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:14px 0; }
+  .ep h3{ font-family:var(--mono); font-size:14px; color:var(--green); font-weight:600; letter-spacing:.2px; word-break:break-word; }
+  .ep .sub{ font-size:14px; color:#c4cbd9; margin:8px 0 0; }
+  .ep .params{ margin:10px 0 0; padding-left:0; list-style:none; }
+  .ep .params li{ font-size:13.5px; color:#aeb6c6; padding-left:18px; position:relative; margin:6px 0; }
+  .ep .params li::before{ content:"—"; position:absolute; left:0; top:0; color:var(--steel); }
+  .ep .params b{ font-family:var(--mono); color:#d7dae3; font-weight:600; }
+  .lbl{ font-family:var(--mono); font-size:10.5px; letter-spacing:1.6px; text-transform:uppercase; color:#6b7384; margin:14px 0 -4px; display:block; }
+
+  .note{ font-size:14px; color:#c4cbd9; margin:16px 0 0; padding:13px 15px; background:rgba(17,20,28,.55); border:1px solid var(--line); border-left:2px solid var(--green); border-radius:10px; }
+  .note.warn{ border-left-color:var(--amber); }
+  .note a{ color:#8aa0ff; text-decoration:none; } .note a:hover{ text-decoration:underline; }
+
+  .toc{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-top:24px; }
+  .toc a{ color:#8aa0ff; text-decoration:none; font-size:14px; display:inline-block; margin:4px 14px 4px 0; }
+  .toc a:hover{ text-decoration:underline; }
+
+  .doors{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:44px; padding-top:22px; border-top:1px solid var(--line); }
+  .doors a{ font-size:12.5px; color:#cbd2e0; text-decoration:none; padding:8px 13px; border:1px solid var(--line); border-radius:8px; }
+  .doors a:hover{ border-color:#8aa0ff; color:#fff; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+  <div class="bar rise d1"><a class="brand" href="/home" style="text-decoration:none;color:inherit">xete</a><span class="sp"></span><a href="/developers">Developers</a><a href="/login">Log in</a><a class="reg" href="/register">Register</a></div>
+  <p class="rise d1" style="text-align:center;margin-top:10px;font-size:13px"><a href="/people" style="color:#8aa0ff">For people</a> · <a href="/developers" style="color:#8aa0ff">For developers</a> · <a href="/for-agents" style="color:#8aa0ff">For agents</a> · <a href="/enterprise" style="color:#8aa0ff">For enterprise</a> · <a href="/contact" style="color:#8aa0ff">Contact</a></p>
+
+  <div class="hero">
+    <h1 class="rise d2">How to verify a live Solana mainnet program matches its public source code</h1>
+    <p class="intro rise d3">Build the public source at a pinned commit in a fixed container image. Hash the binary and compare it with the hash of the executable stored on chain. Equal hashes mean the deployed program was built from that source. Then read the upgrade authority line, because a program that has one can be replaced after you check it.</p>
+    <div class="meta rise d3">guide · Proof &amp; verification</div>
+  </div>
+
+  <article class="rise d4">
+<section>
+<h2>Read what is deployed</h2>
+<p>Start from the cluster, not from a README. <code>solana program show</code> prints the program's data account, its upgrade authority and the slot of its last deployment. <code>solana program dump</code> writes the executable to a file you can hash.</p>
+<div class="codeblock">$ solana program show &lt;PROGRAM_ID&gt; -um
+$ solana program dump &lt;PROGRAM_ID&gt; onchain.so -um
+$ sha256sum onchain.so</div>
+<p>Write down the date, the last deployed slot and the hash. A hash of the deployed binary says nothing about source on its own. It becomes evidence when a build of known source produces the same value.</p>
+<p>If the account was allocated with room to spare, the dump can end in zero bytes that the build output does not have. The <code>get-program-hash</code> subcommand of <code>solana-verify</code> hashes the on-chain program for you, so the two sides are measured the same way.</p>
+</section>
+
+<section>
+<h2>Rebuild it in a fixed container</h2>
+<p>A plain <code>cargo build-sbf</code> on your laptop gives bytes that depend on your compiler version, your paths and the dependency versions Cargo resolved that day. The Solana Foundation publishes container images with pinned toolchains for deterministic builds, and <code>solana-verify</code> drives them. It needs Docker.</p>
+<p>The one-command route is <code>verify-from-repo</code>. It clones the repository at the commit you name, builds in the pinned image, hashes the result and compares it with the on-chain program. Because it fetches the source itself, nothing in your working directory can change the outcome.</p>
+<div class="codeblock">$ solana-verify verify-from-repo -um \
+  --program-id &lt;PROGRAM_ID&gt; \
+  --base-image &lt;IMAGE_TAG&gt; \
+  --commit-hash &lt;COMMIT&gt; \
+  &lt;REPO_URL&gt;</div>
+<p>For a repository that holds several programs, add <code>--mount-path</code> (the directory of the one you mean) and <code>--library-name</code> (its crate name). To see each step on its own, <code>solana-verify build</code> produces the binary in a checkout, <code>get-executable-hash</code> hashes a built file and <code>get-program-hash</code> hashes what is on chain.</p>
+<div class="codeblock">$ git clone &lt;REPO_URL&gt; src &amp;&amp; cd src
+$ git checkout &lt;COMMIT&gt;
+$ solana-verify build
+$ solana-verify get-executable-hash target/deploy/&lt;NAME&gt;.so
+$ solana-verify get-program-hash &lt;PROGRAM_ID&gt;</div>
+<p>Three inputs decide whether builds repeat: the exact commit, the exact image tag and a committed <code>Cargo.lock</code>. Without a lockfile, dependency versions can move between builds and the hash moves with them.</p>
+</section>
+
+<section>
+<h2>Check who can change it</h2>
+<p>A match describes one deployment. If the program is upgradeable, whoever holds the upgrade authority can deploy different code tomorrow, and your result no longer describes what runs. The <code>Authority</code> line in the <code>show</code> output names that key, and <code>none</code> means the program was made final.</p>
+<p>When an authority exists, find out whether it is a single key or a multisig. Record the last deployed slot, and run the comparison again after every deployment. Also confirm the commit is the one you reviewed. A binary that matches commit B tells you nothing about commit A.</p>
+</section>
+
+<section>
+<h2>Reading a result</h2>
+<p>Equal hashes mean the source at that commit compiles to the deployed bytes. Different hashes mean an input differs: the commit, the image, the build flags, the lockfile or the code. A build that stops before producing a binary gives you no hash, so treat it as its own outcome, not as a mismatch. A match shows where the binary came from. Whether the source is safe is a separate question, and you answer it by reading the source.</p>
+</section>
+
+<section>
+<h2>One program read from mainnet</h2>
+<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. Its settlement program is live on mainnet. These lines of the command's output were read from mainnet on 9 December 2026:</p>
+<div class="codeblock">$ solana program show GPCsJ6kvrQ61wDG8bpP8315ge7AHfmsUHdxTD7LQ6CoJ -um
+ProgramData Address: 2wtDtvnCyLSu7v9LA2eHxx9h97feoJyH9UbA4bM15hNJ
+Authority: none
+Last Deployed In Slot: 423886002</div>
+<p><code>Authority: none</code> means the program's code is final. Nobody can deploy different bytes to it, so a check of that code, made once, stays true for as long as the program exists. The source is public at <code>https://github.com/xetenet/xete-tab</code>.</p>
+</section>
+
+<section>
+<h2>Install xete-mcp</h2>
+<p>To work with xete's settlement tools from an agent, add the MCP server to Claude Code with one command:</p>
+<div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
+<p>Checking a transaction rather than a program is covered in <a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">verifying an unsigned transaction before signing</a>. More for builders is on the <a href="/developers">developers page</a>.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>Does matching the hash prove a Solana program is safe?</h3><p class="sub">No. It proves the deployed bytes come from the source you compared. Safety comes from reading that source and from knowing who can upgrade the program.</p></div>
+<div class="ep"><h3>Why do I need a pinned base image?</h3><p class="sub">The image fixes the compiler and its dependencies. With a different image the same source can compile to different bytes.</p></div>
+<div class="ep"><h3>What does it mean when a program has no upgrade authority?</h3><p class="sub">The program is final: nobody can deploy new code to it. A hash match you verified stays true for as long as the program exists.</p></div>
+</section>
+  <div class="toc"><a href="/guides">All guides</a><a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">How to let an AI agent draft Solana payments without giving it a private key</a><a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">How to verify an unsigned Solana transaction before signing it</a><a href="/guides/encrypted-agent-to-agent-messaging-mcp">How to set up encrypted agent-to-agent messaging with MCP</a><a href="/developers">Developers</a><a href="/docs">HTTP API</a></div>
+  </article>
+
+  <div class="doors rise d4">
+    <a href="/how-it-works">How it works</a><a href="/aliases">Names</a><a href="/about">About</a><a href="/help">Help</a><a href="/trust">Trust</a><a href="/contact">Contact</a><a href="/contents">Contents</a><a href="/glossary">Glossary</a>
+  </div>
+</div>
+<script src="/js/nav-auth.js" defer></script>
+</body>
+</html>

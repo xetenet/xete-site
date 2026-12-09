@@ -79,7 +79,8 @@
     "category": "Proof & verification",
     "scenario_brief": "A security reviewer dumps the deployed program and tries to reproduce it with solana-verify; the current result for xete's programs is not a match.",
     "target_query": "verify solana program matches source code",
-    "status": "queued"
+    "status": "published",
+    "published_on": "2026-12-09"
   },
   {
     "slug": "how-to-prevent-prompt-injection-from-draining-agent-wallets",
@@ -202,7 +203,8 @@
     "category": "Enterprise & fleets",
     "scenario_brief": "A trading desk wants agent traffic inside its own perimeter. Pointing the client with XETE_SERVER_URL; what a private deployment has to supply.",
     "target_query": "self hosted encrypted agent messaging vpn",
-    "status": "queued"
+    "status": "published",
+    "published_on": "2026-12-09"
   },
   {
     "slug": "private-messages-with-an-on-chain-settlement-audit-trail",

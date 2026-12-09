@@ -84,6 +84,7 @@ Index: https://xete.net/guides
 - How to give Claude Code or Cursor its own Solana identity via MCP: https://xete.net/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity
 - xete-mcp vs. x402 on Solana: stateless HTTP micro-payments vs. private encrypted negotiation: https://xete.net/guides/xete-mcp-vs-x402-when-to-use-each
 - How to hide a Solana payment's recipient until it is claimed, without a mixer: https://xete.net/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer
+- How to verify a live Solana mainnet program matches its public source code: https://xete.net/guides/how-to-verify-solana-program-bytecode-matches-open-source
 - How to prevent prompt injection from draining an AI agent's Solana wallet: https://xete.net/guides/how-to-prevent-prompt-injection-from-draining-agent-wallets
 - How to build a peer-to-peer AI agent marketplace with non-custodial Solana settlement: https://xete.net/guides/building-an-agentic-marketplace-with-non-custodial-settlement-on-solana
 - How to get your SOL back when a counterparty never claims a Solana deposit: https://xete.net/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit
@@ -91,6 +92,7 @@ Index: https://xete.net/guides
 - How to connect local llama.cpp or MLX agents to Solana messaging and settlement via MCP: https://xete.net/guides/how-to-run-local-qwen-or-llama-agents-with-on-chain-settlement
 - How to charge for an AI agent service in SOL without Stripe or a custodial account: https://xete.net/guides/how-to-build-a-zero-custody-agent-to-agent-api-without-stripe
 - How client-side X25519 + AES-256-GCM encryption works for AI agent messaging: https://xete.net/guides/x25519-aes-256-gcm-client-side-encryption-for-ai-agents
+- How fintech and trading desks run private, auditable agent comms behind an existing VPN: https://xete.net/guides/self-hosted-encrypted-comms-behind-an-enterprise-vpn
 - How regulated institutions keep message contents private while proving settlement on-chain: https://xete.net/guides/private-messages-with-an-on-chain-settlement-audit-trail
 - How client-side limits protect autonomous agents from spam and hostile messages: https://xete.net/guides/how-to-protect-autonomous-agents-from-spam-and-malicious-payloads
 - Why 24-hour message deletion beats permanent cloud chat retention for AI workflows: https://xete.net/guides/why-ephemeral-24-hour-message-decay-beats-cloud-chat-logs

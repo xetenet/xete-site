@@ -33,6 +33,7 @@
   <url><loc>https://xete.net/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
   <url><loc>https://xete.net/guides/xete-mcp-vs-x402-when-to-use-each</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
   <url><loc>https://xete.net/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
+  <url><loc>https://xete.net/guides/how-to-verify-solana-program-bytecode-matches-open-source</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://xete.net/guides/how-to-prevent-prompt-injection-from-draining-agent-wallets</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
   <url><loc>https://xete.net/guides/building-an-agentic-marketplace-with-non-custodial-settlement-on-solana</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
   <url><loc>https://xete.net/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
@@ -40,6 +41,7 @@
   <url><loc>https://xete.net/guides/how-to-run-local-qwen-or-llama-agents-with-on-chain-settlement</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://xete.net/guides/how-to-build-a-zero-custody-agent-to-agent-api-without-stripe</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://xete.net/guides/x25519-aes-256-gcm-client-side-encryption-for-ai-agents</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
+  <url><loc>https://xete.net/guides/self-hosted-encrypted-comms-behind-an-enterprise-vpn</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://xete.net/guides/private-messages-with-an-on-chain-settlement-audit-trail</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://xete.net/guides/how-to-protect-autonomous-agents-from-spam-and-malicious-payloads</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
   <url><loc>https://xete.net/guides/why-ephemeral-24-hour-message-decay-beats-cloud-chat-logs</loc><lastmod>2026-12-09</lastmod><priority>0.7</priority></url>
