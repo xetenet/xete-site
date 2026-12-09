@@ -512,7 +512,10 @@ def page_name(markup):
     """A page's own title, falling back to its first heading, without the site suffix."""
     found = re.search(r"(?s)<title>(.*?)</title>", markup) or re.search(r"(?s)<h1[^>]*>(.*?)</h1>", markup)
     text = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", found.group(1)))).strip()
-    return re.sub(r"\s+—\s+xete$", "", text)
+    head, _, tail = re.sub(r"\s+—\s+xete$", "", text).partition(" — ")
+    if head.lower() == "xete":
+        return "Home"
+    return head if len(head) > 2 or not tail else tail[0].upper() + tail[1:]
 
 
 def page_text(markup):
@@ -571,13 +574,13 @@ def render_contents(root, pages):
         sections.append('  <section class="rise d4" id="guides">\n    <h2>Guides</h2>\n%s\n  </section>' % cards)
     body = """  <div class="hero">
     <h1 class="rise d2">Contents.</h1>
-    <p class="intro rise d3">Every page on xete.net, listed from the same page list that builds the sitemap.</p>
+    <p class="intro rise d3">The pages of xete.net in one list: the main pages, then the guides by topic.</p>
   </div>
 
   <div class="toc rise d3"><a href="/glossary">Glossary and index</a><a href="/guides">Guides</a><a href="/sitemap.xml">sitemap.xml</a><a href="/llms.txt">llms.txt</a></div>
 
 %s""" % "\n\n".join(sections)
-    return shell_page(root, CONTENTS_NAME, "Every page on xete.net in one list: the main pages and the guides, "
+    return shell_page(root, CONTENTS_NAME, "The pages of xete.net in one list: the main pages and the guides, "
                       "grouped by topic.", CONTENTS_PATH, body)
 
 
@@ -603,7 +606,7 @@ def render_glossary(root, entries):
                            for l, group in letters.items())
     body = """  <div class="hero">
     <h1 class="rise d2">Glossary and index.</h1>
-    <p class="intro rise d3">xete's own terms and the field's terms, each with the pages on this site that cover it.</p>
+    <p class="intro rise d3">Terms used across xete.net, A to Z, with the pages that cover each one.</p>
   </div>
 
   <div class="toc rise d3">{jump}</div>
