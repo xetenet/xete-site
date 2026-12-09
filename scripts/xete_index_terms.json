@@ -3,7 +3,6 @@
  {"term": "Agent identity", "match": "agent identit(?:y|ies)|agent[ _]ids?", "def": "What an AI agent uses to prove who it is and to be addressed by others: a unique identifier plus a credential tied to it, such as a key pair or a token from an identity provider. Also called an agent ID."},
  {"term": "Claude Code", "def": "Anthropic's coding agent for the terminal and IDE. It connects to outside tools through MCP servers."},
  {"term": "Content hash", "match": "content[ _]hash", "def": "A cryptographic hash of a piece of data, used to identify it and to detect any change to it."},
- {"term": "Cursor", "match": "\\bCursor\\b", "cs": true, "def": "An AI coding tool that connects to outside tools through MCP servers."},
  {"term": "Deposit id", "match": "deposit ids?|escrow_id", "def": "The identifier of one deposit held by a settlement program. The claim and the reclaim both refer to it."},
  {"term": "Durable nonce", "def": "A Solana mechanism that puts a value stored in a nonce account where a transaction's recent blockhash would go. The transaction stays valid until that stored value is advanced; an ordinary recent blockhash expires after 150 slots."},
  {"term": "ed25519", "def": "The EdDSA signature scheme on the edwards25519 curve, set out in RFC 8032. Solana uses it for account keys and transaction signatures."},
