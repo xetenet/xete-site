@@ -23,4 +23,15 @@
   <url><loc>https://xete.net/mobile-app/ios</loc><lastmod>2026-08-01</lastmod><priority>0.6</priority></url>
   <url><loc>https://xete.net/explore</loc><lastmod>2026-08-01</lastmod><priority>0.6</priority></url>
   <url><loc>https://xete.net/tour</loc><lastmod>2026-08-01</lastmod><priority>0.6</priority></url>
+  <url><loc>https://xete.net/guides</loc><lastmod>2026-12-08</lastmod><priority>0.8</priority></url>
+  <url><loc>https://xete.net/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
+  <url><loc>https://xete.net/guides/how-to-verify-an-unsigned-solana-transaction-before-signing</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
+  <url><loc>https://xete.net/guides/encrypted-agent-to-agent-messaging-mcp</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
+  <url><loc>https://xete.net/guides/how-two-ai-agents-negotiate-and-settle-on-solana</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
+  <url><loc>https://xete.net/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
+  <url><loc>https://xete.net/guides/xete-mcp-vs-x402-when-to-use-each</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
+  <url><loc>https://xete.net/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
+  <url><loc>https://xete.net/guides/how-to-prevent-prompt-injection-from-draining-agent-wallets</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
+  <url><loc>https://xete.net/guides/building-an-agentic-marketplace-with-non-custodial-settlement-on-solana</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
+  <url><loc>https://xete.net/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit</loc><lastmod>2026-12-08</lastmod><priority>0.7</priority></url>
 </urlset>

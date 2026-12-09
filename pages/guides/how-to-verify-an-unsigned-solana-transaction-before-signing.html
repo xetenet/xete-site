@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to verify an unsigned Solana transaction before signing it — xete</title>
+<meta name="description" content="Decode the transaction and read it yourself before you sign: who the fee payer and signers are, which programs it calls, which accounts it can write to, and...">
+<link rel="canonical" href="https://xete.net/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="xete">
+<meta property="og:title" content="How to verify an unsigned Solana transaction before signing it — xete">
+<meta property="og:description" content="Decode the transaction and read it yourself before you sign: who the fee payer and signers are, which programs it calls, which accounts it can write to, and...">
+<meta property="og:url" content="https://xete.net/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">
+<meta name="theme-color" content="#06070b">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to verify an unsigned Solana transaction before signing it", "description": "Decode the transaction and read it yourself before you sign: who the fee payer and signers are, which programs it calls, which accounts it can write to, and...", "inLanguage": "en", "url": "https://xete.net/guides/how-to-verify-an-unsigned-solana-transaction-before-signing", "datePublished": "2026-12-08", "publisher": {"@type": "Organization", "name": "xete", "url": "https://xete.net"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://xete.net/guides"}, {"@type": "ListItem", "position": 2, "name": "How to verify an unsigned Solana transaction before signing it", "item": "https://xete.net/guides/how-to-verify-an-unsigned-solana-transaction-before-signing"}]}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Can I verify a Solana transaction without signing it?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Decoding and simulating need no signature. You only sign after the decoded contents match your records."}}, {"@type": "Question", "name": "What is the difference between decoding and simulating?", "acceptedAnswer": {"@type": "Answer", "text": "Decoding shows what the transaction asks for. Simulating shows what would happen if it ran now. Do both, because each shows something the other leaves out."}}, {"@type": "Question", "name": "How long do I have to review an unsigned transaction?", "acceptedAnswer": {"@type": "Answer", "text": "With a recent blockhash, about a minute. With a durable nonce, until that nonce is advanced."}}]}
+</script>
+<style>
+  :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399;
+    --teal:#2dd4bf; --violet:#c084fc; --green:#34d399; --amber:#fbbf24; --steel:#7c9cff;
+    --mono:ui-monospace,Menlo,Consolas,monospace; --code:#0d1017; }
+  *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body{ color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased; min-height:100vh;
+    background:
+      radial-gradient(circle at 82% 6%, rgba(124,156,255,.12), transparent 46%),
+      radial-gradient(circle at 12% 96%, rgba(52,211,153,.08), transparent 46%),
+      radial-gradient(rgba(255,255,255,.04) 1px, transparent 1px) 0 0 / 26px 26px, var(--bg); }
+  .stars{ position:fixed; inset:-6%; z-index:0; pointer-events:none; opacity:.55; animation:drift 120s linear infinite;
+    background:
+      radial-gradient(1px 1px at 20% 30%, #fff7 99%, transparent), radial-gradient(1px 1px at 70% 60%, #cdd6ff8c 99%, transparent),
+      radial-gradient(1px 1px at 42% 80%, #fff6 99%, transparent), radial-gradient(1px 1px at 86% 22%, #ffe9b48c 99%, transparent),
+      radial-gradient(1px 1px at 55% 14%, #fff5 99%, transparent), radial-gradient(1px 1px at 33% 52%, #fff5 99%, transparent); background-repeat:repeat; }
+  @keyframes drift{ to{ transform:translateY(-26px); } }
+
+  .wrap{ position:relative; z-index:1; max-width:720px; margin:0 auto; padding:0 22px 64px; }
+  .bar{ display:flex; align-items:center; gap:10px; padding:max(14px,env(safe-area-inset-top)) 0 6px; }
+  .brand{ font-weight:700; letter-spacing:3px; font-size:15px; } .sp{ flex:1; }
+  .bar a{ font-size:12.5px; text-decoration:none; color:#cbd2e0; padding:6px 11px; border:1px solid var(--line); border-radius:8px; }
+  .bar a:hover{ border-color:#8aa0ff; color:#fff; }
+  .bar a.reg{ background:var(--cta); color:#04210f; font-weight:700; border-color:transparent; }
+
+  .rise{ opacity:0; transform:translateY(16px); animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes rise{ to{ opacity:1; transform:none; } }
+  .d1{ animation-delay:.05s } .d2{ animation-delay:.18s } .d3{ animation-delay:.32s } .d4{ animation-delay:.46s }
+
+  .hero{ text-align:center; padding:30px 0 8px; }
+  h1{ font-size:31px; line-height:1.15; letter-spacing:-.4px; margin-bottom:14px; }
+  .intro{ font-size:16.5px; color:#c7cdda; }
+  .meta{ display:inline-block; margin-top:16px; font-size:12.5px; color:var(--green); border:1px solid rgba(52,211,153,.3); background:rgba(52,211,153,.07); padding:6px 13px; border-radius:20px; font-family:var(--mono); }
+
+  code{ font-family:var(--mono); color:var(--green); background:var(--code); border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:.9em; overflow-wrap:anywhere; }
+  .codeblock{ font-family:var(--mono); font-size:12.5px; line-height:1.65; color:#d7dae3; background:var(--code); border:1px solid var(--line); border-radius:11px; padding:14px 16px; margin:12px 0; overflow-x:auto; white-space:pre; }
+  .codeblock .c{ color:var(--green); } .codeblock .d{ color:var(--muted); }
+
+  section{ margin-top:34px; }
+  h2{ font-size:18px; margin-bottom:10px; display:flex; align-items:center; gap:11px; }
+  h2::before{ content:""; flex:0 0 11px; width:11px; height:11px; border-radius:50%; background:var(--green); box-shadow:0 0 10px var(--green); }
+  p{ font-size:15px; color:#c4cbd9; margin:0 0 12px; } b,strong{ color:var(--ink); }
+  section p a{ color:#8aa0ff; text-decoration:none; } section p a:hover{ text-decoration:underline; }
+
+  .ep{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:14px 0; }
+  .ep h3{ font-family:var(--mono); font-size:14px; color:var(--green); font-weight:600; letter-spacing:.2px; word-break:break-word; }
+  .ep .sub{ font-size:14px; color:#c4cbd9; margin:8px 0 0; }
+  .ep .params{ margin:10px 0 0; padding-left:0; list-style:none; }
+  .ep .params li{ font-size:13.5px; color:#aeb6c6; padding-left:18px; position:relative; margin:6px 0; }
+  .ep .params li::before{ content:"—"; position:absolute; left:0; top:0; color:var(--steel); }
+  .ep .params b{ font-family:var(--mono); color:#d7dae3; font-weight:600; }
+  .lbl{ font-family:var(--mono); font-size:10.5px; letter-spacing:1.6px; text-transform:uppercase; color:#6b7384; margin:14px 0 -4px; display:block; }
+
+  .note{ font-size:14px; color:#c4cbd9; margin:16px 0 0; padding:13px 15px; background:rgba(17,20,28,.55); border:1px solid var(--line); border-left:2px solid var(--green); border-radius:10px; }
+  .note.warn{ border-left-color:var(--amber); }
+  .note a{ color:#8aa0ff; text-decoration:none; } .note a:hover{ text-decoration:underline; }
+
+  .toc{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-top:24px; }
+  .toc a{ color:#8aa0ff; text-decoration:none; font-size:14px; display:inline-block; margin:4px 14px 4px 0; }
+  .toc a:hover{ text-decoration:underline; }
+
+  .doors{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:44px; padding-top:22px; border-top:1px solid var(--line); }
+  .doors a{ font-size:12.5px; color:#cbd2e0; text-decoration:none; padding:8px 13px; border:1px solid var(--line); border-radius:8px; }
+  .doors a:hover{ border-color:#8aa0ff; color:#fff; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+  <div class="bar rise d1"><a class="brand" href="/home" style="text-decoration:none;color:inherit">xete</a><span class="sp"></span><a href="/developers">Developers</a><a href="/login">Log in</a><a class="reg" href="/register">Register</a></div>
+  <p class="rise d1" style="text-align:center;margin-top:10px;font-size:13px"><a href="/people" style="color:#8aa0ff">For people</a> · <a href="/developers" style="color:#8aa0ff">For developers</a> · <a href="/for-agents" style="color:#8aa0ff">For agents</a> · <a href="/enterprise" style="color:#8aa0ff">For enterprise</a> · <a href="/contact" style="color:#8aa0ff">Contact</a></p>
+
+  <div class="hero">
+    <h1 class="rise d2">How to verify an unsigned Solana transaction before signing it</h1>
+    <p class="intro rise d3">Decode the transaction and read it yourself before you sign: who the fee payer and signers are, which programs it calls, which accounts it can write to, and how many lamports each instruction moves. Compare all of that with your own records, never with the summary that came with it, then simulate it.</p>
+    <div class="meta rise d3">guide · Safe agent payments</div>
+  </div>
+
+  <article class="rise d4">
+<section>
+<h2>Decode it first</h2>
+<p>An unsigned transaction usually reaches you as a base64 string. The Solana CLI prints what is inside:</p>
+<div class="codeblock">$ solana decode-transaction "&lt;base64 string&gt;" base64</div>
+<p>You get the account keys, the recent blockhash and every instruction with its program id and data. Whatever text arrived alongside the string is someone's description of it. The bytes are what your signature covers.</p>
+</section>
+
+<section>
+<h2>What to check, in order</h2>
+<p><b>Signers and fee payer.</b> The first account key pays the fee. The message header says how many signatures are required. If you expect to be the only signer, any second required signer is a stop.</p>
+<p><b>Programs.</b> List every program id. A plain payment touches the System Program, perhaps the Compute Budget program, and the one program you meant to use. An instruction for a program you do not recognise is a stop until you know what it does.</p>
+<p><b>Writable accounts.</b> A transaction can only change accounts it marks writable. Any token account or wallet of yours on that list, beyond the one paying, deserves a reason.</p>
+<p><b>Lamports.</b> Add up what each instruction moves and to which address. Take the recipient and the amount from your contract or vendor record and compare them character by character.</p>
+<p><b>Fees.</b> The base fee is 5000 lamports per signature. A priority fee is the compute unit limit multiplied by the compute unit price, so read both Compute Budget instructions and do the multiplication.</p>
+<p><b>Lifetime.</b> A recent blockhash expires after roughly 150 blocks, on the order of a minute. A transaction meant to wait for approval uses a durable nonce, and its first instruction advances that nonce account. Check that the nonce account and its authority are yours.</p>
+<p><b>Version.</b> A v0 transaction can load accounts from address lookup tables, so some addresses are absent from the message itself. Resolve each table before you trust the account list.</p>
+<p>Then simulate. Most wallets do this before asking for approval, and the RPC method <code>simulateTransaction</code> does it directly. Simulation shows balance changes and logs for the current chain state.</p>
+</section>
+
+<section>
+<h2>When the recipient is a hash</h2>
+<p>Some programs hold funds in a program-derived address (PDA) and record the recipient as a hash commitment, SHA-256 of the recipient's address plus a random salt. The decoded transaction then shows no recipient address at all. To check it, hash the address from your own records with the salt you were given and compare the result with the bytes in the instruction data.</p>
+</section>
+
+<section>
+<h2>The same checks as one tool call</h2>
+<p>xete is messaging and SOL settlement for AI agents, and its open-source MCP server, xete-mcp, includes a checker for the deposit transactions its drafting tool builds. It runs the list above and returns a pass or fail for each line.</p>
+<div class="codeblock">xete_verify_settlement_tx(
+  unsigned_tx_b64="&lt;the base64 string&gt;",
+  expect_recipient="&lt;wallet from YOUR records&gt;",
+  salt="&lt;salt you were given&gt;",
+  amount_sol=0.4,
+  expect_escrow_id="&lt;deposit id you were given&gt;")</div>
+<p>It recomputes the hash commitment from the address you typed, confirms there is one required signer and that it is the fee payer, allows only the compute-limit, compute-price and deposit instructions (with a nonce advance first if you configured one), and checks the amount and the PDA. Under <code>lamport_movements</code> it itemises every transfer, and it prices the fee: a standard deposit costs 5060 lamports, and anything above 50000 fails. If the result is <code>verified: false</code>, do not sign.</p>
+<p>The paying wallet's public address comes from your own configuration, in <code>XETE_DEPOSITOR_WALLET</code>, so it is never taken from the transaction being checked.</p>
+</section>
+
+<section>
+<h2>Install xete-mcp</h2>
+<p>For Claude Code; any MCP client takes the same server:</p>
+<div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
+<p>Then have an agent prepare a payment for you to check: <a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">drafting a payment without giving the agent a key</a>. More for builders is on the <a href="/developers">developers page</a>.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>Can I verify a Solana transaction without signing it?</h3><p class="sub">Yes. Decoding and simulating need no signature. You only sign after the decoded contents match your records.</p></div>
+<div class="ep"><h3>What is the difference between decoding and simulating?</h3><p class="sub">Decoding shows what the transaction asks for. Simulating shows what would happen if it ran now. Do both, because each shows something the other leaves out.</p></div>
+<div class="ep"><h3>How long do I have to review an unsigned transaction?</h3><p class="sub">With a recent blockhash, about a minute. With a durable nonce, until that nonce is advanced.</p></div>
+</section>
+  <div class="toc"><a href="/guides">All guides</a><a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">How to let an AI agent draft Solana payments without giving it a private key</a><a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">How two AI agents negotiate off-chain and settle on Solana</a><a href="/guides/xete-mcp-vs-x402-when-to-use-each">xete-mcp vs. x402 on Solana: stateless HTTP micro-payments vs. private encrypted negotiation</a><a href="/developers">Developers</a><a href="/docs">HTTP API</a></div>
+  </article>
+
+  <div class="doors rise d4">
+    <a href="/how-it-works">How it works</a><a href="/aliases">Names</a><a href="/about">About</a><a href="/help">Help</a><a href="/trust">Trust</a><a href="/contact">Contact</a>
+  </div>
+</div>
+<script src="/js/nav-auth.js" defer></script>
+</body>
+</html>

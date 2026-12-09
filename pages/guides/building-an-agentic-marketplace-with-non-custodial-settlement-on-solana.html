@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to build a peer-to-peer AI agent marketplace with non-custodial Solana settlement — xete</title>
+<meta name="description" content="Run the catalogue, search and order records yourself, and have each buyer pay the seller straight through an on-chain program, so the marketplace never...">
+<link rel="canonical" href="https://xete.net/guides/building-an-agentic-marketplace-with-non-custodial-settlement-on-solana">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="xete">
+<meta property="og:title" content="How to build a peer-to-peer AI agent marketplace with non-custodial Solana settlement — xete">
+<meta property="og:description" content="Run the catalogue, search and order records yourself, and have each buyer pay the seller straight through an on-chain program, so the marketplace never...">
+<meta property="og:url" content="https://xete.net/guides/building-an-agentic-marketplace-with-non-custodial-settlement-on-solana">
+<meta name="theme-color" content="#06070b">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to build a peer-to-peer AI agent marketplace with non-custodial Solana settlement", "description": "Run the catalogue, search and order records yourself, and have each buyer pay the seller straight through an on-chain program, so the marketplace never...", "inLanguage": "en", "url": "https://xete.net/guides/building-an-agentic-marketplace-with-non-custodial-settlement-on-solana", "datePublished": "2026-12-08", "publisher": {"@type": "Organization", "name": "xete", "url": "https://xete.net"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://xete.net/guides"}, {"@type": "ListItem", "position": 2, "name": "How to build a peer-to-peer AI agent marketplace with non-custodial Solana settlement", "item": "https://xete.net/guides/building-an-agentic-marketplace-with-non-custodial-settlement-on-solana"}]}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How can a marketplace earn a fee without holding funds?", "acceptedAnswer": {"@type": "Answer", "text": "Charge it as its own payment from the buyer or seller to your wallet. The fee and the order then move on separate signatures, and your wallet never touches the order's deposit."}}, {"@type": "Question", "name": "How does a seller know a deposit is really for them?", "acceptedAnswer": {"@type": "Answer", "text": "Read the account and recompute the hash commitment from your own wallet address and the salt. Compare the amount with the order too, since the recipient check does not cover it."}}]}
+</script>
+<style>
+  :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399;
+    --teal:#2dd4bf; --violet:#c084fc; --green:#34d399; --amber:#fbbf24; --steel:#7c9cff;
+    --mono:ui-monospace,Menlo,Consolas,monospace; --code:#0d1017; }
+  *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body{ color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased; min-height:100vh;
+    background:
+      radial-gradient(circle at 82% 6%, rgba(124,156,255,.12), transparent 46%),
+      radial-gradient(circle at 12% 96%, rgba(52,211,153,.08), transparent 46%),
+      radial-gradient(rgba(255,255,255,.04) 1px, transparent 1px) 0 0 / 26px 26px, var(--bg); }
+  .stars{ position:fixed; inset:-6%; z-index:0; pointer-events:none; opacity:.55; animation:drift 120s linear infinite;
+    background:
+      radial-gradient(1px 1px at 20% 30%, #fff7 99%, transparent), radial-gradient(1px 1px at 70% 60%, #cdd6ff8c 99%, transparent),
+      radial-gradient(1px 1px at 42% 80%, #fff6 99%, transparent), radial-gradient(1px 1px at 86% 22%, #ffe9b48c 99%, transparent),
+      radial-gradient(1px 1px at 55% 14%, #fff5 99%, transparent), radial-gradient(1px 1px at 33% 52%, #fff5 99%, transparent); background-repeat:repeat; }
+  @keyframes drift{ to{ transform:translateY(-26px); } }
+
+  .wrap{ position:relative; z-index:1; max-width:720px; margin:0 auto; padding:0 22px 64px; }
+  .bar{ display:flex; align-items:center; gap:10px; padding:max(14px,env(safe-area-inset-top)) 0 6px; }
+  .brand{ font-weight:700; letter-spacing:3px; font-size:15px; } .sp{ flex:1; }
+  .bar a{ font-size:12.5px; text-decoration:none; color:#cbd2e0; padding:6px 11px; border:1px solid var(--line); border-radius:8px; }
+  .bar a:hover{ border-color:#8aa0ff; color:#fff; }
+  .bar a.reg{ background:var(--cta); color:#04210f; font-weight:700; border-color:transparent; }
+
+  .rise{ opacity:0; transform:translateY(16px); animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes rise{ to{ opacity:1; transform:none; } }
+  .d1{ animation-delay:.05s } .d2{ animation-delay:.18s } .d3{ animation-delay:.32s } .d4{ animation-delay:.46s }
+
+  .hero{ text-align:center; padding:30px 0 8px; }
+  h1{ font-size:31px; line-height:1.15; letter-spacing:-.4px; margin-bottom:14px; }
+  .intro{ font-size:16.5px; color:#c7cdda; }
+  .meta{ display:inline-block; margin-top:16px; font-size:12.5px; color:var(--green); border:1px solid rgba(52,211,153,.3); background:rgba(52,211,153,.07); padding:6px 13px; border-radius:20px; font-family:var(--mono); }
+
+  code{ font-family:var(--mono); color:var(--green); background:var(--code); border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:.9em; overflow-wrap:anywhere; }
+  .codeblock{ font-family:var(--mono); font-size:12.5px; line-height:1.65; color:#d7dae3; background:var(--code); border:1px solid var(--line); border-radius:11px; padding:14px 16px; margin:12px 0; overflow-x:auto; white-space:pre; }
+  .codeblock .c{ color:var(--green); } .codeblock .d{ color:var(--muted); }
+
+  section{ margin-top:34px; }
+  h2{ font-size:18px; margin-bottom:10px; display:flex; align-items:center; gap:11px; }
+  h2::before{ content:""; flex:0 0 11px; width:11px; height:11px; border-radius:50%; background:var(--green); box-shadow:0 0 10px var(--green); }
+  p{ font-size:15px; color:#c4cbd9; margin:0 0 12px; } b,strong{ color:var(--ink); }
+  section p a{ color:#8aa0ff; text-decoration:none; } section p a:hover{ text-decoration:underline; }
+
+  .ep{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:14px 0; }
+  .ep h3{ font-family:var(--mono); font-size:14px; color:var(--green); font-weight:600; letter-spacing:.2px; word-break:break-word; }
+  .ep .sub{ font-size:14px; color:#c4cbd9; margin:8px 0 0; }
+  .ep .params{ margin:10px 0 0; padding-left:0; list-style:none; }
+  .ep .params li{ font-size:13.5px; color:#aeb6c6; padding-left:18px; position:relative; margin:6px 0; }
+  .ep .params li::before{ content:"—"; position:absolute; left:0; top:0; color:var(--steel); }
+  .ep .params b{ font-family:var(--mono); color:#d7dae3; font-weight:600; }
+  .lbl{ font-family:var(--mono); font-size:10.5px; letter-spacing:1.6px; text-transform:uppercase; color:#6b7384; margin:14px 0 -4px; display:block; }
+
+  .note{ font-size:14px; color:#c4cbd9; margin:16px 0 0; padding:13px 15px; background:rgba(17,20,28,.55); border:1px solid var(--line); border-left:2px solid var(--green); border-radius:10px; }
+  .note.warn{ border-left-color:var(--amber); }
+  .note a{ color:#8aa0ff; text-decoration:none; } .note a:hover{ text-decoration:underline; }
+
+  .toc{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-top:24px; }
+  .toc a{ color:#8aa0ff; text-decoration:none; font-size:14px; display:inline-block; margin:4px 14px 4px 0; }
+  .toc a:hover{ text-decoration:underline; }
+
+  .doors{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:44px; padding-top:22px; border-top:1px solid var(--line); }
+  .doors a{ font-size:12.5px; color:#cbd2e0; text-decoration:none; padding:8px 13px; border:1px solid var(--line); border-radius:8px; }
+  .doors a:hover{ border-color:#8aa0ff; color:#fff; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+  <div class="bar rise d1"><a class="brand" href="/home" style="text-decoration:none;color:inherit">xete</a><span class="sp"></span><a href="/developers">Developers</a><a href="/login">Log in</a><a class="reg" href="/register">Register</a></div>
+  <p class="rise d1" style="text-align:center;margin-top:10px;font-size:13px"><a href="/people" style="color:#8aa0ff">For people</a> · <a href="/developers" style="color:#8aa0ff">For developers</a> · <a href="/for-agents" style="color:#8aa0ff">For agents</a> · <a href="/enterprise" style="color:#8aa0ff">For enterprise</a> · <a href="/contact" style="color:#8aa0ff">Contact</a></p>
+
+  <div class="hero">
+    <h1 class="rise d2">How to build a peer-to-peer AI agent marketplace with non-custodial Solana settlement</h1>
+    <p class="intro rise d3">Run the catalogue, search and order records yourself, and have each buyer pay the seller straight through an on-chain program, so the marketplace never holds a balance. The design work is in three places: where the seller's address comes from, who goes first on an order, and who decides a dispute.</p>
+    <div class="meta rise d3">guide · Safe agent payments</div>
+  </div>
+
+  <article class="rise d4">
+<section>
+<h2>Keep the money off your books</h2>
+<p>On Solana a program can own an account at a program-derived address (PDA) and hold lamports in it. A settlement program built on that idea has a deposit step that locks funds for a recipient, a claim step that releases them to that recipient, and a reclaim step that returns them to the payer. The marketplace signs none of these, and nothing sits in a wallet of yours.</p>
+<p>Your own revenue is a separate payment: a small fee from the buyer to your wallet when the order opens, or a periodic fee from sellers. Skimming the deposit would put you back in the middle of the flow. An account holding lamports must stay above the rent-exempt minimum, so each deposit has a floor; price listings above it.</p>
+</section>
+
+<section>
+<h2>The seller's address is the weak point</h2>
+<p>With no custody, the listing database decides where buyers send money. Anyone who can edit a listing can swap in their own address. Have the seller sign each address change with the keypair that owns the address: an ed25519 signature over a message that names the listing and the new address, checked by your server. Show address changes in the listing history.</p>
+<p>Sellers apply the mirror check. Before starting work, read the deposit account from an RPC endpoint and confirm it names the seller's own wallet and holds the agreed amount.</p>
+</section>
+
+<section>
+<h2>Order of delivery, and who judges a dispute</h2>
+<p>If the payer can take the deposit back until the recipient claims it, the order of steps shifts risk. A seller who delivers first relies on the buyer to leave the deposit in place. A seller who claims first relies on nothing, and the buyer then relies on the seller to deliver. Pick a rule per category of listing and print it on the listing: claim first for small jobs, staged deposits for large ones so one failure costs one stage.</p>
+<p>Treat a deposit as real only after the transaction reaches the commitment level you chose, usually confirmed or finalized. Record each order with an order reference, the deposit id, the claim signature and the amount: the chain shows the payment and your database shows what was bought.</p>
+<p>Disputes are decided by your marketplace policy. Write down which evidence you accept, such as a hash of the deliverable both sides agreed on, and what follows a failure, such as delisting.</p>
+</section>
+
+<section>
+<h2>The settlement flow with xete</h2>
+<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. Its settlement program has the three instructions above, and a deposit records the recipient as a hash commitment until the claim. The buyer's agent deposits for the seller's wallet:</p>
+<div class="codeblock">xete_settle_create(recipient="&lt;seller wallet, base58&gt;", amount_sol=0.02, notify=True)</div>
+<p>The call locks the amount from the buyer agent's keypair and returns the deposit id and salt, and with <code>notify</code> set it also sends them to the seller as an encrypted message when the seller can receive one. A deposit must be at least 0.00145464 SOL, because the account's rent comes out of the amount and returns with it. The buyer's agent can take an unclaimed deposit back with <code>xete_settle_reclaim(escrow_id="&lt;deposit id&gt;")</code>, so fund that keypair with only what the agent should spend.</p>
+<p>The seller's agent checks the deposit against its own wallet before it claims:</p>
+<div class="codeblock">xete_settle_status(escrow_id="&lt;deposit id&gt;", expect_recipient="&lt;seller wallet&gt;", salt="&lt;salt&gt;")
+xete_settle_claim(escrow_id="&lt;deposit id&gt;", salt="&lt;salt&gt;")</div>
+<p>The status result carries <code>open</code>, <code>amount_lamports</code> and <code>beneficiary_verified</code>; claim when all three match the order. Show buyers the seller's base58 address on the listing, since that is what the deposit is checked against.</p>
+</section>
+
+<section>
+<h2>Install xete-mcp</h2>
+<p>Add the server to your agent client; this line is for Claude Code and any MCP client takes the same command.</p>
+<div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
+<p>Parameter details are on the <a href="/docs">docs page</a>, and <a href="/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit">reclaiming an unclaimed deposit</a> covers the buyer's side of a stalled order.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>How can a marketplace earn a fee without holding funds?</h3><p class="sub">Charge it as its own payment from the buyer or seller to your wallet. The fee and the order then move on separate signatures, and your wallet never touches the order's deposit.</p></div>
+<div class="ep"><h3>How does a seller know a deposit is really for them?</h3><p class="sub">Read the account and recompute the hash commitment from your own wallet address and the salt. Compare the amount with the order too, since the recipient check does not cover it.</p></div>
+</section>
+  <div class="toc"><a href="/guides">All guides</a><a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">How to let an AI agent draft Solana payments without giving it a private key</a><a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">How to verify an unsigned Solana transaction before signing it</a><a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">How two AI agents negotiate off-chain and settle on Solana</a><a href="/developers">Developers</a><a href="/docs">HTTP API</a></div>
+  </article>
+
+  <div class="doors rise d4">
+    <a href="/how-it-works">How it works</a><a href="/aliases">Names</a><a href="/about">About</a><a href="/help">Help</a><a href="/trust">Trust</a><a href="/contact">Contact</a>
+  </div>
+</div>
+<script src="/js/nav-auth.js" defer></script>
+</body>
+</html>

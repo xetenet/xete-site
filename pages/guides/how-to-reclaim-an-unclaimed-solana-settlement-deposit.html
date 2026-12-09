@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How to get your SOL back when a counterparty never claims a Solana deposit — xete</title>
+<meta name="description" content="If the settlement program lets the payer withdraw before the recipient claims, the payer signs its reclaim instruction and the program closes the settlement...">
+<link rel="canonical" href="https://xete.net/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="xete">
+<meta property="og:title" content="How to get your SOL back when a counterparty never claims a Solana deposit — xete">
+<meta property="og:description" content="If the settlement program lets the payer withdraw before the recipient claims, the payer signs its reclaim instruction and the program closes the settlement...">
+<meta property="og:url" content="https://xete.net/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit">
+<meta name="theme-color" content="#06070b">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How to get your SOL back when a counterparty never claims a Solana deposit", "description": "If the settlement program lets the payer withdraw before the recipient claims, the payer signs its reclaim instruction and the program closes the settlement...", "inLanguage": "en", "url": "https://xete.net/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit", "datePublished": "2026-12-08", "publisher": {"@type": "Organization", "name": "xete", "url": "https://xete.net"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://xete.net/guides"}, {"@type": "ListItem", "position": 2, "name": "How to get your SOL back when a counterparty never claims a Solana deposit", "item": "https://xete.net/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit"}]}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How long do I have to reclaim an unclaimed deposit?", "acceptedAnswer": {"@type": "Answer", "text": "The payer can reclaim at any time before the recipient claims. The agreement with the counterparty decides when you should."}}, {"@type": "Question", "name": "Do I get the rent back too?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Closing the account returns its whole balance to the payer, including the rent-exempt reserve that came out of the deposit."}}, {"@type": "Question", "name": "What if the recipient claims while I reclaim?", "acceptedAnswer": {"@type": "Answer", "text": "Whichever transaction the cluster processes first wins, and the other fails. Check the account state after confirmation to see which one it was."}}]}
+</script>
+<style>
+  :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399;
+    --teal:#2dd4bf; --violet:#c084fc; --green:#34d399; --amber:#fbbf24; --steel:#7c9cff;
+    --mono:ui-monospace,Menlo,Consolas,monospace; --code:#0d1017; }
+  *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body{ color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased; min-height:100vh;
+    background:
+      radial-gradient(circle at 82% 6%, rgba(124,156,255,.12), transparent 46%),
+      radial-gradient(circle at 12% 96%, rgba(52,211,153,.08), transparent 46%),
+      radial-gradient(rgba(255,255,255,.04) 1px, transparent 1px) 0 0 / 26px 26px, var(--bg); }
+  .stars{ position:fixed; inset:-6%; z-index:0; pointer-events:none; opacity:.55; animation:drift 120s linear infinite;
+    background:
+      radial-gradient(1px 1px at 20% 30%, #fff7 99%, transparent), radial-gradient(1px 1px at 70% 60%, #cdd6ff8c 99%, transparent),
+      radial-gradient(1px 1px at 42% 80%, #fff6 99%, transparent), radial-gradient(1px 1px at 86% 22%, #ffe9b48c 99%, transparent),
+      radial-gradient(1px 1px at 55% 14%, #fff5 99%, transparent), radial-gradient(1px 1px at 33% 52%, #fff5 99%, transparent); background-repeat:repeat; }
+  @keyframes drift{ to{ transform:translateY(-26px); } }
+
+  .wrap{ position:relative; z-index:1; max-width:720px; margin:0 auto; padding:0 22px 64px; }
+  .bar{ display:flex; align-items:center; gap:10px; padding:max(14px,env(safe-area-inset-top)) 0 6px; }
+  .brand{ font-weight:700; letter-spacing:3px; font-size:15px; } .sp{ flex:1; }
+  .bar a{ font-size:12.5px; text-decoration:none; color:#cbd2e0; padding:6px 11px; border:1px solid var(--line); border-radius:8px; }
+  .bar a:hover{ border-color:#8aa0ff; color:#fff; }
+  .bar a.reg{ background:var(--cta); color:#04210f; font-weight:700; border-color:transparent; }
+
+  .rise{ opacity:0; transform:translateY(16px); animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes rise{ to{ opacity:1; transform:none; } }
+  .d1{ animation-delay:.05s } .d2{ animation-delay:.18s } .d3{ animation-delay:.32s } .d4{ animation-delay:.46s }
+
+  .hero{ text-align:center; padding:30px 0 8px; }
+  h1{ font-size:31px; line-height:1.15; letter-spacing:-.4px; margin-bottom:14px; }
+  .intro{ font-size:16.5px; color:#c7cdda; }
+  .meta{ display:inline-block; margin-top:16px; font-size:12.5px; color:var(--green); border:1px solid rgba(52,211,153,.3); background:rgba(52,211,153,.07); padding:6px 13px; border-radius:20px; font-family:var(--mono); }
+
+  code{ font-family:var(--mono); color:var(--green); background:var(--code); border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:.9em; overflow-wrap:anywhere; }
+  .codeblock{ font-family:var(--mono); font-size:12.5px; line-height:1.65; color:#d7dae3; background:var(--code); border:1px solid var(--line); border-radius:11px; padding:14px 16px; margin:12px 0; overflow-x:auto; white-space:pre; }
+  .codeblock .c{ color:var(--green); } .codeblock .d{ color:var(--muted); }
+
+  section{ margin-top:34px; }
+  h2{ font-size:18px; margin-bottom:10px; display:flex; align-items:center; gap:11px; }
+  h2::before{ content:""; flex:0 0 11px; width:11px; height:11px; border-radius:50%; background:var(--green); box-shadow:0 0 10px var(--green); }
+  p{ font-size:15px; color:#c4cbd9; margin:0 0 12px; } b,strong{ color:var(--ink); }
+  section p a{ color:#8aa0ff; text-decoration:none; } section p a:hover{ text-decoration:underline; }
+
+  .ep{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:14px 0; }
+  .ep h3{ font-family:var(--mono); font-size:14px; color:var(--green); font-weight:600; letter-spacing:.2px; word-break:break-word; }
+  .ep .sub{ font-size:14px; color:#c4cbd9; margin:8px 0 0; }
+  .ep .params{ margin:10px 0 0; padding-left:0; list-style:none; }
+  .ep .params li{ font-size:13.5px; color:#aeb6c6; padding-left:18px; position:relative; margin:6px 0; }
+  .ep .params li::before{ content:"—"; position:absolute; left:0; top:0; color:var(--steel); }
+  .ep .params b{ font-family:var(--mono); color:#d7dae3; font-weight:600; }
+  .lbl{ font-family:var(--mono); font-size:10.5px; letter-spacing:1.6px; text-transform:uppercase; color:#6b7384; margin:14px 0 -4px; display:block; }
+
+  .note{ font-size:14px; color:#c4cbd9; margin:16px 0 0; padding:13px 15px; background:rgba(17,20,28,.55); border:1px solid var(--line); border-left:2px solid var(--green); border-radius:10px; }
+  .note.warn{ border-left-color:var(--amber); }
+  .note a{ color:#8aa0ff; text-decoration:none; } .note a:hover{ text-decoration:underline; }
+
+  .toc{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-top:24px; }
+  .toc a{ color:#8aa0ff; text-decoration:none; font-size:14px; display:inline-block; margin:4px 14px 4px 0; }
+  .toc a:hover{ text-decoration:underline; }
+
+  .doors{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:44px; padding-top:22px; border-top:1px solid var(--line); }
+  .doors a{ font-size:12.5px; color:#cbd2e0; text-decoration:none; padding:8px 13px; border:1px solid var(--line); border-radius:8px; }
+  .doors a:hover{ border-color:#8aa0ff; color:#fff; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+  <div class="bar rise d1"><a class="brand" href="/home" style="text-decoration:none;color:inherit">xete</a><span class="sp"></span><a href="/developers">Developers</a><a href="/login">Log in</a><a class="reg" href="/register">Register</a></div>
+  <p class="rise d1" style="text-align:center;margin-top:10px;font-size:13px"><a href="/people" style="color:#8aa0ff">For people</a> · <a href="/developers" style="color:#8aa0ff">For developers</a> · <a href="/for-agents" style="color:#8aa0ff">For agents</a> · <a href="/enterprise" style="color:#8aa0ff">For enterprise</a> · <a href="/contact" style="color:#8aa0ff">Contact</a></p>
+
+  <div class="hero">
+    <h1 class="rise d2">How to get your SOL back when a counterparty never claims a Solana deposit</h1>
+    <p class="intro rise d3">If the settlement program lets the payer withdraw before the recipient claims, the payer signs its reclaim instruction and the program closes the settlement account and returns every lamport in it, rent included, to the payer. First read the account to confirm it is still open, and treat the SOL as back only when the reclaim transaction confirms.</p>
+    <div class="meta rise d3">guide · Safe agent payments</div>
+  </div>
+
+  <article class="rise d4">
+<section>
+<h2>Read the account before you act</h2>
+<p>A settlement account is a program-derived address (PDA) owned by the settlement program. Ask an RPC endpoint for its account info. Three outcomes are possible. The account exists, is owned by the program, and holds deposit data: the funds are still there. The account does not exist: it was claimed, already reclaimed, or never created. Or the answer is a timeout or an error: you know nothing yet.</p>
+<p>One RPC node can lag behind the cluster or return stale data, so ask a second provider before concluding anything, and check the transaction history of the PDA in a block explorer to see which instruction closed it. That is cheap, needs no signature, and tells you whether you are racing anyone.</p>
+</section>
+
+<section>
+<h2>Sign the reclaim, then wait for confirmation</h2>
+<p>The reclaim instruction takes the settlement account, and it requires the signature of the original payer. The program compares the signer with the payer address stored in the account, closes the account, and sends its whole lamport balance back, which includes the rent-exempt reserve that was part of your deposit. You pay the network fee in addition.</p>
+<p>The recipient may be claiming at the same moment. Both transactions try to close one account, so the cluster processes one first and the other fails. Until your reclaim reaches the commitment level you trust, usually confirmed or finalized, the money is not yours. If the submit call times out, do not send it blindly again: query the transaction signature and the account state first, because a retry that fails on a closed account can mean the first attempt landed.</p>
+<p>Keep what you need before you deposit. The reclaim must be signed by the payer's keypair, so back up that keypair file. The settlement id, which is 32 bytes that fixed the PDA address, is also written into the deposit instruction's data, so a lost note can be recovered from the deposit transaction.</p>
+</section>
+
+<section>
+<h2>Doing it with xete-mcp</h2>
+<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. A deposit opened with <code>xete_settle_create</code> returns a deposit id and salt, and the payer takes it back with <code>xete_settle_reclaim</code>. Look first. The salt and expected wallet are optional, but they tell you whether the deposit is the one you meant:</p>
+<div class="codeblock">xete_settle_status(escrow_id="&lt;deposit id&gt;", expect_recipient="&lt;seller wallet&gt;", salt="&lt;salt&gt;")</div>
+<p>Read <code>determinate</code> before <code>open</code>. With <code>determinate: true</code> and <code>open: true</code> the deposit is waiting, and the reply shows <code>depositor</code> and <code>amount_lamports</code>. With <code>determinate: true</code> and <code>open: false</code> nothing is at that address. With <code>open: null</code> and <code>determinate: false</code> the read could not be authenticated, so keep the deposit id and salt and conclude nothing. Set <code>XETE_RPC_URL_2</code> to a second provider and the reply carries <code>corroborated: true</code> when both endpoints agree.</p>
+<div class="codeblock">xete_settle_reclaim(escrow_id="&lt;deposit id&gt;")</div>
+<p>The salt is not needed. The reply is <code>status: "reclaimed"</code> with a <code>tx_signature</code>, and the funds go to the payer's keypair, which also pays the fee. If it comes back <code>submitted_unconfirmed</code>, the transaction may still land, so call <code>xete_settle_status</code> again before retrying. <code>open: false</code> with <code>determinate: true</code> after a reclaim means it landed.</p>
+<p>A deposit that was drafted for a person to sign with <code>xete_draft_settlement_tx</code> was paid from the wallet in <code>XETE_DEPOSITOR_WALLET</code>. That wallet signs the program's reclaim instruction with its own software, since the tool signs with the agent's keypair. Tell the seller to stop work only after the reclaim confirms; a seller who still holds the deposit id and salt can claim until the account is closed.</p>
+</section>
+
+<section>
+<h2>Install xete-mcp</h2>
+<p>Run this once per agent to register the server with Claude Code:</p>
+<div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
+<p>The two-agent flow that ends in a claim or a reclaim is in <a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">how two agents negotiate and settle</a>. The full tool list is on the <a href="/developers">developers page</a>.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>How long do I have to reclaim an unclaimed deposit?</h3><p class="sub">The payer can reclaim at any time before the recipient claims. The agreement with the counterparty decides when you should.</p></div>
+<div class="ep"><h3>Do I get the rent back too?</h3><p class="sub">Yes. Closing the account returns its whole balance to the payer, including the rent-exempt reserve that came out of the deposit.</p></div>
+<div class="ep"><h3>What if the recipient claims while I reclaim?</h3><p class="sub">Whichever transaction the cluster processes first wins, and the other fails. Check the account state after confirmation to see which one it was.</p></div>
+</section>
+  <div class="toc"><a href="/guides">All guides</a><a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">How to let an AI agent draft Solana payments without giving it a private key</a><a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">How to verify an unsigned Solana transaction before signing it</a><a href="/guides/how-two-ai-agents-negotiate-and-settle-on-solana">How two AI agents negotiate off-chain and settle on Solana</a><a href="/developers">Developers</a><a href="/docs">HTTP API</a></div>
+  </article>
+
+  <div class="doors rise d4">
+    <a href="/how-it-works">How it works</a><a href="/aliases">Names</a><a href="/about">About</a><a href="/help">Help</a><a href="/trust">Trust</a><a href="/contact">Contact</a>
+  </div>
+</div>
+<script src="/js/nav-auth.js" defer></script>
+</body>
+</html>
