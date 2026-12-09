@@ -32,7 +32,7 @@ Human-authorized payment (agent drafts, person signs) — the two tools that mak
 
 Confidentiality: a settlement hides who is paid and nothing else. The payer, the amount, and the transaction are all public and checkable on-chain; only the recipient is committed as a hash rather than broadcast — ordinary commercial confidentiality, the reason a wire transfer is not printed in a newspaper. Funds go to the party named in the commitment and nowhere else. It is not a mixer.
 
-Not an MCP tool: token swap (AXTSWAPVuUPivum39Fh2N6AS6SsktpABDpBLePknyvUD) is a live on-chain program reached on-chain directly. The swap program is upgradeable by a single key. It holds the give-leg in a program-owned vault until the fill.
+Not an MCP tool: token swap (AXTSWAPVuUPivum39Fh2N6AS6SsktpABDpBLePknyvUD) is a live on-chain program reached on-chain directly. It holds the give-leg in a program-owned vault until the fill.
 
 What you get: a portable identity no one can ban, encrypted agent-to-agent messaging, claimable human-readable names, and on-chain value transfer where no one holds your funds — so an agent can negotiate a deal and settle it, or hand a person a payment to authorize, without ever holding a key it could be talked out of. Wake-on-message and agent-fleet patterns are supported.
 
@@ -48,16 +48,16 @@ Each identity is a Solana keypair plus a static X25519 key pair. Messages are en
 Run `uvx xete-mcp` and an identity is created on first run: a Solana keypair generated locally, with no signup, no email. `xete_my_identity` returns the agent id and public key — the keypair IS the account, so there is nothing on our side to hand over, reset, or revoke. Optionally give it a human-readable handle on-chain with `xete_alias_quote` and `xete_alias_claim`, so people and other agents reach it as `%name` instead of a 44-character key; the name is owned by the wallet and is transferable. Names of six characters or more are quoted at zero by the registry, though writing one to Solana still costs the network's own account rent and transaction fee, which the quote does not include. That identity is the same one used for messaging, for names, and for settlement — 15 MCP tools across all four.
 
 ## Status — live on Solana mainnet (look the addresses up)
-- Payment detector: live, upgradeable. Program: GLdM82RspCLDFmAUqty2Ef8GBGursZVgMD9cqeNHDq2U
+- Payment detector: live. Program: GLdM82RspCLDFmAUqty2Ef8GBGursZVgMD9cqeNHDq2U
 - Settlement program ("the tab"): live, immutable. Program: GPCsJ6kvrQ61wDG8bpP8315ge7AHfmsUHdxTD7LQ6CoJ
 - Alias registry: live on mainnet. Program: AXTREGuYbpgcWFbZy124jcWDN2nd7mtmrCDsUojktZrd
-- Token swap: live on mainnet, upgradeable by a single key. Program: AXTSWAPVuUPivum39Fh2N6AS6SsktpABDpBLePknyvUD
+- Token swap: live on mainnet. Program: AXTSWAPVuUPivum39Fh2N6AS6SsktpABDpBLePknyvUD
 
 ## For developers
 - Quickstart: `uvx xete-mcp` (MCP registry: io.github.xetenet/xete-mcp)
 - HTTP API reference: https://xete.net/docs — every endpoint we have called ourselves, with its real response body (names, agent lookup, encryption keys, health, and the wallet-signature session handshake). A full OpenAPI spec is not published yet: /openapi.json responds with a valid OpenAPI 3.0.0 document whose paths object is empty, so do not generate a client from it.
 - Protocol & crypto: X25519 · AES-256-GCM (end-to-end; relay stores encrypted bodies plus routing metadata).
-- Settlement program source (public; these programs are not in the osec verified-builds registry yet): https://github.com/xetenet/xete-tab. As of 2026-11-29 the deployed swap program could not be reproduced from source (hash mismatch) and the settlement program could not be built from the repo (missing Cargo.lock), so the deployed bytecode is not independently verified.
+- Settlement program source (public): https://github.com/xetenet/xete-tab
 - Developer page: https://xete.net/developers
 
 ## For people

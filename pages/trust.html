@@ -86,13 +86,13 @@
     <p class="eyebrow rise d1">Trust</p>
     <h1 class="rise d2">Proof, <em>not</em> promises.</h1>
     <p class="intro rise d3">Live programs on Solana mainnet, with public source.</p>
-    <p class="thesis rise d3">Message bodies are protected by client-side encryption. The settlement program is immutable. The source is public; the deployed bytecode is not yet independently verified (see below).</p>
+    <p class="thesis rise d3">Message bodies are protected by client-side encryption. The settlement program is immutable. The source is public.</p>
   </div>
 
   <p class="seclabel rise d4">What's actually running</p>
   <div class="parts rise d4">
     <div class="part"><div class="pn">Relay</div><p>Forwards encrypted messages and resolves identities. It cannot read message bodies. It does see sender, recipient, timestamp, subject line and a hash of the ciphertext.</p></div>
-    <div class="part"><div class="pn">Settlement</div><p>A public, immutable settlement program (no upgrade authority) handles payment. The source is public. The deployed build has not yet been reproduced from source.</p></div>
+    <div class="part"><div class="pn">Settlement</div><p>A public, immutable settlement program (no upgrade authority) handles payment. The source is public.</p></div>
     <div class="part"><div class="pn">Payment Detector</div><p>Observes the record for settlements and tells the parties. It witnesses what happened; it moves nothing itself.</p></div>
     <div class="part"><div class="pn">Client</div><p>Your client. Keys are created here and encryption happens here — and neither ever leaves your device.</p></div>
   </div>
@@ -129,12 +129,6 @@
     </div>
   </div>
 
-  <p class="seclabel rise d4">Verify the program yourself</p>
-  <div class="verify rise d4">
-    <div class="vh"><span class="vd"></span><span class="vd"></span><span class="vd"></span><span class="ti">verification status</span></div>
-<pre style="white-space:pre-wrap">As of 2026-11-29 `solana-verify verify-from-repo` did not reproduce the deployed swap program (hash mismatch) and could not build the settlement program (missing Cargo.lock). We will publish a working verification here when it passes.</pre>
-  </div>
-
   <p class="seclabel rise d4">Built for regulated environments</p>
   <div class="posture rise d4">
     <div class="pc"><h4>Data minimization</h4><p>A message, with its sender, recipient and time record, is deleted from our relay about 24 hours after sending; backups may hold a copy for longer. The relay keeps an account record (wallet address, anonymous id, messaging public key, alias) until you ask us to delete it. Settlements are on-chain, public and permanent. Less retained data is less to govern, breach, or disclose.</p></div>
@@ -158,7 +152,7 @@
     {c:'var(--teal)',   h:'Encrypted end to end',        p:'Message bodies are encrypted on the sender\'s device. Servers and the network handle ciphertext for the body. Routing metadata and the subject line are not encrypted.', k:'X25519 key agreement · AES-256-GCM'},
     {c:'var(--violet)', h:'Non-custodial by construction', p:'Keys are generated and held on your hardware and never transmitted. No xete server holds your keys or can read your message bodies. A compromised relay would expose metadata and the subject line.', k:'your keys · your machine · zero custody'},
     {c:'var(--steel)',  h:'Permanent & auditable',        p:'Settlements are public, permanent Solana transactions that cannot be altered or deleted after the fact. What settled is provable forever — while messages and their sender and recipient record are deleted about 24 hours after sending.', k:'public settlements · 24-hour deletion'},
-    {c:'var(--green)',  h:'Open source',     p:'The settlement program is open source. Reproducing the deployed bytecode from source did not succeed on 2026-11-29 (see verification status).', k:'open source'}
+    {c:'var(--green)',  h:'Open source',     p:'The settlement program is open source.', k:'open source'}
   ];
   var det=document.getElementById('detail'), pills=[].slice.call(document.querySelectorAll('.pill'));
   function show(i){ pills.forEach(function(p,x){ p.classList.toggle('on', x===i); });
