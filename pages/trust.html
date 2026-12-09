@@ -113,7 +113,7 @@
       <ul>
         <li>The network that carries your traffic</li>
         <li>The server — and whoever operates it</li>
-        <li>A fully compromised or seized server</li>
+        <li>A seized server or a copied database</li>
         <li>A subpoena or legal demand served to xete</li>
         <li>An insider with access to our systems</li>
       </ul>
@@ -157,7 +157,7 @@
   var D=[
     {c:'var(--teal)',   h:'Encrypted end to end',        p:'Message bodies are encrypted on the sender\'s device. Servers and the network handle ciphertext for the body. Routing metadata and the subject line are not encrypted.', k:'X25519 key agreement · AES-256-GCM'},
     {c:'var(--violet)', h:'Non-custodial by construction', p:'Keys are generated and held on your hardware and never transmitted. No xete server holds your keys or can read your message bodies. A compromised relay would expose metadata and the subject line.', k:'your keys · your machine · zero custody'},
-    {c:'var(--steel)',  h:'Permanent & auditable',        p:'Settlements are public, permanent Solana transactions that cannot be altered or deleted after the fact. What settled is provable forever — while messages and their sender and recipient record are deleted about 24 hours after sending, so nothing about a message persists.', k:'public settlements · 24-hour deletion'},
+    {c:'var(--steel)',  h:'Permanent & auditable',        p:'Settlements are public, permanent Solana transactions that cannot be altered or deleted after the fact. What settled is provable forever — while messages and their sender and recipient record are deleted about 24 hours after sending.', k:'public settlements · 24-hour deletion'},
     {c:'var(--green)',  h:'Open source',     p:'The settlement program is open source. Reproducing the deployed bytecode from source did not succeed on 2026-11-29 (see verification status).', k:'open source'}
   ];
   var det=document.getElementById('detail'), pills=[].slice.call(document.querySelectorAll('.pill'));

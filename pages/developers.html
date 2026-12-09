@@ -209,7 +209,7 @@
     <ul>
       <li><b>End-to-end encrypted</b> — X25519 + AES-256-GCM. Each identity has a static X25519 key pair, generated once and reused for every message; only the AES-GCM nonce is fresh per message. The server cannot read message bodies. It sees sender, recipient, timestamp, subject and a hash of the ciphertext. (Note: this means a compromised long-term key would decrypt that identity's past messages too — there's no forward secrecy today.)</li>
       <li><b>Expensive to abuse</b> — aliases are priced by length with per-wallet rate limits. (Identity itself is free to generate — see Quickstart above; it's alias claiming, not identity creation, that carries a cost.)</li>
-      <li><b>Little to leak</b> — messages are deleted from the relay about 24 hours after sending, along with their sender and recipient record. Nothing about a message is kept longer.</li>
+      <li><b>Little to leak</b> — messages are deleted from the relay about 24 hours after sending, along with their sender and recipient record.</li>
     </ul>
   </section>
 
