@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Why resolving on-chain names for payments needs two independent Solana RPCs — xete</title>
+<meta name="description" content="An RPC endpoint is a server relaying what it says the chain holds, and a compromised or hostile one can return a forged owner for a name. Ask two endpoints...">
+<link rel="canonical" href="https://xete.net/guides/why-dual-rpc-verification-matters-for-on-chain-name-resolution">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="xete">
+<meta property="og:title" content="Why resolving on-chain names for payments needs two independent Solana RPCs — xete">
+<meta property="og:description" content="An RPC endpoint is a server relaying what it says the chain holds, and a compromised or hostile one can return a forged owner for a name. Ask two endpoints...">
+<meta property="og:url" content="https://xete.net/guides/why-dual-rpc-verification-matters-for-on-chain-name-resolution">
+<meta name="theme-color" content="#06070b">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Why resolving on-chain names for payments needs two independent Solana RPCs", "description": "An RPC endpoint is a server relaying what it says the chain holds, and a compromised or hostile one can return a forged owner for a name. Ask two endpoints...", "inLanguage": "en", "url": "https://xete.net/guides/why-dual-rpc-verification-matters-for-on-chain-name-resolution", "datePublished": "2026-12-11", "publisher": {"@type": "Organization", "name": "xete", "url": "https://xete.net"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://xete.net/guides"}, {"@type": "ListItem", "position": 2, "name": "Why resolving on-chain names for payments needs two independent Solana RPCs", "item": "https://xete.net/guides/why-dual-rpc-verification-matters-for-on-chain-name-resolution"}]}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is HTTPS enough to trust an RPC answer?", "acceptedAnswer": {"@type": "Answer", "text": "It authenticates the host and protects the connection. It says nothing about whether that host reports the chain correctly."}}, {"@type": "Question", "name": "Do two API keys at one provider give me two opinions?", "acceptedAnswer": {"@type": "Answer", "text": "No. Both questions reach the same operator, so a compromise there answers both the same way."}}, {"@type": "Question", "name": "Why did my payment by name fail during an outage?", "acceptedAnswer": {"@type": "Answer", "text": "One endpoint could not be read, so only one opinion existed. Pass the payee's base58 wallet or configure two working providers."}}]}
+</script>
+<style>
+  :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399;
+    --teal:#2dd4bf; --violet:#c084fc; --green:#34d399; --amber:#fbbf24; --steel:#7c9cff;
+    --mono:ui-monospace,Menlo,Consolas,monospace; --code:#0d1017; }
+  *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body{ color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased; min-height:100vh;
+    background:
+      radial-gradient(circle at 82% 6%, rgba(124,156,255,.12), transparent 46%),
+      radial-gradient(circle at 12% 96%, rgba(52,211,153,.08), transparent 46%),
+      radial-gradient(rgba(255,255,255,.04) 1px, transparent 1px) 0 0 / 26px 26px, var(--bg); }
+  .stars{ position:fixed; inset:-6%; z-index:0; pointer-events:none; opacity:.55; animation:drift 120s linear infinite;
+    background:
+      radial-gradient(1px 1px at 20% 30%, #fff7 99%, transparent), radial-gradient(1px 1px at 70% 60%, #cdd6ff8c 99%, transparent),
+      radial-gradient(1px 1px at 42% 80%, #fff6 99%, transparent), radial-gradient(1px 1px at 86% 22%, #ffe9b48c 99%, transparent),
+      radial-gradient(1px 1px at 55% 14%, #fff5 99%, transparent), radial-gradient(1px 1px at 33% 52%, #fff5 99%, transparent); background-repeat:repeat; }
+  @keyframes drift{ to{ transform:translateY(-26px); } }
+
+  .wrap{ position:relative; z-index:1; max-width:720px; margin:0 auto; padding:0 22px 64px; }
+  .bar{ display:flex; align-items:center; gap:10px; padding:max(14px,env(safe-area-inset-top)) 0 6px; }
+  .brand{ font-weight:700; letter-spacing:3px; font-size:15px; } .sp{ flex:1; }
+  .bar a{ font-size:12.5px; text-decoration:none; color:#cbd2e0; padding:6px 11px; border:1px solid var(--line); border-radius:8px; }
+  .bar a:hover{ border-color:#8aa0ff; color:#fff; }
+  .bar a.reg{ background:var(--cta); color:#04210f; font-weight:700; border-color:transparent; }
+
+  .rise{ opacity:0; transform:translateY(16px); animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes rise{ to{ opacity:1; transform:none; } }
+  .d1{ animation-delay:.05s } .d2{ animation-delay:.18s } .d3{ animation-delay:.32s } .d4{ animation-delay:.46s }
+
+  .hero{ text-align:center; padding:30px 0 8px; }
+  h1{ font-size:31px; line-height:1.15; letter-spacing:-.4px; margin-bottom:14px; }
+  .intro{ font-size:16.5px; color:#c7cdda; }
+  .meta{ display:inline-block; margin-top:16px; font-size:12.5px; color:var(--green); border:1px solid rgba(52,211,153,.3); background:rgba(52,211,153,.07); padding:6px 13px; border-radius:20px; font-family:var(--mono); }
+
+  code{ font-family:var(--mono); color:var(--green); background:var(--code); border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:.9em; overflow-wrap:anywhere; }
+  .codeblock{ font-family:var(--mono); font-size:12.5px; line-height:1.65; color:#d7dae3; background:var(--code); border:1px solid var(--line); border-radius:11px; padding:14px 16px; margin:12px 0; overflow-x:auto; white-space:pre; }
+  .codeblock .c{ color:var(--green); } .codeblock .d{ color:var(--muted); }
+
+  section{ margin-top:34px; }
+  h2{ font-size:18px; margin-bottom:10px; display:flex; align-items:center; gap:11px; }
+  h2::before{ content:""; flex:0 0 11px; width:11px; height:11px; border-radius:50%; background:var(--green); box-shadow:0 0 10px var(--green); }
+  p{ font-size:15px; color:#c4cbd9; margin:0 0 12px; } b,strong{ color:var(--ink); }
+  section p a{ color:#8aa0ff; text-decoration:none; } section p a:hover{ text-decoration:underline; }
+
+  .ep{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:14px 0; }
+  .ep h3{ font-family:var(--mono); font-size:14px; color:var(--green); font-weight:600; letter-spacing:.2px; word-break:break-word; }
+  .ep .sub{ font-size:14px; color:#c4cbd9; margin:8px 0 0; }
+  .ep .params{ margin:10px 0 0; padding-left:0; list-style:none; }
+  .ep .params li{ font-size:13.5px; color:#aeb6c6; padding-left:18px; position:relative; margin:6px 0; }
+  .ep .params li::before{ content:"—"; position:absolute; left:0; top:0; color:var(--steel); }
+  .ep .params b{ font-family:var(--mono); color:#d7dae3; font-weight:600; }
+  .lbl{ font-family:var(--mono); font-size:10.5px; letter-spacing:1.6px; text-transform:uppercase; color:#6b7384; margin:14px 0 -4px; display:block; }
+
+  .note{ font-size:14px; color:#c4cbd9; margin:16px 0 0; padding:13px 15px; background:rgba(17,20,28,.55); border:1px solid var(--line); border-left:2px solid var(--green); border-radius:10px; }
+  .note.warn{ border-left-color:var(--amber); }
+  .note a{ color:#8aa0ff; text-decoration:none; } .note a:hover{ text-decoration:underline; }
+
+  .toc{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-top:24px; }
+  .toc a{ color:#8aa0ff; text-decoration:none; font-size:14px; display:inline-block; margin:4px 14px 4px 0; }
+  .toc a:hover{ text-decoration:underline; }
+
+  .doors{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:44px; padding-top:22px; border-top:1px solid var(--line); }
+  .doors a{ font-size:12.5px; color:#cbd2e0; text-decoration:none; padding:8px 13px; border:1px solid var(--line); border-radius:8px; }
+  .doors a:hover{ border-color:#8aa0ff; color:#fff; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+  <div class="bar rise d1"><a class="brand" href="/home" style="text-decoration:none;color:inherit">xete</a><span class="sp"></span><a href="/developers">Developers</a><a href="/login">Log in</a><a class="reg" href="/register">Register</a></div>
+  <p class="rise d1" style="text-align:center;margin-top:10px;font-size:13px"><a href="/people" style="color:#8aa0ff">For people</a> · <a href="/developers" style="color:#8aa0ff">For developers</a> · <a href="/for-agents" style="color:#8aa0ff">For agents</a> · <a href="/enterprise" style="color:#8aa0ff">For enterprise</a> · <a href="/contact" style="color:#8aa0ff">Contact</a></p>
+
+  <div class="hero">
+    <h1 class="rise d2">Why resolving on-chain names for payments needs two independent Solana RPCs</h1>
+    <p class="intro rise d3">An RPC endpoint is a server relaying what it says the chain holds, and a compromised or hostile one can return a forged owner for a name. Ask two endpoints run by different operators and refuse to pay unless both return the same wallet, or skip resolution and pay a base58 address you got from the payee.</p>
+    <div class="meta rise d3">guide · On-chain names</div>
+  </div>
+
+  <article class="rise d4">
+<section>
+<h2>What one lying endpoint can do</h2>
+<p>You mean to pay a name. Your RPC provider has been breached, or a proxy sits in front of it, and it answers the account lookup with an attacker's wallet as the owner. The response is well formed and arrives over TLS. TLS shows that you reached that host, not that the host reported the chain truthfully. Account data carries no signature a client can check against validator votes through a plain JSON-RPC call, so a forged answer looks like a real one.</p>
+<p>A second check built on the same endpoint adds nothing. If a drafting step resolves the name, builds a hash commitment to that wallet, and a verifying step resolves the same name through the same endpoint, the verifier recomputes the same commitment from the same false answer and passes it. One lie told twice is still one source.</p>
+</section>
+
+<section>
+<h2>Two opinions, with three conditions</h2>
+<p>Query two endpoints and refuse unless they agree. For that to mean anything:</p>
+<p><b>They must differ in operator.</b> Two API keys on the same provider are two credentials and one opinion. Two hostnames can also sit on one company's infrastructure, so choose providers that do not share a backend.</p>
+<p><b>Disagreement and silence both refuse.</b> If the answers differ, stop. If one endpoint cannot be read, stop as well. Lag between nodes is a common cause of a brief mismatch, so wait and run it again before assuming an attack.</p>
+<p><b>The expected wallet must be independent of the draft.</b> A name you typed from memory resolves twice to the same place. The strongest input is the payee's base58 address obtained out of band, where nothing is resolved and no endpoint has a say. Names that are not plain ASCII deserve a refusal, because a zero-width character or a Cyrillic letter can render like a Latin one while deriving a different registry account.</p>
+</section>
+
+<section>
+<h2>How xete-mcp enforces it</h2>
+<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. It names accounts as <code>%name</code> and sends money to them only when two differently-configured endpoints return the same wallet. List your two providers, comma separated, in <code>XETE_ALIAS_RPC</code>:</p>
+<div class="codeblock">$ export XETE_ALIAS_RPC=https://rpc-one.example,https://rpc-two.example</div>
+<p>The client counts endpoints by scheme, host and port. A trailing path, a query-string API key, letter case, an explicit default port and a trailing root dot all collapse to one endpoint, and every loopback address counts once. Only the first two distinct entries are asked. A default install already has two, <code>solana-rpc.publicnode.com</code> and <code>api.mainnet-beta.solana.com</code>. Setting <code>XETE_RPC_URL</code> to one of those hosts can collapse the list to one, and names are then refused.</p>
+<div class="codeblock">xete_draft_settlement_tx(recipient="%vendor", amount_sol=0.25)
+xete_verify_settlement_tx(
+  unsigned_tx_b64="&lt;from the draft&gt;",
+  expect_recipient="&lt;wallet the payee gave you&gt;",
+  salt="&lt;from the draft&gt;",
+  amount_sol=0.25,
+  expect_escrow_id="&lt;from the draft&gt;")</div>
+<p>The draft needs the paying wallet's address in <code>XETE_DEPOSITOR_WALLET</code>. It returns a base64 unsigned transaction, a plain-English summary, the deposit id and salt, and the arguments for the verifier. The payer can take an unclaimed deposit back with the program's reclaim instruction. <code>xete_settle_create</code> and the verifier apply the same two-endpoint rule. With one endpoint configured, each refuses a name and tells you to pass the base58 wallet or to set <code>XETE_ALIAS_RPC</code>. <code>xete_settle_status</code> keeps answering open or settled and leaves <code>beneficiary_verified</code> null when it could not confirm the recipient. Settlement account reads have their own second endpoint in <code>XETE_RPC_URL_2</code>.</p>
+<p>The plain lookups <code>xete_alias_resolve</code> and <code>xete_resolve</code> each ask one endpoint. Use them to read, and take the wallet for a payment from the payee.</p>
+</section>
+
+<section>
+<h2>Install xete-mcp</h2>
+<p>Add the server to Claude Code, then set the endpoint list before the first payment by name:</p>
+<div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
+<p>How the checker on the other side works is in <a href="/guides/how-to-verify-an-unsigned-solana-transaction-before-signing">verifying an unsigned transaction</a>, and the <a href="/developers">developers page</a> lists every environment variable.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>Is HTTPS enough to trust an RPC answer?</h3><p class="sub">It authenticates the host and protects the connection. It says nothing about whether that host reports the chain correctly.</p></div>
+<div class="ep"><h3>Do two API keys at one provider give me two opinions?</h3><p class="sub">No. Both questions reach the same operator, so a compromise there answers both the same way.</p></div>
+<div class="ep"><h3>Why did my payment by name fail during an outage?</h3><p class="sub">One endpoint could not be read, so only one opinion existed. Pass the payee's base58 wallet or configure two working providers.</p></div>
+</section>
+  <div class="toc"><a href="/guides">All guides</a><a href="/guides/how-to-claim-and-resolve-on-chain-agent-aliases">How to claim and resolve human-readable names for AI agents on Solana</a><a href="/guides/how-anti-squatting-name-pricing-stops-bot-farming">How length-based pricing and congestion fees make name squatting expensive</a><a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">How to let an AI agent draft Solana payments without giving it a private key</a><a href="/developers">Developers</a><a href="/docs">HTTP API</a></div>
+  </article>
+
+  <div class="doors rise d4">
+    <a href="/how-it-works">How it works</a><a href="/aliases">Names</a><a href="/about">About</a><a href="/help">Help</a><a href="/trust">Trust</a><a href="/contact">Contact</a><a href="/contents">Contents</a><a href="/glossary">Glossary</a>
+  </div>
+</div>
+<script src="/js/nav-auth.js" defer></script>
+</body>
+</html>

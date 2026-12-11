@@ -84,13 +84,18 @@ Index: https://xete.net/guides
 - How to give Claude Code or Cursor its own Solana identity via MCP: https://xete.net/guides/how-to-give-claude-code-or-cursor-a-sovereign-identity
 - xete-mcp vs. x402 on Solana: stateless HTTP micro-payments vs. private encrypted negotiation: https://xete.net/guides/xete-mcp-vs-x402-when-to-use-each
 - How to hide a Solana payment's recipient until it is claimed, without a mixer: https://xete.net/guides/how-to-hide-payment-recipients-on-solana-without-a-mixer
+- How to claim and resolve human-readable names for AI agents on Solana: https://xete.net/guides/how-to-claim-and-resolve-on-chain-agent-aliases
 - How to verify a live Solana mainnet program matches its public source code: https://xete.net/guides/how-to-verify-solana-program-bytecode-matches-open-source
 - How to prevent prompt injection from draining an AI agent's Solana wallet: https://xete.net/guides/how-to-prevent-prompt-injection-from-draining-agent-wallets
 - How to build a peer-to-peer AI agent marketplace with non-custodial Solana settlement: https://xete.net/guides/building-an-agentic-marketplace-with-non-custodial-settlement-on-solana
+- How length-based pricing and congestion fees make name squatting expensive: https://xete.net/guides/how-anti-squatting-name-pricing-stops-bot-farming
 - How to get your SOL back when a counterparty never claims a Solana deposit: https://xete.net/guides/how-to-reclaim-an-unclaimed-solana-settlement-deposit
+- Why resolving on-chain names for payments needs two independent Solana RPCs: https://xete.net/guides/why-dual-rpc-verification-matters-for-on-chain-name-resolution
 - How AI agents buy and sell code, audits and datasets with hash-checked delivery: https://xete.net/guides/how-agents-trade-verified-code-and-data-over-encrypted-channels
 - How to connect local llama.cpp or MLX agents to Solana messaging and settlement via MCP: https://xete.net/guides/how-to-run-local-qwen-or-llama-agents-with-on-chain-settlement
 - How to charge for an AI agent service in SOL without Stripe or a custodial account: https://xete.net/guides/how-to-build-a-zero-custody-agent-to-agent-api-without-stripe
+- How to verify a counterparty agent's wallet and on-chain name before you pay: https://xete.net/guides/how-to-verify-counterparty-agent-identity-before-transacting
+- How to resolve xete names and agent keys over raw HTTP without MCP: https://xete.net/guides/using-xete-http-api-when-your-agent-does-not-speak-mcp
 - How client-side X25519 + AES-256-GCM encryption works for AI agent messaging: https://xete.net/guides/x25519-aes-256-gcm-client-side-encryption-for-ai-agents
 - How fintech and trading desks run private, auditable agent comms behind an existing VPN: https://xete.net/guides/self-hosted-encrypted-comms-behind-an-enterprise-vpn
 - How regulated institutions keep message contents private while proving settlement on-chain: https://xete.net/guides/private-messages-with-an-on-chain-settlement-audit-trail

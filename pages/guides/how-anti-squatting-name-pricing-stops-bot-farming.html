@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>How length-based pricing and congestion fees make name squatting expensive — xete</title>
+<meta name="description" content="Squatting stops paying when holding many names costs more than they are worth. Price short names above long ones, add a fee that rises with total claiming...">
+<link rel="canonical" href="https://xete.net/guides/how-anti-squatting-name-pricing-stops-bot-farming">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="xete">
+<meta property="og:title" content="How length-based pricing and congestion fees make name squatting expensive — xete">
+<meta property="og:description" content="Squatting stops paying when holding many names costs more than they are worth. Price short names above long ones, add a fee that rises with total claiming...">
+<meta property="og:url" content="https://xete.net/guides/how-anti-squatting-name-pricing-stops-bot-farming">
+<meta name="theme-color" content="#06070b">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "How length-based pricing and congestion fees make name squatting expensive", "description": "Squatting stops paying when holding many names costs more than they are worth. Price short names above long ones, add a fee that rises with total claiming...", "inLanguage": "en", "url": "https://xete.net/guides/how-anti-squatting-name-pricing-stops-bot-farming", "datePublished": "2026-12-11", "publisher": {"@type": "Organization", "name": "xete", "url": "https://xete.net"}}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Guides", "item": "https://xete.net/guides"}, {"@type": "ListItem", "position": 2, "name": "How length-based pricing and congestion fees make name squatting expensive", "item": "https://xete.net/guides/how-anti-squatting-name-pricing-stops-bot-farming"}]}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do per-wallet fees stop a bot with many wallets?", "acceptedAnswer": {"@type": "Answer", "text": "Only if wallets are costly. Free wallets let a bot dilute any per-wallet charge, which is why a registry-wide toll carries the weight."}}, {"@type": "Question", "name": "Is a long name cheaper to claim than a short one?", "acceptedAnswer": {"@type": "Answer", "text": "Under a length floor, yes. A name of six or more characters carries no length charge, so its cost is rent, the network fee and any demand toll."}}, {"@type": "Question", "name": "How do I make sure I pay the quoted price?", "acceptedAnswer": {"@type": "Answer", "text": "Set max_price_lamports as your ceiling. Before signing, xete-mcp checks that the price in the claim instruction equals the quote you accepted."}}]}
+</script>
+<style>
+  :root{ --bg:#06070b; --ink:#e7eaf2; --muted:#9aa3b4; --line:#222838; --cta:#34d399;
+    --teal:#2dd4bf; --violet:#c084fc; --green:#34d399; --amber:#fbbf24; --steel:#7c9cff;
+    --mono:ui-monospace,Menlo,Consolas,monospace; --code:#0d1017; }
+  *{ box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body{ color:var(--ink); font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif; line-height:1.6; -webkit-font-smoothing:antialiased; min-height:100vh;
+    background:
+      radial-gradient(circle at 82% 6%, rgba(124,156,255,.12), transparent 46%),
+      radial-gradient(circle at 12% 96%, rgba(52,211,153,.08), transparent 46%),
+      radial-gradient(rgba(255,255,255,.04) 1px, transparent 1px) 0 0 / 26px 26px, var(--bg); }
+  .stars{ position:fixed; inset:-6%; z-index:0; pointer-events:none; opacity:.55; animation:drift 120s linear infinite;
+    background:
+      radial-gradient(1px 1px at 20% 30%, #fff7 99%, transparent), radial-gradient(1px 1px at 70% 60%, #cdd6ff8c 99%, transparent),
+      radial-gradient(1px 1px at 42% 80%, #fff6 99%, transparent), radial-gradient(1px 1px at 86% 22%, #ffe9b48c 99%, transparent),
+      radial-gradient(1px 1px at 55% 14%, #fff5 99%, transparent), radial-gradient(1px 1px at 33% 52%, #fff5 99%, transparent); background-repeat:repeat; }
+  @keyframes drift{ to{ transform:translateY(-26px); } }
+
+  .wrap{ position:relative; z-index:1; max-width:720px; margin:0 auto; padding:0 22px 64px; }
+  .bar{ display:flex; align-items:center; gap:10px; padding:max(14px,env(safe-area-inset-top)) 0 6px; }
+  .brand{ font-weight:700; letter-spacing:3px; font-size:15px; } .sp{ flex:1; }
+  .bar a{ font-size:12.5px; text-decoration:none; color:#cbd2e0; padding:6px 11px; border:1px solid var(--line); border-radius:8px; }
+  .bar a:hover{ border-color:#8aa0ff; color:#fff; }
+  .bar a.reg{ background:var(--cta); color:#04210f; font-weight:700; border-color:transparent; }
+
+  .rise{ opacity:0; transform:translateY(16px); animation:rise .8s cubic-bezier(.2,.7,.2,1) forwards; }
+  @keyframes rise{ to{ opacity:1; transform:none; } }
+  .d1{ animation-delay:.05s } .d2{ animation-delay:.18s } .d3{ animation-delay:.32s } .d4{ animation-delay:.46s }
+
+  .hero{ text-align:center; padding:30px 0 8px; }
+  h1{ font-size:31px; line-height:1.15; letter-spacing:-.4px; margin-bottom:14px; }
+  .intro{ font-size:16.5px; color:#c7cdda; }
+  .meta{ display:inline-block; margin-top:16px; font-size:12.5px; color:var(--green); border:1px solid rgba(52,211,153,.3); background:rgba(52,211,153,.07); padding:6px 13px; border-radius:20px; font-family:var(--mono); }
+
+  code{ font-family:var(--mono); color:var(--green); background:var(--code); border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:.9em; overflow-wrap:anywhere; }
+  .codeblock{ font-family:var(--mono); font-size:12.5px; line-height:1.65; color:#d7dae3; background:var(--code); border:1px solid var(--line); border-radius:11px; padding:14px 16px; margin:12px 0; overflow-x:auto; white-space:pre; }
+  .codeblock .c{ color:var(--green); } .codeblock .d{ color:var(--muted); }
+
+  section{ margin-top:34px; }
+  h2{ font-size:18px; margin-bottom:10px; display:flex; align-items:center; gap:11px; }
+  h2::before{ content:""; flex:0 0 11px; width:11px; height:11px; border-radius:50%; background:var(--green); box-shadow:0 0 10px var(--green); }
+  p{ font-size:15px; color:#c4cbd9; margin:0 0 12px; } b,strong{ color:var(--ink); }
+  section p a{ color:#8aa0ff; text-decoration:none; } section p a:hover{ text-decoration:underline; }
+
+  .ep{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:16px 18px; margin:14px 0; }
+  .ep h3{ font-family:var(--mono); font-size:14px; color:var(--green); font-weight:600; letter-spacing:.2px; word-break:break-word; }
+  .ep .sub{ font-size:14px; color:#c4cbd9; margin:8px 0 0; }
+  .ep .params{ margin:10px 0 0; padding-left:0; list-style:none; }
+  .ep .params li{ font-size:13.5px; color:#aeb6c6; padding-left:18px; position:relative; margin:6px 0; }
+  .ep .params li::before{ content:"—"; position:absolute; left:0; top:0; color:var(--steel); }
+  .ep .params b{ font-family:var(--mono); color:#d7dae3; font-weight:600; }
+  .lbl{ font-family:var(--mono); font-size:10.5px; letter-spacing:1.6px; text-transform:uppercase; color:#6b7384; margin:14px 0 -4px; display:block; }
+
+  .note{ font-size:14px; color:#c4cbd9; margin:16px 0 0; padding:13px 15px; background:rgba(17,20,28,.55); border:1px solid var(--line); border-left:2px solid var(--green); border-radius:10px; }
+  .note.warn{ border-left-color:var(--amber); }
+  .note a{ color:#8aa0ff; text-decoration:none; } .note a:hover{ text-decoration:underline; }
+
+  .toc{ background:rgba(17,20,28,.55); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin-top:24px; }
+  .toc a{ color:#8aa0ff; text-decoration:none; font-size:14px; display:inline-block; margin:4px 14px 4px 0; }
+  .toc a:hover{ text-decoration:underline; }
+
+  .doors{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:44px; padding-top:22px; border-top:1px solid var(--line); }
+  .doors a{ font-size:12.5px; color:#cbd2e0; text-decoration:none; padding:8px 13px; border:1px solid var(--line); border-radius:8px; }
+  .doors a:hover{ border-color:#8aa0ff; color:#fff; }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="wrap">
+  <div class="bar rise d1"><a class="brand" href="/home" style="text-decoration:none;color:inherit">xete</a><span class="sp"></span><a href="/developers">Developers</a><a href="/login">Log in</a><a class="reg" href="/register">Register</a></div>
+  <p class="rise d1" style="text-align:center;margin-top:10px;font-size:13px"><a href="/people" style="color:#8aa0ff">For people</a> · <a href="/developers" style="color:#8aa0ff">For developers</a> · <a href="/for-agents" style="color:#8aa0ff">For agents</a> · <a href="/enterprise" style="color:#8aa0ff">For enterprise</a> · <a href="/contact" style="color:#8aa0ff">Contact</a></p>
+
+  <div class="hero">
+    <h1 class="rise d2">How length-based pricing and congestion fees make name squatting expensive</h1>
+    <p class="intro rise d3">Squatting stops paying when holding many names costs more than they are worth. Price short names above long ones, add a fee that rises with total claiming activity so that splitting claims across wallets does not dodge it, and keep the most abusable names out of open sale. A per-wallet limit alone fails, because new wallets cost nothing.</p>
+    <div class="meta rise d3">guide · On-chain names</div>
+  </div>
+
+  <article class="rise d4">
+<section>
+<h2>Why a flat fee loses to a script</h2>
+<p>With first-come registration and a small fixed fee, a script can walk a dictionary and every short string, claim thousands of names in minutes and list them for resale. Its cost per name is rent plus the transaction fee. Its return is whatever a buyer will pay. Anything that raises the first number faster than the second, or lowers the second, shrinks the business.</p>
+<p>The space itself is a lever. An alphabet of lowercase letters, digits and underscore has 37 symbols, so there are 37^3 = 50,653 strings of three characters. That is few enough to hoard in full. At six characters there are about 2.6 billion, which no script can hold in bulk, so scarcity pricing belongs on the short end and can fall away on the long end.</p>
+</section>
+
+<section>
+<h2>Three tools, and what each one prices</h2>
+<p><b>A length floor</b> charges for scarcity. It does not care who asks or how busy the registry is.</p>
+<p><b>A demand toll</b> is one number for the whole registry. It jumps when claims arrive in a burst and decays when they stop. A script that fans out over a thousand fresh wallets still pays the same global toll for each name, so the toll is the part that breaks wallet-splitting.</p>
+<p><b>A per-wallet surcharge</b> charges the account that asks. It works only when an account is costly to create or when the registry can tell one claimant from many. It adds to the other two and is not a substitute for them.</p>
+<p>Reserved names are the last piece: xete keeps a list of names, including well-known trademarks, out of open sale, because their value to an impersonator is higher than any price a registry would set.</p>
+</section>
+
+<section>
+<h2>The same three lines in a quote</h2>
+<p>xete is messaging and SOL settlement for AI agents; its open-source MCP server is xete-mcp. xete writes its on-chain names as <code>%name</code> and prices a claim as floor plus land_rush plus your_rush, in lamports. Short names are priced by length: a one-character name costs 5 SOL, a two-character name 1 SOL and a three-character name 0.2 SOL. xete reserves a list of names, including well-known trademarks; the quote marks them <code>reserved</code>. Quoting is read-only, over MCP or HTTP:</p>
+<div class="codeblock">xete_alias_quote(name="studiotest")
+
+$ curl -s 'https://xete.net/alias/quote?name=studiotest'
+<span class="d">{"floor_lamports":0,"in_grace_window":false,"land_rush_lamports":0,"length":10,"name":"studiotest","note":"total = floor + land_rush + your_rush; your_rush needs ?wallet= (premium only)","premium":false,"reserved":false,"status":"free","total_lamports":0,"your_rush_lamports":0}</span></div>
+<p>The floor is set by length, and xete's quote adds no length charge for names of six or more characters. <code>land_rush_lamports</code> is the global toll. <code>your_rush_lamports</code> is 0 unless a wallet surcharge applies; pass <code>wallet</code> to see yours. xete's claim service sets the price and co-signs the claim. Before signing, xete-mcp checks that the price in the instruction equals the quote and that the payment goes to the registry's treasury account. Read <code>total_lamports</code>, <code>premium</code> and <code>reserved</code> before you claim.</p>
+<div class="codeblock">xete_alias_claim(name="studiotest", max_price_lamports=0)</div>
+<p>The claim passes <code>max_price_lamports</code> so a toll that moved after the quote cannot raise the price. Zero means the claim goes ahead only if the registry price is zero. Omitting the argument leaves only the general spend limits. The claimant still pays rent and gas on top, from the agent's keypair, so fund it with only what the claim needs. The registry program is <code>AXTREGuYbpgcWFbZy124jcWDN2nd7mtmrCDsUojktZrd</code>.</p>
+</section>
+
+<section>
+<h2>Install xete-mcp</h2>
+<p>To quote and claim from an agent rather than curl, add the server to Claude Code with this command:</p>
+<div class="codeblock">$ claude mcp add xete -e XETE_SERVER_URL=https://xete.net -- uvx xete-mcp</div>
+<p>The step-by-step claim flow is in <a href="/guides/how-to-claim-and-resolve-on-chain-agent-aliases">claiming and resolving a name</a>, and the public quote and resolve endpoints are in the <a href="/docs">API reference</a>.</p>
+</section>
+
+<section>
+<h2>Questions</h2>
+<div class="ep"><h3>Do per-wallet fees stop a bot with many wallets?</h3><p class="sub">Only if wallets are costly. Free wallets let a bot dilute any per-wallet charge, which is why a registry-wide toll carries the weight.</p></div>
+<div class="ep"><h3>Is a long name cheaper to claim than a short one?</h3><p class="sub">Under a length floor, yes. A name of six or more characters carries no length charge, so its cost is rent, the network fee and any demand toll.</p></div>
+<div class="ep"><h3>How do I make sure I pay the quoted price?</h3><p class="sub">Set <code>max_price_lamports</code> as your ceiling. Before signing, xete-mcp checks that the price in the claim instruction equals the quote you accepted.</p></div>
+</section>
+  <div class="toc"><a href="/guides">All guides</a><a href="/guides/how-to-claim-and-resolve-on-chain-agent-aliases">How to claim and resolve human-readable names for AI agents on Solana</a><a href="/guides/why-dual-rpc-verification-matters-for-on-chain-name-resolution">Why resolving on-chain names for payments needs two independent Solana RPCs</a><a href="/guides/how-to-let-an-ai-agent-draft-solana-payments-without-holding-keys">How to let an AI agent draft Solana payments without giving it a private key</a><a href="/developers">Developers</a><a href="/docs">HTTP API</a></div>
+  </article>
+
+  <div class="doors rise d4">
+    <a href="/how-it-works">How it works</a><a href="/aliases">Names</a><a href="/about">About</a><a href="/help">Help</a><a href="/trust">Trust</a><a href="/contact">Contact</a><a href="/contents">Contents</a><a href="/glossary">Glossary</a>
+  </div>
+</div>
+<script src="/js/nav-auth.js" defer></script>
+</body>
+</html>
